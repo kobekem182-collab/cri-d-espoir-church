@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Médias | Cri d’Espoir Church</title>
+  <meta name="description"
+        content="Regardez les cultes, écoutez la radio et retrouvez les prédications du Centre Missionnaire Cri d’Espoir.">
+  <meta name="theme-color" content="#071426">
+
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="medias.css">
+</head>
+
+<body class="medias-page">
+
+  <!-- OUVERTURE ANIMÉE -->
+  <section id="media-intro" class="media-intro">
+    <div class="media-intro-glow"></div>
+
+    <div class="media-intro-content">
+      <div class="media-intro-symbol" aria-hidden="true">✦</div>
+
+      <p class="media-intro-small">
+        CENTRE MISSIONNAIRE
+      </p>
+
+      <h1>
+        Bienvenue à
+        <span>Cri d’Espoir Church</span>
+      </h1>
+
+      <div class="media-intro-line"></div>
+
+      <p class="media-intro-message">
+        Suivez les directs ici
+      </p>
+
+      <p class="media-intro-subtitle">
+        RADIO • CULTES • DIRECTS • PRÉDICATIONS
+      </p>
+
+      <button type="button"
+              id="skip-media-intro"
+              class="media-intro-button">
+        Découvrir nos médias
+      </button>
+    </div>
+  </section>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="media-main" class="media-main" hidden>
+
+    <!-- NAVIGATION -->
+    <nav class="media-navbar" aria-label="Navigation des médias">
+
+      <a href="../index.html" class="media-home-button">
+  <span aria-hidden="true">←</span>
+  Retour à l'accueil
+</a>
+        <span class="media-brand-icon" aria-hidden="true">✦</span>
+        <span class="media-brand-text">
+          <strong>CRI D’ESPOIR</strong>
+          <small>CHURCH MEDIA</small>
+        </span>
+      </a>
+
+      <div class="media-nav-links">
+        <a href="#tv-direct">TV / Direct</a>
+        <a href="#radio-direct">Radio</a>
+        <a href="#programmes">Programmes</a>
+        <a href="#rediffusions">Rediffusions</a>
+      </div>
+
+      <a href="#tv-direct" class="media-nav-button">
+        <span class="media-live-dot"></span>
+        Voir le direct
+      </a>
+    </nav>
+
+    <!-- GRANDE BANNIÈRE -->
+    <header class="media-hero">
+
+      <div class="media-hero-content">
+        <p class="media-eyebrow">
+          CENTRE MISSIONNAIRE CRI D’ESPOIR
+        </p>
+
+        <h1>
+          La Parole de Dieu,
+          <span>partout avec vous.</span>
+        </h1>
+
+        <p class="media-hero-description">
+          Retrouvez les cultes, les enseignements, les émissions
+          et les messages du Centre Missionnaire Cri d’Espoir.
+          Une même foi, une même espérance : Jésus-Christ.
+        </p>
+
+        <div class="media-hero-actions">
+          <a href="#tv-direct" class="media-button media-button-gold">
+            ▶ Regarder le direct
+          </a>
+
+          <a href="#radio-direct" class="media-button media-button-outline">
+            ♫ Écouter la radio
+          </a>
+        </div>
+
+        <div class="media-hero-tags">
+          <span>✦ Foi</span>
+          <span>✦ Espérance</span>
+          <span>✦ Mission</span>
+        </div>
+      </div>
+
+      <!-- ILLUSTRATION : SANS FICHIER LOCAL -->
+      <div class="media-hero-art" aria-label="Illustration des médias">
+        <div class="media-art-frame">
+          <div class="media-art-top">
+            <span>CRI D’ESPOIR</span>
+            <span class="media-art-live">● ON AIR</span>
+          </div>
+
+          <div class="media-art-symbol" aria-hidden="true">✝</div>
+
+          <div class="media-art-bible">
+            <span>LA PAROLE</span>
+            <strong>DE DIEU</strong>
+          </div>
+
+          <div class="media-art-wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i>
+          </div>
+
+          <p>RADIO • TV • PRÉDICATIONS</p>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- ACCÈS RAPIDE -->
+    <section class="media-quick-links" aria-label="Accès rapide">
+
+      <a href="#tv-direct" class="media-quick-card">
+        <span class="quick-card-icon">▣</span>
+        <span>
+          <strong>TV / DIRECT</strong>
+          <small>Les cultes en vidéo</small>
+        </span>
+        <b aria-hidden="true">↗</b>
+      </a>
+
+      <a href="#radio-direct" class="media-quick-card">
+        <span class="quick-card-icon">♫</span>
+        <span>
+          <strong>RADIO EN LIGNE</strong>
+          <small>Écouter les émissions</small>
+        </span>
+        <b aria-hidden="true">↗</b>
+      </a>
+
+      <a href="#rediffusions" class="media-quick-card">
+        <span class="quick-card-icon">▶</span>
+        <span>
+          <strong>REDIFFUSIONS</strong>
+          <small>Réécouter les messages</small>
+        </span>
+        <b aria-hidden="true">↗</b>
+      </a>
+
+    </section>
+
+    <!-- LES SECTIONS SUIVANTES SERONT AJOUTÉES -->
+    <!-- Bloc suivant : télévision et directs -->
+
+    <footer class="media-footer">
+      <p>
+        © <span id="media-year"></span>
+        Centre Missionnaire Cri d’Espoir Church
+      </p>
+    </footer>
+
+  </main>
+
+  <script src="medias.js"></script>
+</body>
+</html>

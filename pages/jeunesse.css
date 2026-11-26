@@ -1,0 +1,1254 @@
+/* =====================================================
+   JEUNESSE CRI D'ESPOIR
+   DESIGN : BLEU NUIT - OR
+   PHOTOS DE FOND INTÉGRÉES AU CSS
+===================================================== */
+
+:root {
+    --youth-navy: #07172f;
+    --youth-blue: #10294b;
+    --youth-blue-light: #183b63;
+    --youth-gold: #f2c300;
+    --youth-gold-light: #ffdf45;
+    --youth-white: #ffffff;
+    --youth-text: #333d4b;
+    --youth-light: #f5f7fa;
+    --youth-radius: 18px;
+    --youth-shadow: 0 12px 35px rgba(0, 0, 0, 0.13);
+}
+
+/* =====================================================
+   RÉGLAGES GÉNÉRAUX
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: var(--youth-text);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+}
+
+a {
+    text-decoration: none;
+}
+
+button,
+select {
+    font: inherit;
+}
+
+.youth-section {
+    padding: 95px 7%;
+}
+
+.section-heading {
+    max-width: 850px;
+    margin: 0 auto 55px;
+    text-align: center;
+}
+
+.section-label {
+    display: inline-block;
+    color: var(--youth-gold);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+.section-heading h2,
+.vision-content h2 {
+    color: var(--youth-navy);
+    font-size: clamp(27px, 4vw, 42px);
+    line-height: 1.25;
+    margin-bottom: 18px;
+}
+
+.section-heading p {
+    color: #687486;
+    font-size: 16px;
+}
+
+
+/* =====================================================
+   EN-TÊTE ET NAVIGATION
+===================================================== */
+
+.youth-header {
+    width: 100%;
+    min-height: 85px;
+    padding: 12px 6%;
+    background: var(--youth-navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    border-bottom: 3px solid var(--youth-gold);
+}
+
+.youth-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.youth-logo img {
+    width: 53px;
+    height: 53px;
+    object-fit: contain;
+}
+
+.youth-logo span {
+    color: white;
+}
+
+.youth-logo strong {
+    color: var(--youth-gold);
+    display: block;
+}
+
+.youth-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.youth-navigation a {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.youth-navigation a:hover {
+    color: var(--youth-gold);
+}
+
+#languageSelect {
+    background: #10294b;
+    color: white;
+    border: 1px solid var(--youth-gold);
+    border-radius: 8px;
+    padding: 9px 12px;
+    outline: none;
+    cursor: pointer;
+}
+
+#languageSelect option {
+    background: var(--youth-navy);
+    color: white;
+}
+
+
+/* =====================================================
+   BOUTONS
+===================================================== */
+
+.youth-button {
+    display: inline-block;
+    background: var(--youth-gold);
+    color: var(--youth-navy);
+    padding: 15px 27px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    border: 2px solid var(--youth-gold);
+    transition: 0.3s;
+}
+
+.youth-button:hover {
+    background: transparent;
+    color: var(--youth-gold);
+    transform: translateY(-4px);
+}
+
+
+/* =====================================================
+   GRANDE PRÉSENTATION
+   PHOTO : JEUNES RÉUNIS
+===================================================== */
+
+.youth-hero {
+    min-height: 690px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 100px 9%;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(4, 16, 35, 0.94),
+            rgba(4, 16, 35, 0.72),
+            rgba(4, 16, 35, 0.30)
+        ),
+        url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=2000&q=85");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.youth-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        0deg,
+        rgba(7, 23, 47, 0.55),
+        transparent
+    );
+}
+
+.youth-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 750px;
+    color: white;
+}
+
+.youth-hero-content .section-label {
+    color: var(--youth-gold-light);
+}
+
+.youth-hero h1 {
+    font-size: clamp(40px, 7vw, 76px);
+    line-height: 1.1;
+    color: white;
+    font-weight: 900;
+    margin: 15px 0 25px;
+}
+
+.youth-hero h1 span {
+    display: block;
+    color: var(--youth-gold);
+}
+
+.youth-hero p {
+    font-size: 18px;
+    max-width: 620px;
+    margin-bottom: 35px;
+    color: #f1f1f1;
+}
+
+
+/* =====================================================
+   NOTRE GÉNÉRATION
+   PHOTOS : JEUNES EN GROUPE ET FORMATION
+===================================================== */
+
+.generation-section {
+    background: #f5f7fa;
+}
+
+.generation-grid {
+    max-width: 1150px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.generation-card {
+    min-height: 390px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    padding: 35px;
+    border-radius: var(--youth-radius);
+    box-shadow: var(--youth-shadow);
+    background-size: cover;
+    background-position: center;
+    transition: 0.4s;
+}
+
+.generation-card:nth-child(1) {
+    background-image: url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1100&q=85");
+}
+
+.generation-card:nth-child(2) {
+    background-image: url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1100&q=85");
+}
+
+.generation-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        0deg,
+        rgba(4, 15, 32, 0.96),
+        rgba(4, 15, 32, 0.08)
+    );
+}
+
+.generation-card > img {
+    display: none;
+}
+
+.generation-card:hover {
+    transform: translateY(-8px);
+    background-position: center 40%;
+}
+
+.card-content {
+    position: relative;
+    z-index: 2;
+    color: white;
+}
+
+.card-content h3 {
+    color: var(--youth-gold);
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.card-content p {
+    color: #ffffff;
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   VISION ET MISSION
+   CONSERVATION DE LA PHOTO DU COUPLE PASTORAL
+===================================================== */
+
+.vision-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 65px;
+    background: white;
+}
+
+.vision-image {
+    width: 100%;
+    min-height: 450px;
+    overflow: hidden;
+    border-radius: var(--youth-radius);
+    border: 5px solid var(--youth-gold);
+    box-shadow: var(--youth-shadow);
+}
+
+.vision-image img {
+    width: 100%;
+    height: 450px;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+.vision-content {
+    max-width: 650px;
+}
+
+.vision-content h2 {
+    margin-top: 12px;
+    margin-bottom: 15px;
+}
+
+.vision-content p {
+    color: #657184;
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+
+/* =====================================================
+   NOS ACTIVITÉS
+===================================================== */
+
+.activities-section {
+    background: var(--youth-navy);
+}
+
+.activities-section .section-heading h2 {
+    color: white;
+}
+
+.activities-section .section-heading p {
+    color: #d0d8e4;
+}
+
+.activities-grid {
+    max-width: 1250px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.activity-card {
+    min-height: 360px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--youth-radius);
+    display: flex;
+    align-items: flex-end;
+    padding: 25px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    transition: 0.4s;
+}
+
+/* Vie spirituelle */
+
+.activity-card:nth-child(1) {
+    background-image: url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=85");
+}
+
+/* Évangélisation */
+
+.activity-card:nth-child(2) {
+    background-image: url("https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=800&q=85");
+}
+
+/* Éducation */
+
+.activity-card:nth-child(3) {
+    background-image: url("https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=85");
+}
+
+/* Informatique */
+
+.activity-card:nth-child(4) {
+    background-image: url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=85");
+}
+
+.activity-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        0deg,
+        rgba(4, 15, 32, 0.97),
+        rgba(4, 15, 32, 0.08)
+    );
+}
+
+.activity-card > img {
+    display: none;
+}
+
+.activity-card:hover {
+    transform: translateY(-9px);
+    background-position: center 40%;
+}
+
+.activity-content {
+    position: relative;
+    z-index: 2;
+    color: white;
+}
+
+.activity-content h3 {
+    font-size: 20px;
+    color: var(--youth-gold);
+    margin-bottom: 10px;
+}
+
+.activity-content p {
+    font-size: 14px;
+    color: #ffffff;
+}
+
+
+/* =====================================================
+   SPORTS ET LOISIRS
+===================================================== */
+
+.sports-section {
+    background: #f5f7fa;
+}
+
+.sports-grid {
+    max-width: 1150px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.sport-card {
+    min-height: 340px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--youth-radius);
+    display: flex;
+    align-items: flex-end;
+    padding: 28px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: var(--youth-shadow);
+    transition: 0.4s;
+}
+
+/* Football */
+
+.sport-card:nth-child(1) {
+    background-image: url("https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1000&q=85");
+}
+
+/* Basketball */
+
+.sport-card:nth-child(2) {
+    background-image: url("https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1000&q=85");
+}
+
+/* Handball / sport collectif */
+
+.sport-card:nth-child(3) {
+    background-image: url("https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=1000&q=85");
+}
+
+.sport-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        0deg,
+        rgba(4, 15, 32, 0.9),
+        rgba(4, 15, 32, 0.05)
+    );
+}
+
+.sport-card > img {
+    display: none;
+}
+
+.sport-card h3 {
+    position: relative;
+    z-index: 2;
+    color: var(--youth-gold);
+    font-size: 26px;
+}
+
+.sport-card:hover {
+    transform: translateY(-8px);
+}
+
+
+/* =====================================================
+   FORMATIONS
+   PHOTOS : INFORMATIQUE, ANGLAIS, PROFESSIONNEL
+===================================================== */
+
+.training-section {
+    background: white;
+}
+
+.training-grid {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.training-card {
+    min-height: 390px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--youth-radius);
+    display: flex;
+    align-items: flex-end;
+    padding: 28px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: var(--youth-shadow);
+    transition: 0.4s;
+}
+
+/* Formation informatique */
+
+.training-card:nth-child(1) {
+    background-image: url("https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=85");
+}
+
+/* Formation anglais */
+
+.training-card:nth-child(2) {
+    background-image: url("https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1000&q=85");
+}
+
+/* Formation professionnelle */
+
+.training-card:nth-child(3) {
+    background-image: url("https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=85");
+}
+
+.training-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        0deg,
+        rgba(4, 15, 32, 0.96),
+        rgba(4, 15, 32, 0.08)
+    );
+}
+
+.training-card > img {
+    display: none;
+}
+
+.training-card > div {
+    position: relative;
+    z-index: 2;
+    color: white;
+}
+
+.training-card h3 {
+    color: var(--youth-gold);
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.training-card p {
+    color: white;
+    font-size: 14px;
+}
+
+.training-card:hover {
+    transform: translateY(-8px);
+    background-position: center 40%;
+}
+
+
+/* =====================================================
+   SOLIDARITÉ
+   CONSERVATION DE LA PHOTO HTML
+===================================================== */
+
+.solidarity-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    background: #f5f7fa;
+}
+
+.solidarity-image {
+    overflow: hidden;
+    border-radius: var(--youth-radius);
+    border: 4px solid var(--youth-gold);
+    box-shadow: var(--youth-shadow);
+}
+
+.solidarity-image img {
+    display: block;
+    width: 100%;
+    height: 430px;
+    object-fit: cover;
+    transition: 0.5s;
+}
+
+.solidarity-image:hover img {
+    transform: scale(1.05);
+}
+
+.solidarity-content h2 {
+    color: var(--youth-navy);
+    font-size: clamp(27px, 4vw, 40px);
+    line-height: 1.25;
+    margin-bottom: 20px;
+}
+
+.solidarity-content p {
+    color: #687486;
+    margin-bottom: 17px;
+}
+
+
+/* =====================================================
+   NOS ENGAGEMENTS
+===================================================== */
+
+.commitment-section {
+    background: white;
+}
+
+.commitment-grid {
+    max-width: 1150px;
+    margin: auto auto 55px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.commitment-card {
+    background: #f5f7fa;
+    padding: 30px;
+    border-radius: 12px;
+    border-left: 5px solid var(--youth-gold);
+    transition: 0.3s;
+}
+
+.commitment-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--youth-shadow);
+    background: #ffffff;
+}
+
+.commitment-number {
+    display: inline-block;
+    color: var(--youth-gold);
+    font-size: 30px;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.commitment-card h3 {
+    color: var(--youth-navy);
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.commitment-card p {
+    color: #687486;
+    font-size: 15px;
+}
+
+
+/* Photo d'engagement existante */
+
+.commitment-photo {
+    max-width: 1150px;
+    min-height: 400px;
+    margin: auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--youth-radius);
+    box-shadow: var(--youth-shadow);
+}
+
+.commitment-photo > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.commitment-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(4, 15, 32, 0.93),
+        rgba(4, 15, 32, 0.3)
+    );
+}
+
+.commitment-photo-text {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+    padding: 75px 55px;
+    color: white;
+}
+
+.commitment-photo-text h3 {
+    font-size: 32px;
+    color: var(--youth-gold);
+    margin-bottom: 15px;
+}
+
+.commitment-photo-text p {
+    color: white;
+}
+
+
+/* =====================================================
+   GALERIE PHOTOGRAPHIQUE
+===================================================== */
+
+.gallery-section {
+    background: var(--youth-navy);
+    background-image:
+        linear-gradient(
+            rgba(7, 23, 47, 0.94),
+            rgba(7, 23, 47, 0.94)
+        ),
+        url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1800&q=80");
+    background-size: cover;
+    background-position: center;
+}
+
+.gallery-section .section-heading h2 {
+    color: white;
+}
+
+.gallery-section .section-heading p {
+    color: #d0d8e4;
+}
+
+.youth-gallery {
+    max-width: 1250px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.youth-gallery img {
+    display: block;
+    width: 100%;
+    height: 270px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 3px solid rgba(242, 195, 0, 0.7);
+    transition: 0.4s;
+}
+
+.youth-gallery img:hover {
+    transform: scale(1.035);
+    border-color: var(--youth-gold);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+
+/* =====================================================
+   PAROLES ET INSPIRATIONS
+===================================================== */
+
+.inspiration-section {
+    background: #f5f7fa;
+}
+
+.pastor-quote {
+    max-width: 900px;
+    margin: auto auto 55px;
+    padding: 50px;
+    background: var(--youth-navy);
+    color: white;
+    text-align: center;
+    border-radius: var(--youth-radius);
+    border-bottom: 5px solid var(--youth-gold);
+    box-shadow: var(--youth-shadow);
+}
+
+.quote-mark {
+    display: block;
+    color: var(--youth-gold);
+    font-family: Georgia, serif;
+    font-size: 80px;
+    line-height: 1;
+}
+
+.pastor-quote p {
+    color: white;
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.pastor-quote h3 {
+    color: var(--youth-gold);
+    font-size: 21px;
+}
+
+.pastor-quote > span:not(.quote-mark) {
+    display: block;
+    color: #d5dce6;
+}
+
+.pastor-quote small {
+    display: block;
+    margin-top: 20px;
+    color: #aab6c7;
+    font-style: italic;
+}
+
+.bible-quotes {
+    max-width: 1150px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.bible-quote {
+    background: white;
+    padding: 27px;
+    border-radius: 12px;
+    border-left: 4px solid var(--youth-gold);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.bible-quote h3 {
+    color: var(--youth-navy);
+    margin-bottom: 10px;
+}
+
+.bible-quote p {
+    color: #687486;
+}
+
+
+/* =====================================================
+   MESSAGE FINAL
+===================================================== */
+
+.youth-closing {
+    min-height: 530px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 7%;
+    text-align: center;
+    background:
+        url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1800&q=85");
+    background-size: cover;
+    background-position: center;
+}
+
+.closing-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 16, 35, 0.88);
+}
+
+.closing-content {
+    position: relative;
+    z-index: 2;
+    max-width: 850px;
+    color: white;
+}
+
+.closing-content h2 {
+    color: white;
+    font-size: clamp(30px, 5vw, 50px);
+    line-height: 1.3;
+    margin: 15px 0 25px;
+}
+
+.closing-content p {
+    font-size: 17px;
+    margin-bottom: 30px;
+    color: #e1e7ef;
+}
+
+
+/* =====================================================
+   PIED DE PAGE
+===================================================== */
+
+.youth-footer {
+    background: #041126;
+    color: white;
+    padding: 60px 7% 25px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 35px;
+    border-top: 4px solid var(--youth-gold);
+}
+
+.footer-brand h3 {
+    color: var(--youth-gold);
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.footer-brand p {
+    color: #c7d0dd;
+    max-width: 300px;
+}
+
+.footer-links,
+.footer-social {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footer-links a,
+.footer-social a {
+    color: #dce3ed;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.footer-links a:hover,
+.footer-social a:hover {
+    color: var(--youth-gold);
+}.footer-links,
+.footer-social {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footer-links a,
+.footer-social a {
+    color: #dce3ed;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.footer-links a:hover,
+.footer-social a:hover {
+    color: var(--youth-gold);
+}
+
+.copyright {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding-top: 25px;
+    margin-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    color: #aeb9c8;
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   ANIMATIONS LÉGÈRES
+===================================================== */
+
+.generation-card,
+.activity-card,
+.sport-card,
+.training-card,
+.commitment-card,
+.youth-gallery img {
+    will-change: transform;
+}
+
+
+/* =====================================================
+   TABLETTES
+===================================================== */
+
+@media (max-width: 1000px) {
+
+    .youth-header {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 15px 4%;
+    }
+
+    .youth-navigation {
+        gap: 15px;
+    }
+
+    .activities-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .training-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .vision-section,
+    .solidarity-section {
+        gap: 35px;
+    }
+
+    .youth-section {
+        padding: 75px 5%;
+    }
+}
+
+
+/* =====================================================
+   TÉLÉPHONES
+===================================================== */
+
+@media (max-width: 650px) {
+
+    .youth-header {
+        position: relative;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .youth-logo {
+        justify-content: center;
+    }
+
+    .youth-navigation {
+        width: 100%;
+        gap: 10px 16px;
+    }
+
+    .youth-navigation a {
+        font-size: 12px;
+    }
+
+    #languageSelect {
+        width: 150px;
+    }
+
+    .youth-hero {
+        min-height: 580px;
+        padding: 80px 7%;
+        background-position: center;
+    }
+
+    .youth-hero p {
+        font-size: 15px;
+    }
+
+    .youth-section {
+        padding: 65px 6%;
+    }
+
+    .section-heading {
+        margin-bottom: 35px;
+    }
+
+    .generation-grid,
+    .vision-section,
+    .activities-grid,
+    .sports-grid,
+    .training-grid,
+    .solidarity-section,
+    .commitment-grid,
+    .bible-quotes {
+        grid-template-columns: 1fr;
+    }
+
+    .generation-card {
+        min-height: 330px;
+    }
+
+    .vision-image,
+    .vision-image img {
+        min-height: 320px;
+        height: 320px;
+    }
+
+    .activity-card {
+        min-height: 320px;
+    }
+
+    .sport-card {
+        min-height: 290px;
+    }
+
+    .training-card {
+        min-height: 330px;
+    }
+
+    .solidarity-image img {
+        height: 320px;
+    }
+
+    .commitment-photo {
+        min-height: 380px;
+    }
+
+    .commitment-photo-text {
+        padding: 55px 25px;
+    }
+
+    .commitment-photo-text h3 {
+        font-size: 25px;
+    }
+
+    .youth-gallery {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .youth-gallery img {
+        height: 170px;
+    }
+
+    .pastor-quote {
+        padding: 30px 22px;
+    }
+
+    .pastor-quote p {
+        font-size: 15px;
+    }
+
+    .youth-closing {
+        min-height: 480px;
+        padding: 65px 6%;
+    }
+
+    .youth-footer {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 45px 7% 20px;
+    }
+
+    .footer-brand p {
+        margin: auto;
+    }
+
+    .copyright {
+        grid-column: 1;
+    }
+}
+
+
+/* =====================================================
+   PETITS ÉCRANS
+===================================================== */
+
+@media (max-width: 380px) {
+
+    .youth-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .youth-gallery img {
+        height: 230px;
+    }
+
+    .youth-navigation {
+        gap: 8px 12px;
+    }
+
+    .youth-navigation a {
+        font-size: 11px;
+    }
+
+    .youth-hero h1 {
+        font-size: 36px;
+    }
+
+    .youth-button {
+        padding: 12px 17px;
+        font-size: 11px;
+    }
+}

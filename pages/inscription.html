@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#07172e">
+    <meta name="description"
+          content="Inscription, accueil des visiteurs et intégration des membres au Centre Missionnaire Cri d'Espoir.">
+
+    <title>Inscription | Centre Missionnaire Cri d'Espoir</title>
+
+    <link rel="stylesheet" href="inscription.css">
+
+    <script src="../app.js" defer></script>
+<script src="inscription.js" defer></script>
+</head>
+
+<body class="registration-page">
+
+    <!-- =========================================
+         EN-TÊTE ET NAVIGATION
+    ========================================== -->
+
+    <header class="registration-header">
+
+        <div class="registration-header-inner">
+
+            <a class="registration-brand"
+               href="../index.html"
+               aria-label="Retour à l'accueil">
+
+                <span class="registration-brand-mark"
+                      aria-hidden="true">CE</span>
+
+                <span class="registration-brand-text">
+                    <strong data-i18n="churchName">
+                        CRI D'ESPOIR
+                    </strong>
+
+                    <small data-i18n="churchSubtitle">
+                        Centre Missionnaire
+                    </small>
+                </span>
+
+            </a>
+
+            <button
+                class="registration-menu-toggle"
+                id="registrationMenuToggle"
+                type="button"
+                aria-controls="registrationNav"
+                aria-expanded="false"
+                aria-label="Ouvrir le menu"
+                data-i18n-aria-label="openMenu">
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </button>
+
+            <nav
+                class="registration-nav"
+                id="registrationNav"
+                aria-label="Navigation principale">
+
+                <a href="../index.html"
+                   data-i18n="navHome">
+                    Accueil
+                </a>
+
+                <a href="a-propos.html"
+                   data-i18n="navAbout">
+                    À propos
+                </a>
+
+                <a href="notre-pasteur.html"
+                   data-i18n="navPastor">
+                    Notre Pasteur
+                </a>
+
+                <a href="genese/index.html"
+                   data-i18n="navGenesis">
+                    GENÈSE
+                </a>
+
+                <a href="inscription.html"
+                   class="active"
+                   aria-current="page"
+                   data-i18n="navRegistration">
+                    Inscription
+                </a>
+
+                <a href="contact.html"
+                   data-i18n="navContact">
+                    Contact
+                </a>
+
+            </nav>
+
+            <div class="registration-language">
+
+                <label for="languageSelect"
+                       data-i18n="languageLabel">
+                    Langue
+                </label>
+
+                <select id="languageSelect"
+                        name="language"
+                        aria-label="Choisir la langue">
+
+                    <option value="fr">Français</option>
+                    <option value="en">English</option>
+                    <option value="zh">中文</option>
+                    <option value="hi">हिन्दी</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================================
+         CONTENU PRINCIPAL
+    ========================================== -->
+
+    <main id="main-content">
+
+        <!-- Présentation de la page -->
+
+        <section class="registration-hero"
+                 aria-labelledby="registrationHeroTitle">
+
+            <div class="registration-hero-overlay">
+
+                <div class="registration-hero-content">
+
+                    <p class="registration-eyebrow"
+                       data-i18n="registrationEyebrow">
+                        CENTRE MISSIONNAIRE CRI D'ESPOIR
+                    </p>
+
+                    <h1 id="registrationHeroTitle"
+                        data-i18n="registrationTitle">
+                        Bienvenue dans notre famille
+                    </h1>
+
+                    <p class="registration-hero-description"
+                       data-i18n="registrationDescription">
+                        Vous souhaitez nous rejoindre, visiter notre
+                        église, participer à une manifestation ou
+                        servir dans un département ? Choisissez
+                        votre démarche ci-dessous.
+                    </p>
+
+                    <a href="#registrationCategories"
+                       class="registration-hero-button"
+                       data-i18n="registrationStart">
+                        Choisir ma démarche
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             CHOIX DE LA DÉMARCHE
+        ====================================== -->
+
+        <section class="registration-categories"
+                 id="registrationCategories"
+                 aria-labelledby="registrationCategoriesTitle">
+
+            <div class="registration-section-heading">
+
+                <p class="registration-eyebrow"
+                   data-i18n="registrationSectionEyebrow">
+                    VOTRE DÉMARCHE
+                </p>
+
+                <h2 id="registrationCategoriesTitle"
+                    data-i18n="registrationCategoriesTitle">
+                    Comment souhaitez-vous participer ?
+                </h2>
+
+                <p data-i18n="registrationCategoriesDescription">
+                    Sélectionnez une catégorie pour accéder au
+                    formulaire correspondant.
+                </p>
+
+            </div>
+
+            <div class="registration-categories-grid">
+
+                <!-- Les six cartes seront ajoutées au Bloc 2. -->
+
+            </div>
+
+        </section>
+
+        <!-- Les formulaires seront ajoutés dans les blocs suivants. --><!-- =========================================
+     1. ANCIEN MEMBRE
+========================================== -->
+
+<article class="registration-category-card">
+
+    <div class="registration-category-icon" aria-hidden="true">
+        <span>01</span>
+    </div>
+
+    <div class="registration-category-content">
+        <h3 data-i18n="oldMemberTitle">Ancien membre</h3>
+
+        <p data-i18n="oldMemberDescription">
+            Vous êtes déjà membre et souhaitez mettre à jour
+            vos informations personnelles ou familiales.
+        </p>
+
+        <button
+            type="button"
+            class="registration-category-button"
+            data-open-form="oldMemberSection"
+            data-i18n="oldMemberButton">
+            Mettre à jour mon dossier
+        </button>
+    </div>
+
+</article>
+
+
+<!-- =========================================
+     2. NOUVEAU MEMBRE
+========================================== -->
+
+<article class="registration-category-card">
+
+    <div class="registration-category-icon" aria-hidden="true">
+        <span>02</span>
+    </div>
+
+    <div class="registration-category-content">
+        <h3 data-i18n="newMemberTitle">Nouveau membre</h3>
+
+        <p data-i18n="newMemberDescription">
+            Vous souhaitez rejoindre officiellement notre
+            communauté et soumettre votre demande d'adhésion.
+        </p>
+
+        <button
+            type="button"
+            class="registration-category-button"
+            data-open-form="newMemberSection"
+            data-i18n="newMemberButton">
+            Demander mon adhésion
+        </button>
+    </div>
+
+</article>
+
+
+<!-- =========================================
+     3. VISITEUR
+========================================== -->
+
+<article class="registration-category-card">
+
+    <div class="registration-category-icon" aria-hidden="true">
+        <span>03</span>
+    </div>
+
+    <div class="registration-category-content">
+        <h3 data-i18n="visitorTitle">Visiteur</h3>
+
+        <p data-i18n="visitorDescription">
+            Vous venez découvrir notre église et souhaitez
+            nous laisser quelques informations pour un éventuel suivi.
+        </p>
+
+        <button
+            type="button"
+            class="registration-category-button"
+            data-open-form="visitorSection"
+            data-i18n="visitorButton">
+            Enregistrer ma visite
+        </button>
+    </div>
+
+</article>
+
+
+<!-- =========================================
+     4. MANIFESTATIONS ET ÉVÉNEMENTS
+========================================== -->
+
+<article class="registration-category-card">
+
+    <div class="registration-category-icon" aria-hidden="true">
+        <span>04</span>
+    </div>
+
+    <div class="registration-category-content">
+        <h3 data-i18n="eventRegistrationTitle">
+            Manifestations
+        </h3>
+
+        <p data-i18n="eventRegistrationDescription">
+            Inscrivez-vous à une activité ou à un événement
+            publié par l'administration de l'église.
+        </p>
+
+        <button
+            type="button"
+            class="registration-category-button"
+            data-open-form="eventSection"
+            data-i18n="eventRegistrationButton">
+            Participer à un événement
+        </button>
+    </div>
+
+</article>
+
+
+<!-- =========================================
+     5. PRÉSENCES
+========================================== -->
+
+<article class="registration-category-card">
+
+    <div class="registration-category-icon" aria-hidden="true">
+        <span>05</span>
+    </div>
+
+    <div class="registration-category-content">
+        <h3 data-i18n="attendanceTitle">Présences</h3>
+
+        <p data-i18n="attendanceDescription">
+            Accédez au dispositif de suivi des arrivées et
+            des départs lors des activités de l'église.
+        </p>
+
+        <button
+            type="button"
+            class="registration-category-button"
+            data-open-form="attendanceSection"
+            data-i18n="attendanceButton">
+            Accéder aux présences
+        </button>
+    </div>
+
+</article>
+<!-- =========================================
+     5. FORMULAIRE DE PRÉSENCES
+========================================== -->
+
+<section class="registration-form-section"
+         id="attendanceSection"
+         hidden
+         aria-labelledby="attendanceHeading">
+
+    <div class="registration-form-heading">
+
+        <p class="registration-eyebrow">
+            SUIVI DES PRÉSENCES
+        </p>
+
+        <h2 id="attendanceHeading" data-i18n="attendanceTitle">
+            Présences
+        </h2>
+
+        <p data-i18n="attendanceDescription">
+            Enregistrez votre arrivée ou votre départ lors des activités de l'église.
+        </p>
+
+    </div>
+
+    <form class="registration-form" id="attendanceForm">
+
+        <div class="form-grid">
+
+            <div class="form-group full-width">
+
+                <label for="attendanceQrCode" data-i18n="qrTokenLabel">
+                    Code de présence
+                </label>
+
+                <input type="text"
+                       id="attendanceQrCode"
+                       name="qrToken"
+                       autocomplete="off"
+                       data-i18n-placeholder="qrTokenPlaceholder"
+                       placeholder="Saisir votre code de présence">
+
+            </div>
+
+            <fieldset class="form-group full-width">
+
+                <legend data-i18n="attendanceActionLabel">
+                    Type d'enregistrement
+                </legend>
+
+                <label class="registration-radio">
+                    <input type="radio"
+                           name="attendanceAction"
+                           value="arrival"
+                           required>
+                    <span data-i18n="arrival">Arrivée</span>
+                </label>
+
+                <label class="registration-radio">
+                    <input type="radio"
+                           name="attendanceAction"
+                           value="departure">
+                    <span data-i18n="departure">Départ</span>
+                </label>
+
+            </fieldset>
+
+        </div>
+
+        <p class="registration-notice"
+           data-i18n="attendanceSecurityNotice">
+            La vérification réelle du code et l'enregistrement officiel
+            nécessitent une connexion à un serveur sécurisé.
+        </p>
+
+        <div class="form-message"
+             role="status"
+             aria-live="polite"
+             hidden></div>
+
+        <div class="registration-form-actions">
+
+            <button type="submit"
+                    class="registration-submit"
+                    data-i18n="submitAttendance">
+                Préparer l'enregistrement
+            </button>
+
+            <button type="button"
+                    class="registration-cancel"
+                    data-close-form
+                    data-i18n="cancel">
+                Fermer
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- =========================================
+     6. INTÉGRATION AUX DÉPARTEMENTS
+========================================== -->
+
+<article class="registration-category-card">
+
+    <div class="registration-category-icon" aria-hidden="true">
+        <span>06</span>
+    </div>
+
+    <div class="registration-category-content">
+        <h3 data-i18n="departmentTitle">
+            Intégration aux départements
+        </h3>
+
+        <p data-i18n="departmentDescription">
+            Présentez vos compétences, vos disponibilités
+            et votre motivation pour servir dans une équipe.
+        </p>
+
+        <button
+            type="button"
+            class="registration-category-button"
+            data-open-form="departmentSection"
+            data-i18n="departmentButton">
+            Rejoindre un département
+        </button>
+    </div>
+
+</article></div>
+        </section>
+
+        <!-- =========================================
+             ZONE DES FORMULAIRES
+        ========================================== -->
+
+        <div class="registration-forms" id="registrationForms">
+
+            <!-- =====================================
+                 1. FORMULAIRE ANCIEN MEMBRE
+            ====================================== -->
+
+            <section class="registration-form-section"
+                     id="oldMemberSection"
+                     hidden
+                     aria-labelledby="oldMemberHeading">
+
+                <div class="registration-form-heading">
+                    <p class="registration-eyebrow">ESPACE MEMBRE</p>
+                    <h2 id="oldMemberHeading" data-i18n="oldMemberTitle">
+                        Ancien membre
+                    </h2>
+                    <p data-i18n="oldMemberFormIntro">
+                        Fournissez les informations nécessaires à la
+                        vérification et à la mise à jour de votre dossier.
+                    </p>
+                </div>
+
+                <form class="registration-form" id="oldMemberForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="oldMemberNumber" data-i18n="memberNumberLabel">
+                                Numéro de membre
+                            </label>
+                            <input type="text" id="oldMemberNumber"
+                                   name="memberNumber" required
+                                   autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oldMemberFullName" data-i18n="fullNameLabel">
+                                Nom complet
+                            </label>
+                            <input type="text" id="oldMemberFullName"
+                                   name="fullName" required
+                                   autocomplete="name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oldMemberPhone" data-i18n="phoneLabel">
+                                Téléphone
+                            </label>
+                            <input type="tel" id="oldMemberPhone"
+                                   name="phone" required
+                                   autocomplete="tel">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oldMemberEmail" data-i18n="emailLabel">
+                                Adresse e-mail
+                            </label>
+                            <input type="email" id="oldMemberEmail"
+                                   name="email" autocomplete="email">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="oldMemberAddress" data-i18n="addressLabel">
+                                Adresse actuelle
+                            </label>
+                            <input type="text" id="oldMemberAddress"
+                                   name="address" required
+                                   autocomplete="street-address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oldMemberJoinDate" data-i18n="joinDateLabel">
+                                Date d'adhésion, si connue
+                            </label>
+                            <input type="date" id="oldMemberJoinDate"
+                                   name="joinDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oldMemberDepartment" data-i18n="currentDepartmentLabel">
+                                Département actuel
+                            </label>
+                            <select id="oldMemberDepartment" name="department">
+                                <option value="" data-i18n="chooseOption">
+                                    Choisir
+                                </option>
+                                <option value="choir">Chorale</option>
+                                <option value="youth">Jeunesse</option>
+                                <option value="protocol">Protocole</option>
+                                <option value="intercession">Intercession</option>
+                                <option value="media">Médias</option>
+                                <option value="evangelism">Évangélisation</option>
+                                <option value="ushering">Accueil</option>
+                                <option value="technical">Technique</option>
+                                <option value="other">Autre</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="oldMemberFunction" data-i18n="functionLabel">
+                                Fonction, le cas échéant
+                            </label>
+                            <input type="text" id="oldMemberFunction"
+                                   name="function">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="oldMemberFamily" data-i18n="familyDetailsLabel">
+                                Informations familiales utiles
+                            </label>
+                            <textarea id="oldMemberFamily"
+                                      name="familyDetails" rows="3"
+                                      data-i18n-placeholder="familyDetailsPlaceholder"
+                                      placeholder="Indiquez uniquement les informations nécessaires."></textarea>
+                        </div>
+
+                    </div>
+
+                    <label class="registration-consent">
+                        <input type="checkbox" name="confirmInformation" required>
+                        <span data-i18n="confirmInformation">
+                            Je confirme que les informations fournies sont exactes.
+                        </span>
+                    </label>
+
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+
+                    <div class="registration-form-actions">
+                        <button type="submit" class="registration-submit"
+                                data-i18n="submitUpdate">
+                            Soumettre la mise à jour
+                        </button>
+                        <button type="button" class="registration-cancel"
+                                data-close-form data-i18n="cancel">
+                            Fermer
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+
+            <!-- =====================================
+                 2. FORMULAIRE NOUVEAU MEMBRE
+            ====================================== -->
+
+            <section class="registration-form-section"
+                     id="newMemberSection"
+                     hidden
+                     aria-labelledby="newMemberHeading">
+
+                <div class="registration-form-heading">
+                    <p class="registration-eyebrow">DEVENIR MEMBRE</p>
+                    <h2 id="newMemberHeading" data-i18n="newMemberTitle">
+                        Nouveau membre
+                    </h2>
+                    <p data-i18n="newMemberFormIntro">
+                        Votre demande sera examinée par l'administration.
+                        Le numéro de membre et le QR personnel seront créés
+                        après approbation.
+                    </p>
+                </div>
+
+                <form class="registration-form" id="newMemberForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="newMemberFullName" data-i18n="fullNameLabel">
+                                Nom complet
+                            </label>
+                            <input type="text" id="newMemberFullName"
+                                   name="fullName" required autocomplete="name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newMemberBirthDate" data-i18n="birthDateLabel">
+                                Date de naissance
+                            </label>
+                            <input type="date" id="newMemberBirthDate"
+                                   name="birthDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newMemberPhone" data-i18n="phoneLabel">
+                                Téléphone
+                            </label>
+                            <input type="tel" id="newMemberPhone"
+                                   name="phone" required autocomplete="tel">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newMemberEmail" data-i18n="emailLabel">
+                                Adresse e-mail
+                            </label>
+                            <input type="email" id="newMemberEmail"
+                                   name="email" autocomplete="email">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="newMemberAddress" data-i18n="addressLabel">
+                                Adresse
+                            </label>
+                            <input type="text" id="newMemberAddress"
+                                   name="address" required
+                                   autocomplete="street-address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newMemberVisitDate" data-i18n="firstVisitDateLabel">
+                                Date de première visite
+                            </label>
+                            <input type="date" id="newMemberVisitDate"
+                                   name="firstVisitDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newMemberInvitedBy" data-i18n="invitedByLabel">
+                                Invité(e) par
+                            </label>
+                            <input type="text" id="newMemberInvitedBy"
+                                   name="invitedBy">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newMemberDepartment" data-i18n="desiredDepartmentLabel">
+                                Département souhaité
+                            </label>
+                            <select id="newMemberDepartment" name="desiredDepartment">
+                                <option value="" data-i18n="chooseOption">Choisir</option>
+                                <option value="choir">Chorale</option>
+                                <option value="youth">Jeunesse</option>
+                                <option value="protocol">Protocole</option>
+                                <option value="intercession">Intercession</option>
+                                <option value="media">Médias</option>
+                                <option value="evangelism">Évangélisation</option>
+                                <option value="ushering">Accueil</option>
+                                <option value="technical">Technique</option>
+                                <option value="other">Autre</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="newMemberMotivation" data-i18n="motivationLabel">
+                                Pourquoi souhaitez-vous devenir membre ?
+                            </label>
+                            <textarea id="newMemberMotivation"
+                                      name="motivation" rows="4" required></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="newMemberFamily" data-i18n="familyDetailsLabel">
+                                Informations familiales utiles
+                            </label>
+                            <textarea id="newMemberFamily"
+                                      name="familyDetails" rows="3"></textarea>
+                        </div>
+
+                    </div>
+
+                    <label class="registration-consent">
+                        <input type="checkbox" name="confirmInformation" required>
+                        <span data-i18n="confirmInformation">
+                            Je confirme que les informations fournies sont exactes.
+                        </span>
+                    </label>
+
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+
+                    <div class="registration-form-actions">
+                        <button type="submit" class="registration-submit"
+                                data-i18n="submitMembership">
+                            Soumettre ma demande
+                        </button>
+                        <button type="button" class="registration-cancel"
+                                data-close-form data-i18n="cancel">
+                            Fermer
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+
+            <!-- =====================================
+                 3. FORMULAIRE VISITEUR
+            ====================================== -->
+
+            <section class="registration-form-section"
+                     id="visitorSection"
+                     hidden
+                     aria-labelledby="visitorHeading">
+
+                <div class="registration-form-heading">
+                    <p class="registration-eyebrow">BIENVENUE</p>
+                    <h2 id="visitorHeading" data-i18n="visitorTitle">
+                        Visiteur
+                    </h2>
+                </div>
+
+                <form class="registration-form" id="visitorForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="visitorFullName" data-i18n="fullNameLabel">
+                                Nom complet
+                            </label>
+                            <input type="text" id="visitorFullName"
+                                   name="fullName" required autocomplete="name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="visitorPhone" data-i18n="phoneOptionalLabel">
+                                Téléphone (facultatif)
+                            </label>
+                            <input type="tel" id="visitorPhone"
+                                   name="phone" autocomplete="tel">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="visitorLocation" data-i18n="locationOptionalLabel">
+                                Commune ou quartier (facultatif)
+                            </label>
+                            <input type="text" id="visitorLocation"
+                                   name="location">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="visitorVisitType" data-i18n="visitTypeLabel">
+                                Type de visite
+                            </label>
+                            <select id="visitorVisitType" name="visitType" required>
+                                <option value="" data-i18n="chooseOption">Choisir</option>
+                                <option value="first" data-i18n="firstVisit">Première visite</option>
+                                <option value="returning" data-i18n="returnVisit">Visite répétée</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="visitorInvitedBy" data-i18n="invitedByLabel">
+                                Invité(e) par
+                            </label>
+                            <input type="text" id="visitorInvitedBy"
+                                   name="invitedBy">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="visitorFollowUp" data-i18n="followUpLabel">
+                                Souhaitez-vous être recontacté(e) ?
+                            </label>
+                            <select id="visitorFollowUp" name="followUp" required>
+                                <option value="" data-i18n="chooseOption">Choisir</option>
+                                <option value="yes" data-i18n="yes">Oui</option>
+                                <option value="no" data-i18n="no">Non</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="visitorCompanions" data-i18n="companionsLabel">
+                                Personnes qui vous accompagnent (facultatif)
+                            </label>
+                            <textarea id="visitorCompanions"
+                                      name="companions" rows="3"></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+
+                    <div class="registration-form-actions">
+                        <button type="submit" class="registration-submit"
+                                data-i18n="submitVisit">
+                            Enregistrer ma visite
+                        </button>
+                        <button type="button" class="registration-cancel"
+                                data-close-form data-i18n="cancel">
+                            Fermer
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+
+            <!-- =====================================
+                 4. INSCRIPTION AUX MANIFESTATIONS
+            ====================================== -->
+
+            <section class="registration-form-section"
+                     id="eventSection"
+                     hidden
+                     aria-labelledby="eventHeading">
+
+                <div class="registration-form-heading">
+                    <p class="registration-eyebrow">ACTIVITÉS DE L'ÉGLISE</p>
+                    <h2 id="eventHeading" data-i18n="eventRegistrationTitle">
+                        Manifestations et événements
+                    </h2>
+                    <p data-i18n="eventFormIntro">
+                        Les événements disponibles seront chargés depuis
+                        les publications de l'administration.
+                    </p>
+                </div>
+
+                <form class="registration-form" id="eventForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group full-width">
+                            <label for="eventId" data-i18n="chooseEventLabel">
+                                Choisir un événement
+                            </label>
+                            <select id="eventId" name="eventId" required>
+                                <option value="" data-i18n="noEventsYet">
+                                    Aucun événement chargé pour le moment</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="attendanceQrInput" data-i18n="qrTokenLabel">
+                                Code de présence fourni par le système
+                            </label>
+                            <input type="text" id="attendanceQrInput"
+                                   name="qrToken" autocomplete="off"
+                                   data-i18n-placeholder="qrTokenPlaceholder"
+                                   placeholder="Le contrôle sera activé après connexion au serveur.">
+                        </div>
+
+                        <fieldset class="form-group full-width">
+                            <legend data-i18n="attendanceActionLabel">
+                                Type d'enregistrement
+                            </legend>
+
+                            <label class="registration-radio">
+                                <input type="radio" name="attendanceAction"
+                                       value="arrival" required>
+                                <span data-i18n="arrival">Arrivée</span>
+                            </label>
+
+                            <label class="registration-radio">
+                                <input type="radio" name="attendanceAction"
+                                       value="departure">
+                                <span data-i18n="departure">Départ</span>
+                            </label>
+                        </fieldset>
+
+                    </div>
+
+                    <p class="registration-notice" data-i18n="attendanceSecurityNotice">
+                        Le contrôle réel du QR code, l'heure d'arrivée,
+                        l'heure de départ et les corrections administratives
+                        nécessitent un serveur sécurisé. Ce formulaire seul
+                        ne valide aucune présence.
+                    </p>
+
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+
+                    <div class="registration-form-actions">
+                        <button type="submit" class="registration-submit"
+                                data-i18n="submitAttendance">
+                            Préparer l'enregistrement
+                        </button>
+                        <button type="button" class="registration-cancel"
+                                data-close-form data-i18n="cancel">
+                            Fermer
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+
+            <!-- =====================================
+                 6. INTÉGRATION AUX DÉPARTEMENTS
+            ====================================== -->
+
+            <section class="registration-form-section"
+                     id="departmentSection"
+                     hidden
+                     aria-labelledby="departmentHeading">
+
+                <div class="registration-form-heading">
+                    <p class="registration-eyebrow">SERVIR EN ÉQUIPE</p>
+                    <h2 id="departmentHeading" data-i18n="departmentTitle">
+                        Intégration aux départements
+                    </h2>
+                    <p data-i18n="departmentFormIntro">
+                        Les demandes seront examinées par le responsable
+                        du département et l'administration.
+                    </p>
+                </div>
+
+                <form class="registration-form" id="departmentForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="departmentMemberNumber" data-i18n="memberNumberLabel">
+                                Numéro de membre
+                            </label>
+                            <input type="text" id="departmentMemberNumber"
+                                   name="memberNumber" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="departmentFullName" data-i18n="fullNameLabel">
+                                Nom complet
+                            </label>
+                            <input type="text" id="departmentFullName"
+                                   name="fullName" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="departmentChoice" data-i18n="departmentChoiceLabel">
+                                Département souhaité
+                            </label>
+                            <select id="departmentChoice"
+                                    name="department" required>
+                                <option value="" data-i18n="chooseOption">Choisir</option>
+                                <option value="choir">Chorale</option>
+                                <option value="youth">Jeunesse</option>
+                                <option value="protocol">Protocole</option>
+                                <option value="intercession">Intercession</option>
+                                <option value="media">Médias</option>
+                                <option value="evangelism">Évangélisation</option>
+                                <option value="ushering">Accueil</option>
+                                <option value="technical">Technique</option>
+                                <option value="other">Autre</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="departmentSkills" data-i18n="skillsLabel">
+                                Compétences
+                            </label>
+                            <textarea id="departmentSkills" name="skills"
+                                      rows="3" required></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="departmentExperience" data-i18n="experienceLabel">
+                                Expérience antérieure
+                            </label>
+                            <textarea id="departmentExperience"
+                                      name="experience" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="departmentAvailability" data-i18n="availabilityLabel">
+                                Disponibilités
+                            </label>
+                            <textarea id="departmentAvailability"
+                                      name="availability" rows="3" required></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="departmentMotivation" data-i18n="motivationLabel">
+                                Motivation
+                            </label>
+                            <textarea id="departmentMotivation"
+                                      name="motivation" rows="4" required></textarea>
+                        </div>
+
+                    </div>
+
+                    <label class="registration-consent">
+                        <input type="checkbox" name="confirmInformation" required>
+                        <span data-i18n="confirmInformation">
+                            Je confirme que les informations fournies sont exactes.
+                        </span>
+                    </label>
+
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+
+                    <div class="registration-form-actions">
+                        <button type="submit" class="registration-submit"
+                                data-i18n="submitDepartment">
+                            Soumettre ma demande
+                        </button>
+                        <button type="button" class="registration-cancel"
+                                data-close-form data-i18n="cancel">
+                            Fermer
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+        </div><!-- =========================================
+             CONFIDENTIALITÉ
+        ========================================== -->
+
+        <section class="registration-privacy"
+                 aria-labelledby="registrationPrivacyTitle">
+
+            <h2 id="registrationPrivacyTitle" data-i18n="privacyTitle">
+                Confidentialité de vos informations
+            </h2>
+
+            <p data-i18n="privacyDescription">
+                Les informations doivent être utilisées uniquement
+                pour la démarche choisie et accessibles aux personnes
+                autorisées. Les données concernant les enfants doivent
+                être fournies par un parent ou un responsable légal.
+                L'enregistrement et la protection des données seront
+                mis en place avec le backend sécurisé.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================
+         PIED DE PAGE
+    ========================================== -->
+
+    <footer class="registration-footer">
+
+        <p>
+            © <span id="currentYear">2026</span>
+            <span data-i18n="churchName">
+                Centre Missionnaire Cri d'Espoir
+            </span>
+        </p>
+
+        <p data-i18n="footerRights">
+            Tous droits réservés.
+        </p>
+
+        <a href="../index.html" data-i18n="backToHome">
+            Retour à l'accueil
+        </a>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,551 @@
+/* =====================================================
+   BOUTIQUE CRI D'ESPOIR
+   Design : Bleu marine, doré et blanc
+===================================================== */
+
+:root {
+    --navy: #07152f;
+    --navy-light: #10264b;
+    --gold: #e4b52e;
+    --gold-light: #f5d875;
+    --white: #ffffff;
+    --cream: #f8f6ef;
+    --text: #263247;
+    --muted: #697386;
+    --border: #e7dfc9;
+    --shadow: 0 12px 35px rgba(7, 21, 47, 0.10);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =====================================================
+   EN-TÊTE
+===================================================== */
+
+.boutique-header {
+    width: 100%;
+    min-height: 82px;
+    padding: 15px 6%;
+    background: var(--navy);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    border-bottom: 3px solid var(--gold);
+    flex-wrap: wrap;
+}
+
+.header-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-name {
+    color: var(--gold-light);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.header-brand span {
+    font-size: 12px;
+    color: #d7deea;
+    letter-spacing: 1px;
+}
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.main-navigation a {
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.main-navigation a:hover {
+    color: var(--gold-light);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.language-label {
+    color: #e5e9f0;
+    font-size: 13px;
+}
+
+#languageSelect {
+    background: var(--white);
+    color: var(--navy);
+    border: 2px solid var(--gold);
+    border-radius: 7px;
+    padding: 8px 10px;
+    outline: none;
+    cursor: pointer;
+}
+
+/* =====================================================
+   SECTION D'ACCUEIL
+===================================================== */
+
+.boutique-hero {
+    min-height: 390px;
+    padding: 80px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--white);
+
+    background:
+        linear-gradient(
+            rgba(7, 21, 47, 0.88),
+            rgba(7, 21, 47, 0.88)
+        ),
+        url("../images/Boutique-1.jpeg") center/cover no-repeat;
+
+    border-bottom: 5px solid var(--gold);
+}
+
+.hero-content {
+    max-width: 760px;
+}
+
+.hero-small {
+    color: var(--gold-light);
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.hero-content h1 {
+    color: var(--white);
+    font-size: clamp(32px, 5vw, 54px);
+    line-height: 1.15;
+    margin-bottom: 20px;
+}
+
+.hero-content > p:not(.hero-small) {
+    color: #e1e6ef;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+.hero-button {
+    display: inline-block;
+    padding: 13px 27px;
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: 800;
+    border-radius: 6px;
+    border: 2px solid var(--gold);
+    transition: 0.3s ease;
+}
+
+.hero-button:hover {
+    background: transparent;
+    color: var(--gold-light);
+}
+
+/* =====================================================
+   CATALOGUE
+===================================================== */
+
+.products-section {
+    width: min(1200px, 90%);
+    margin: 70px auto;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-overline {
+    color: #a47a09;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+.section-heading h2 {
+    color: var(--navy);
+    font-size: clamp(28px, 4vw, 38px);
+    margin-bottom: 10px;
+}
+
+.section-heading > p:last-child {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* =====================================================
+   OUTILS DU CATALOGUE
+===================================================== */
+
+.catalogue-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.catalogue-tools label {
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#categoryFilter {
+    min-width: 190px;
+    padding: 10px 13px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--navy);
+    outline-color: var(--gold);
+}
+
+/* =====================================================
+   GRILLE DES ARTICLES
+===================================================== */
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.product-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 18px 38px rgba(7, 21, 47, 0.15);
+}
+
+/* Photos */
+
+.product-image {
+    width: 100%;
+    height: 245px;
+    padding: 10px;
+    background: #f1eee5;
+    border-bottom: 3px solid var(--gold);
+}
+
+.product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 7px;
+    transition: transform 0.4s ease;
+}
+
+.product-card:hover .product-image img {
+    transform: scale(1.025);
+}
+
+/* Informations */
+
+.product-information {
+    padding: 20px;
+}
+
+.product-category {
+    display: inline-block;
+    padding: 5px 11px;
+    background: #fff6dc;
+    color: #85620b;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.product-information h3 {
+    color: var(--navy);
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.product-information p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+/* Bouton détails */
+
+.view-product {
+    width: 100%;
+    padding: 11px 15px;
+    border: 2px solid var(--gold);
+    border-radius: 6px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.3s ease;
+}
+
+.view-product:hover {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+/* =====================================================
+   FICHE DÉTAILLÉE
+===================================================== */
+
+.product-detail-section {
+    width: min(1000px, 90%);
+    margin: 40px auto 75px;
+    padding: 30px;
+    background: var(--white);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.product-detail-section[hidden] {
+    display: none;
+}
+
+#closeProductDetail {
+    padding: 10px 17px;
+    background: var(--navy);
+    color: var(--white);
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    margin-bottom: 25px;
+}
+
+#closeProductDetail:hover {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+/* =====================================================
+   PIED DE PAGE
+===================================================== */
+
+.boutique-footer {
+    padding: 45px 6% 20px;
+    background: var(--navy);
+    color: var(--white);
+    text-align: center;
+    border-top: 4px solid var(--gold);
+}
+
+.footer-brand h2 {
+    color: var(--gold-light);
+    font-size: 25px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.footer-brand p {
+    color: #d5dce8;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.footer-links a {
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.footer-links a:hover {
+    color: var(--gold-light);
+}
+
+.copyright {
+    padding-top: 17px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    color: #c7cfdd;
+    font-size: 12px;
+}
+
+/* =====================================================
+   RESPONSIVE : TABLETTES
+===================================================== */
+
+@media (max-width: 900px) {
+
+    .boutique-header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .main-navigation {
+        order: 3;
+        width: 100%;
+    }
+
+    .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* =====================================================
+   RESPONSIVE : TÉLÉPHONES
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .boutique-header {
+        padding: 17px 5%;
+        gap: 15px;
+    }
+
+    .brand-name {
+        font-size: 21px;
+    }
+
+    .main-navigation {
+        gap: 15px;
+    }
+
+    .main-navigation a {
+        font-size: 12px;
+    }
+
+    .header-actions {
+        justify-content: center;
+    }
+
+    .boutique-hero {
+        min-height: 330px;
+        padding: 55px 6%;
+    }
+
+    .hero-content h1 {
+        font-size: 34px;
+    }
+
+    .hero-content > p:not(.hero-small) {
+        font-size: 14px;
+    }
+
+    .products-section {
+        width: 92%;
+        margin: 45px auto;
+    }
+
+    .products-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .product-image {
+        height: 260px;
+    }
+
+    .catalogue-tools {
+        justify-content: center;
+    }
+
+    #categoryFilter {
+        width: 100%;
+    }
+
+    .product-detail-section {
+        padding: 18px;
+    }
+
+    .footer-links {
+        gap: 16px;
+    }
+
+}
+
+/* =====================================================
+   ACCESSIBILITÉ
+===================================================== */
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

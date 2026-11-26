@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Découvrez la boutique du Centre Missionnaire Cri d'Espoir.">
+    <meta name="theme-color" content="#07152f">
+
+    <title>Boutique | Centre Missionnaire Cri d'Espoir</title>
+
+    <link rel="stylesheet" href="boutique.css">
+    <script src="boutique.js" defer></script>
+</head>
+
+<body>
+
+    <!-- EN-TÊTE -->
+    <header class="boutique-header">
+
+        <div class="header-brand">
+            <a href="../index.html" class="brand-name">
+                CRI D'ESPOIR
+            </a>
+            <span data-i18n="subtitle">Centre Missionnaire</span>
+        </div>
+
+        <nav class="main-navigation">
+            <a href="../index.html" data-i18n="home">Accueil</a>
+            <a href="bibliotheque.html" data-i18n="library">Bibliothèque</a>
+            <a href="jeunesse/index.html" data-i18n="youth">Jeunesse</a>
+        </nav>
+
+        <div class="header-actions">
+
+            <label for="languageSelect" class="language-label"
+                   data-i18n="language">Langue :</label>
+
+            <select id="languageSelect" aria-label="Choisir la langue">
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+
+        </div>
+
+    </header>
+
+
+    <!-- PRÉSENTATION -->
+    <main>
+
+        <section class="boutique-hero">
+
+            <div class="hero-content">
+
+                <p class="hero-small" data-i18n="welcome">
+                    Bienvenue dans notre espace
+                </p>
+
+                <h1 data-i18n="title">
+                    Boutique Cri d'Espoir
+                </h1>
+
+                <p data-i18n="intro">
+                    Découvrez les articles et les produits proposés
+                    par le Centre Missionnaire Cri d'Espoir.
+                </p>
+
+                <a href="#products" class="hero-button"
+                   data-i18n="discover">
+                    Découvrir les articles
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- CATALOGUE -->
+        <section class="products-section" id="products">
+
+            <div class="section-heading">
+
+                <p class="section-overline" data-i18n="catalogue">
+                    NOTRE SÉLECTION
+                </p>
+
+                <h2 data-i18n="productsTitle">
+                    Nos articles
+                </h2>
+
+                <p data-i18n="productsDescription">
+                    Consultez les articles disponibles dans notre boutique.
+                </p>
+
+            </div>
+
+
+            <!-- FILTRE -->
+            <div class="catalogue-tools">
+
+                <label for="categoryFilter" data-i18n="filterLabel">
+                    Catégorie :
+                </label>
+
+                <select id="categoryFilter">
+                    <option value="all" data-i18n="allCategories">
+                        Toutes les catégories
+                    </option>
+                    <option value="vetements" data-i18n="clothing">
+                        Vêtements
+                    </option>
+                    <option value="accessoires" data-i18n="accessories">
+                        Accessoires
+                    </option>
+                    <option value="autres" data-i18n="others">
+                        Autres articles
+                    </option>
+                </select>
+
+            </div>
+
+
+            <!-- PRODUITS -->
+            <div class="products-grid" id="productsGrid">
+
+
+                <!-- ARTICLE 1 -->
+                <article class="product-card"
+                         data-category="vetements">
+
+                    <div class="product-image">
+                        <img
+                            src="../images/boutique-1.jpeg"
+                            alt="Article de la boutique Cri d'Espoir numéro 1"
+                            loading="lazy">
+                    </div>
+
+                    <div class="product-information">
+
+                        <span class="product-category"
+                              data-i18n="clothing">
+                            Vêtements
+                        </span>
+
+                        <h3 data-i18n="product1">
+                            Article 1
+                        </h3>
+
+                        <p data-i18n="productDescription">
+                            Découvrez cet article de notre boutique.
+                        </p>
+
+                        <button class="view-product"
+                                type="button"
+                                data-product="1"
+                                data-i18n="viewDetails">
+                            Voir les détails
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ARTICLE 2 -->
+                <article class="product-card"
+                         data-category="vetements">
+
+                    <div class="product-image">
+                        <img
+                            src="../images/boutique-2.jpeg"
+                            alt="Article de la boutique Cri d'Espoir numéro 2"
+                            loading="lazy">
+                    </div>
+
+                    <div class="product-information">
+
+                        <span class="product-category"
+                              data-i18n="clothing">
+                            Vêtements
+                        </span>
+
+                        <h3 data-i18n="product2">
+                            Article 2
+                        </h3>
+
+                        <p data-i18n="productDescription">
+                            Découvrez cet article de notre boutique.
+                        </p>
+
+                        <button class="view-product"
+                                type="button"
+                                data-product="2"
+                                data-i18n="viewDetails">
+                            Voir les détails
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ARTICLE 3 -->
+                <article class="product-card"
+                         data-category="accessoires">
+
+                    <div class="product-image">
+                        <img
+                            src="../images/boutique-3.jpeg"
+                            alt="Article de la boutique Cri d'Espoir numéro 3"
+                            loading="lazy">
+                    </div>
+
+                    <div class="product-information">
+
+                        <span class="product-category"
+                              data-i18n="accessories">
+                            Accessoires
+                        </span>
+
+                        <h3 data-i18n="product3">
+                            Article 3
+                        </h3>
+
+                        <p data-i18n="productDescription">
+                            Découvrez cet article de notre boutique.
+                        </p>
+
+                        <button class="view-product"
+                                type="button"
+                                data-product="3"
+                                data-i18n="viewDetails">
+                            Voir les détails
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ARTICLE 4 -->
+                <article class="product-card"
+                         data-category="accessoires">
+
+                    <div class="product-image">
+                        <img
+                            src="../images/boutique-4.jpeg"
+                            alt="Article de la boutique Cri d'Espoir numéro 4"
+                            loading="lazy">
+                    </div>
+
+                    <div class="product-information">
+
+                        <span class="product-category"
+                              data-i18n="accessories">
+                            Accessoires
+                        </span>
+
+                        <h3 data-i18n="product4">
+                            Article 4
+                        </h3>
+
+                        <p data-i18n="productDescription">
+                            Découvrez cet article de notre boutique.
+                        </p>
+
+                        <button class="view-product"
+                                type="button"
+                                data-product="4"
+                                data-i18n="viewDetails">
+                            Voir les détails
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ARTICLE 5 -->
+                <article class="product-card"
+                         data-category="autres">
+
+                    <div class="product-image">
+                        <img
+                            src="../images/boutique-5.jpeg"
+                            alt="Article de la boutique Cri d'Espoir numéro 5"
+                            loading="lazy">
+                    </div>
+
+                    <div class="product-information">
+
+                        <span class="product-category"
+                              data-i18n="others">
+                            Autres articles
+                        </span>
+
+                        <h3 data-i18n="product5">
+                            Article 5
+                        </h3>
+
+                        <p data-i18n="productDescription">
+                            Découvrez cet article de notre boutique.
+                        </p>
+
+                        <button class="view-product"
+                                type="button"
+                                data-product="5"
+                                data-i18n="viewDetails">
+                            Voir les détails
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ARTICLE 6 -->
+                <article class="product-card"
+                         data-category="autres">
+
+                    <div class="product-image">
+                        <img
+                            src="../images/boutique-6.jpeg"
+                            alt="Article de la boutique Cri d'Espoir numéro 6"
+                            loading="lazy">
+                    </div>
+
+                    <div class="product-information">
+
+                        <span class="product-category"
+                              data-i18n="others">
+                            Autres articles
+                        </span>
+
+                        <h3 data-i18n="product6">
+                            Article 6
+                        </h3>
+
+                        <p data-i18n="productDescription">
+                            Découvrez cet article de notre boutique.
+                        </p>
+
+                        <button class="view-product"
+                                type="button"
+                                data-product="6"
+                                data-i18n="viewDetails">
+                            Voir les détails
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ARTICLE 7 -->
+                <article class="product-card"
+                         data-category="autres">
+
+                    <div class="product-image">
+                        <img
+                            src="../images/boutique-7.jpeg"
+                            alt="Article de la boutique Cri d'Espoir numéro 7"
+                            loading="lazy">
+                    </div>
+
+                    <div class="product-information">
+
+                        <span class="product-category"
+                              data-i18n="others">
+                            Autres articles
+                        </span>
+
+                        <h3 data-i18n="product7">
+                            Article 7
+                        </h3>
+
+                        <p data-i18n="productDescription">
+                            Découvrez cet article de notre boutique.
+                        </p>
+
+                        <button class="view-product"
+                                type="button"
+                                data-product="7"
+                                data-i18n="viewDetails">
+                            Voir les détails
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- FICHE DÉTAIL D'UN ARTICLE -->
+        <section class="product-detail-section"
+                 id="productDetail"
+                 hidden>
+
+            <button type="button"
+                    id="closeProductDetail"
+                    data-i18n="backToProducts">
+                ← Retour aux articles
+            </button>
+
+            <div id="productDetailContent"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIED DE PAGE -->
+    <footer class="boutique-footer">
+
+        <div class="footer-brand">
+            <h2>CRI D'ESPOIR</h2>
+
+            <p data-i18n="footerText">
+                Une communauté de foi, d'espérance et de transformation.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <a href="../index.html" data-i18n="home">Accueil</a>
+            <a href="bibliotheque.html" data-i18n="library">
+                Bibliothèque
+            </a>
+            <a href="jeunesse/index.html" data-i18n="youth">
+                Jeunesse
+            </a>
+        </div>
+
+        <p class="copyright">
+            © <span id="currentYear"></span>
+            Centre Missionnaire Cri d'Espoir.
+            <span data-i18n="rights">Tous droits réservés.</span>
+        </p>
+
+    </footer>
+
+</body>
+</html>

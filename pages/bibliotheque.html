@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#D4AF37">
+  <meta name="description" content="Découvrez les ouvrages du pasteur du Centre Missionnaire Cri d’Espoir et choisissez votre livre.">
+
+  <title>Bibliothèque du Royaume | Cri d’Espoir Church</title>
+
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="bibliotheque.css">
+</head>
+
+<body class="library-page">
+
+  <!-- EN-TÊTE -->
+  <header class="library-header">
+    <div class="library-container library-header-inner">
+
+      <a href="../index.html" class="library-brand">
+        <span class="library-brand-symbol">CE</span>
+        <span class="library-brand-text">
+          <strong>Cri d’Espoir Church</strong>
+          <small data-i18n="subtitle">Bibliothèque en ligne</small>
+        </span>
+      </a>
+
+      <nav class="library-nav" aria-label="Navigation principale">
+        <a href="../index.html" data-i18n="home">Accueil</a>
+        <a href="bibliotheque.html" class="active"
+           aria-current="page" data-i18n="library">Bibliothèque</a>
+        <a href="notre-pasteur.html" data-i18n="pastor">Notre Pasteur</a>
+        <a href="medias.html" data-i18n="media">Médias</a>
+      </nav>
+
+      <div class="library-header-actions">
+        <label for="library-language" class="visually-hidden"
+               data-i18n="chooseLanguage">Choisir la langue</label>
+
+        <select id="library-language" aria-label="Choisir la langue">
+          <option value="fr">🇫🇷 Français</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+        </select>
+      </div>
+
+    </div>
+  </header>
+
+  <main>
+
+    <!-- GRANDE PHOTO D'ACCUEIL -->
+    <section class="library-hero">
+      <div class="library-hero-overlay"></div>
+
+      <div class="library-container library-hero-content">
+        <span class="library-eyebrow" data-i18n="eyebrow">
+          LA CONNAISSANCE, UNE MISSION
+        </span>
+
+        <h1 data-i18n="heroTitle">
+          La bibliothèque du Royaume
+        </h1>
+
+        <p data-i18n="heroText">
+          Découvrez des ouvrages pour nourrir votre foi,
+          approfondir votre connaissance et grandir dans votre mission.
+        </p>
+
+        <a href="#catalogue" class="library-gold-button"
+           data-i18n="discoverBooks">
+          Découvrir les ouvrages
+        </a>
+
+        <div class="library-hero-note">
+          <span>✦</span>
+          <span data-i18n="motto">Délivrer · Former · Envoyer</span>
+          <span>✦</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTRODUCTION -->
+    <section class="library-introduction">
+      <div class="library-container library-introduction-inner">
+        <span class="library-section-kicker" data-i18n="ourMission">
+          NOTRE MISSION
+        </span>
+
+        <h2 data-i18n="introTitle">
+          Des livres pour transformer des vies
+        </h2>
+
+        <p data-i18n="introText">
+          Explorez les ouvrages du pasteur et découvrez
+          celui qui correspond à votre recherche.
+        </p>
+      </div>
+    </section>
+
+    <!-- CATALOGUE : LES SIX COUVERTURES SONT VISIBLES -->
+    <section class="library-catalogue" id="catalogue">
+      <div class="library-container">
+
+        <div class="library-section-heading">
+          <div>
+            <span class="library-section-kicker" data-i18n="collection">
+              NOTRE COLLECTION
+            </span>
+
+            <h2 data-i18n="catalogueTitle">
+              Les ouvrages du pasteur
+            </h2>
+
+            <p data-i18n="catalogueText">
+              Cliquez sur une couverture pour découvrir le livre.
+            </p>
+          </div>
+        </div>
+
+        <div class="library-book-grid" id="library-book-grid">
+
+          <!-- LIVRE 1 -->
+          <article class="library-book-card" data-book-id="book-1">
+            <button type="button" class="library-cover-button"
+                    data-book-id="book-1" aria-label="Découvrir le livre 1">
+              <img src="../images/bibliothèque.1.JPG"
+                   alt="Couverture du livre 1" loading="eager">
+              <span class="library-cover-action" data-i18n="viewBook">
+                Découvrir le livre
+              </span>
+            </button>
+            <div class="library-book-info">
+              <span class="library-book-category" data-i18n="pastorBook">
+                Ouvrage du pasteur
+              </span>
+              <h3 data-book-title>Livre 1</h3>
+              <p data-book-description data-i18n="summaryPlaceholder">
+                Découvrez la présentation de cet ouvrage.
+              </p>
+              <button type="button" class="library-order-button"
+                      data-book-id="book-1" data-i18n="discover">
+                Découvrir
+              </button>
+            </div>
+          </article>
+
+          <!-- LIVRE 2 -->
+          <article class="library-book-card" data-book-id="book-2">
+            <button type="button" class="library-cover-button"
+                    data-book-id="book-2" aria-label="Découvrir le livre 2">
+              <img src="../images/bibliothèque.2.JPG"
+                   alt="Couverture du livre 2" loading="lazy">
+              <span class="library-cover-action" data-i18n="viewBook">
+                Découvrir le livre
+              </span>
+            </button>
+            <div class="library-book-info">
+              <span class="library-book-category" data-i18n="pastorBook">
+                Ouvrage du pasteur
+              </span>
+              <h3 data-book-title>Livre 2</h3>
+              <p data-book-description data-i18n="summaryPlaceholder">
+                Découvrez la présentation de cet ouvrage.
+              </p>
+              <button type="button" class="library-order-button"
+                      data-book-id="book-2" data-i18n="discover">
+                Découvrir
+              </button>
+            </div>
+          </article>
+
+          <!-- LIVRE 3 -->
+          <article class="library-book-card" data-book-id="book-3">
+            <button type="button" class="library-cover-button"
+                    data-book-id="book-3" aria-label="Découvrir le livre 3">
+              <img src="../images/bibliothèque.3.JPG"
+                   alt="Couverture du livre 3" loading="lazy">
+              <span class="library-cover-action" data-i18n="viewBook">
+                Découvrir le livre
+              </span>
+            </button>
+            <div class="library-book-info">
+              <span class="library-book-category" data-i18n="pastorBook">
+                Ouvrage du pasteur
+              </span>
+              <h3 data-book-title>Livre 3</h3>
+              <p data-book-description data-i18n="summaryPlaceholder">
+                Découvrez la présentation de cet ouvrage.
+              </p>
+              <button type="button" class="library-order-button"
+                      data-book-id="book-3" data-i18n="discover">
+                Découvrir
+              </button>
+            </div>
+          </article>
+
+          <!-- LIVRE 4 -->
+          <article class="library-book-card" data-book-id="book-4">
+            <button type="button" class="library-cover-button"
+                    data-book-id="book-4" aria-label="Découvrir le livre 4">
+              <img src="../images/bibliothèque.4.JPG"
+                   alt="Couverture du livre 4" loading="lazy">
+              <span class="library-cover-action" data-i18n="viewBook">
+                Découvrir le livre
+              </span>
+            </button>
+            <div class="library-book-info">
+              <span class="library-book-category" data-i18n="pastorBook">
+                Ouvrage du pasteur
+              </span>
+              <h3 data-book-title>Livre 4</h3>
+              <p data-book-description data-i18n="summaryPlaceholder">
+                Découvrez la présentation de cet ouvrage.
+              </p>
+              <button type="button" class="library-order-button"
+                      data-book-id="book-4" data-i18n="discover">
+                Découvrir
+              </button>
+            </div>
+          </article>
+
+          <!-- LIVRE 5 -->
+          <article class="library-book-card" data-book-id="book-5">
+            <button type="button" class="library-cover-button"
+                    data-book-id="book-5" aria-label="Découvrir le livre 5">
+              <img src="../images/bibliothèque.5.JPG"
+                   alt="Couverture du livre 5" loading="lazy">
+              <span class="library-cover-action" data-i18n="viewBook">
+                Découvrir le livre
+              </span>
+            </button>
+            <div class="library-book-info">
+              <span class="library-book-category" data-i18n="pastorBook">
+                Ouvrage du pasteur
+              </span>
+              <h3 data-book-title>Livre 5</h3>
+              <p data-book-description data-i18n="summaryPlaceholder">
+                Découvrez la présentation de cet ouvrage.
+              </p>
+              <button type="button" class="library-order-button"
+                      data-book-id="book-5" data-i18n="discover">
+                Découvrir
+              </button>
+            </div>
+          </article>
+
+          <!-- LIVRE 6 -->
+          <article class="library-book-card" data-book-id="book-6">
+            <button type="button" class="library-cover-button"
+                    data-book-id="book-6" aria-label="Découvrir le livre 6">
+              <img src="../images/bibliothèque.6.JPG"
+                   alt="Couverture du livre 6" loading="lazy">
+              <span class="library-cover-action" data-i18n="viewBook">
+                Découvrir le livre
+              </span>
+            </button>
+            <div class="library-book-info">
+              <span class="library-book-category" data-i18n="pastorBook">
+                Ouvrage du pasteur
+              </span>
+              <h3 data-book-title>Livre 6</h3>
+              <p data-book-description data-i18n="summaryPlaceholder">
+                Découvrez la présentation de cet ouvrage.
+              </p>
+              <button type="button" class="library-order-button"
+                      data-book-id="book-6" data-i18n="discover">
+                Découvrir
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- FICHE DU LIVRE : CACHÉE AU DÉPART -->
+    <section class="library-detail-section" id="fiche-livre" hidden>
+      <div class="library-container">
+        <div class="library-detail-card">
+
+          <button type="button" id="close-book-detail"
+                  class="library-close-button" data-i18n="close">
+            Fermer
+          </button>
+
+          <div class="library-detail-content">
+            <img id="detail-cover"
+                 src="../images/bibliothèque.1.JPG"
+                 alt="Couverture du livre sélectionné">
+
+            <div class="library-detail-info">
+              <span class="library-section-kicker" data-i18n="bookDetails">
+                PRÉSENTATION DE L’OUVRAGE
+              </span>
+
+              <h2 id="detail-title">Livre 1</h2>
+
+              <p id="detail-description" data-i18n="summaryPlaceholder">
+                Découvrez la présentation de cet ouvrage.
+              </p>
+
+              <div class="library-detail-actions">
+                <button type="button" id="detail-order-button"
+                        class="library-gold-button" data-i18n="order">
+                  Commander ce livre
+                </button>
+
+                <a id="detail-amazon-button"
+                   class="library-amazon-button"
+                   href="https://www.amazon.com/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   data-i18n="amazonSearch">
+                  Rechercher sur Amazon
+                </a>
+              </div>
+
+              <p class="library-amazon-note" data-i18n="amazonNote">
+                Vous pouvez également rechercher cet ouvrage sur Amazon
+                selon le pays dans lequel vous vous trouvez.
+              </p>
+            </div>
+          </div>
+
+          <!-- FORMULAIRE : AFFICHÉ SEULEMENT APRÈS UN CLIC -->
+          <div class="library-order-panel" id="order-panel" hidden>
+            <h3 data-i18n="orderTitle">Demande de commande</h3>
+            <p data-i18n="orderIntro">
+              Complétez vos coordonnées pour demander ce livre.
+            </p>
+
+            <form id="library-order-form">
+              <div class="library-form-grid">
+
+                <div class="library-form-group">
+                  <label for="order-book" data-i18n="selectBook">
+                    Ouvrage choisi
+                  </label>
+                  <select id="order-book" name="book" required>
+                    <option value="" data-i18n="selectBook">
+                      Choisir un livre
+                    </option>
+                    <option value="book-1">Livre 1</option>
+                    <option value="book-2">Livre 2</option>
+                    <option value="book-3">Livre 3</option>
+                    <option value="book-4">Livre 4</option>
+                    <option value="book-5">Livre 5</option>
+                    <option value="book-6">Livre 6</option>
+                  </select>
+                </div><!-- MOYEN DE PAIEMENT PRÉFÉRÉ -->
+<div class="library-form-group library-form-full">
+  <label for="order-payment">
+    Moyen de paiement préféré
+  </label>
+
+  <select id="order-payment" name="payment" required>
+    <option value="">Choisir un moyen de paiement</option>
+  </select>
+
+  <!-- CARTES VISUELLES DES MOYENS DE PAIEMENT -->
+  <div id="payment-cards" class="payment-cards"></div>
+
+  <p class="library-payment-note">
+    Le paiement sera effectué après confirmation de la commande
+    et des frais de livraison.
+  </p>
+</div>
+
+                <div class="library-form-group">
+                  <label for="order-quantity" data-i18n="quantity">
+                    Quantité
+                  </label>
+                  <input id="order-quantity" name="quantity"
+                         type="number" min="1" max="99"
+                         value="1" required>
+                </div>
+
+                <div class="library-form-group">
+                  <label for="order-name" data-i18n="fullName">
+                    Nom complet
+                  </label>
+                  <input id="order-name" name="name" type="text"
+                         autocomplete="name" required>
+                </div>
+
+                <div class="library-form-group">
+                  <label for="order-phone" data-i18n="phone">
+                    Téléphone
+                  </label>
+                  <input id="order-phone" name="phone" type="tel"
+                         autocomplete="tel" required>
+                </div>
+
+                <div class="library-form-group">
+                  <label for="order-email" data-i18n="email">
+                    Adresse e-mail
+                  </label>
+                  <input id="order-email" name="email" type="email"
+                         autocomplete="email">
+                </div>
+
+                <div class="library-form-group">
+  <label for="order-country">Pays de livraison</label>
+  <select id="order-country" name="country" required>
+    <option value="">Choisir un pays</option>
+    <option value="CD">🇨🇩 République démocratique du Congo</option>
+    <option value="CG">🇨🇬 République du Congo</option>
+    <option value="AO">🇦🇴 Angola</option>
+    <option value="CM">🇨🇲 Cameroun</option>
+    <option value="ZM">🇿🇲 Zambie</option>
+    <option value="ZA">🇿🇦 Afrique du Sud</option>
+    <option value="FR">🇫🇷 France</option>
+    <option value="GB">🇬🇧 Royaume-Uni</option>
+    <option value="US">🇺🇸 États-Unis</option>
+    <option value="CN">🇨🇳 Chine</option>
+  </select>
+</div>
+
+                <div class="library-form-group">
+                  <label for="order-city" data-i18n="city">Ville</label>
+                  <input id="order-city" name="city"
+                         type="text" autocomplete="address-level2" required>
+                </div>
+
+                <div class="library-form-group">
+                  <label for="order-address" data-i18n="address">
+                    Adresse de livraison
+                  </label>
+                  <input id="order-address" name="address"
+                         type="text" autocomplete="street-address" required>
+                </div>
+
+                <div class="library-form-group library-form-full">
+                  <label for="order-comment" data-i18n="comment">
+                    Message complémentaire
+                  </label>
+                  <textarea id="order-comment" name="comment" rows="3"></textarea>
+                </div>
+
+              </div>
+
+              <p class="library-shipping-notice" data-i18n="shippingText">
+                Les frais de livraison et le montant définitif seront confirmés
+                avant le paiement.
+              </p>
+
+              <label class="library-consent">
+                <input type="checkbox" id="order-consent" required>
+                <span data-i18n="consent">
+                  J’accepte que mes coordonnées soient utilisées pour traiter
+                  ma demande de commande.
+                </span>
+              </label>
+
+              <button type="submit" class="library-gold-button"
+                      data-i18n="submitOrder">
+                Envoyer ma demande
+              </button>
+
+              <p id="library-order-message" role="status" aria-live="polite"></p>
+
+              <p class="library-security-note" data-i18n="securityNote">
+                Le paiement sera organisé après confirmation de votre demande.
+              </p>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="library-footer">
+    <div class="library-container library-footer-inner">
+      <p>
+        © <span id="library-year"></span>
+        Cri d’Espoir Church.
+        <span data-i18n="rights">Tous droits réservés.</span>
+      </p>
+
+      <a href="../index.html" data-i18n="backHome">
+        Retour à l’accueil
+      </a>
+    </div>
+  </footer>
+
+  <script src="bibliotheque.js"></script>
+</body>
+</html>

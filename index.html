@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Centre Missionnaire Cri d'Espoir Church — Délivrer, Former, Envoyer.">
+  <meta name="theme-color" content="#101d35">
+  <title>Cri d'Espoir Church | Délivrer, Former, Envoyer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Cri d'Espoir Church - Accueil">
+
+      <img
+        src="images/logo.png"
+        alt="Logo Centre Missionnaire Cri d'Espoir"
+        class="brand-logo"
+      >
+
+      <span class="brand-text">
+        <strong>CRI D'ESPOIR</strong>
+        <small>CHURCH</small>
+      </span>
+
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle"
+      aria-label="Ouvrir le menu" aria-expanded="false">
+      ☰
+    </button>
+
+   <nav class="main-nav" id="main-nav">
+
+    <a href="pages/dons.html">Faire un don</a>
+
+    <a href="index.html" data-i18n="navHome">Accueil</a>
+    <a href="pages/a-propos.html" data-i18n="navAbout">À propos</a>
+    <a href="pages/notre-pasteur.html" data-i18n="navPastor">Notre Pasteur</a>
+    <a href="pages/medias.html" data-i18n="navMedia">Médias</a>
+    <a href="pages/bibliotheque.html" data-i18n="navLibrary">Bibliothèque</a>
+    <a href="pages/jeunesse.html" data-i18n="navYouth">Jeunesse</a>
+    <a href="pages/inscription.html" data-i18n="navRegister">Inscription</a>
+    <a href="pages/boutique.html" data-i18n="navShop">Boutique</a>
+    <a href="pages/contact.html" data-i18n="navContact">Contact</a>
+
+</nav>
+
+    <div class="language-control">
+      <span aria-hidden="true">◎</span>
+      <label for="language-select" class="visually-hidden">Langue du site</label>
+      <select id="language-select" aria-label="Choisir la langue">
+        <option value="fr">🇫🇷 Français</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="hi">🇮🇳 हिन्दी</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Présentation de l'église">
+      <div class="hero-slides" id="hero-slides">
+        <div class="hero-slide active"
+          style="background-image:url('images/eglise-1.jpeg')"></div>
+        <div class="hero-slide"
+          style="background-image:url('images/eglise-2.jpeg')"></div>
+        <div class="hero-slide"
+          style="background-image:url('images/eglise-3.jpeg')"></div>
+        <div class="hero-slide"
+          style="background-image:url('images/eglise-4.jpeg')"></div>
+        <div class="hero-slide"
+          style="background-image:url('images/eglise-5.jpeg')"></div>
+        <div class="hero-slide"
+          style="background-image:url('images/eglise-6.jpeg')"></div>
+      </div>
+
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <p class="eyebrow" data-i18n="heroEyebrow">
+          CENTRE MISSIONNAIRE
+        </p>
+
+        <h1 data-i18n="heroTitle">CRI D'ESPOIR CHURCH</h1>
+
+        <p class="hero-motto" data-i18n="heroMotto">
+          Délivrer · Former · Envoyer
+        </p>
+
+        <p class="hero-description" data-i18n="heroDescription">
+          Élever un peuple d'alliance, consacré à Jésus-Christ et envoyé
+          pour annoncer son Nom dans le monde.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="pages/a-propos.html"
+            data-i18n="heroDiscover">Découvrir notre vision</a>
+          <a class="btn btn-outline" href="pages/medias.html"
+            data-i18n="heroLive">Culte en ligne</a>
+        </div>
+      </div>
+
+      <div class="slide-controls" aria-label="Commandes du diaporama">
+        <button id="slide-prev" aria-label="Photo précédente">‹</button>
+        <div class="slide-dots" id="slide-dots"></div>
+        <button id="slide-next" aria-label="Photo suivante">›</button>
+      </div>
+
+      <span class="hero-counter" id="hero-counter">01 / 06</span>
+    </section>
+
+    <section class="welcome section-wrap">
+      <div class="section-heading">
+        <span class="section-kicker" data-i18n="welcomeKicker">BIENVENUE</span>
+        <h2 data-i18n="welcomeTitle">Une église, une vision, une mission</h2>
+        <p data-i18n="welcomeText">
+          Un peuple appelé à vivre l'alliance avec Dieu, à grandir dans
+          sa Parole et à porter l'espérance de Jésus-Christ.
+        </p>
+      </div>
+
+      <div class="mission-grid">
+        <article class="mission-card">
+          <span class="mission-number">01</span>
+          <h3 data-i18n="mission1Title">Délivrer</h3>
+          <p data-i18n="mission1Text">
+            Annoncer la liberté et l'espérance en Jésus-Christ.
+          </p>
+        </article>
+
+        <article class="mission-card featured">
+          <span class="mission-number">02</span>
+          <h3 data-i18n="mission2Title">Former</h3>
+          <p data-i18n="mission2Text">
+            Former des disciples enracinés dans la Parole de Dieu.
+          </p>
+        </article>
+
+        <article class="mission-card">
+          <span class="mission-number">03</span>
+          <h3 data-i18n="mission3Title">Envoyer</h3>
+          <p data-i18n="mission3Text">
+            Envoyer des témoins pour partager l'Évangile dans le monde.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="pastor-section">
+      <div class="pastor-inner">
+        <div class="pastor-photo-frame">
+          <img src="images/pasteur.jpeg"
+            alt="Notre pasteur"
+            loading="lazy">
+
+        </div>
+
+        <div class="pastor-content">
+          <span class="section-kicker" data-i18n="pastorKicker">
+            CONDUITE SPIRITUELLE
+          </span>
+          <h2 data-i18n="pastorTitle">Notre Pasteur</h2>
+          <p data-i18n="pastorText">
+            Découvrez la présentation, la vision et le ministère de notre pasteur.
+          </p>
+          <a class="btn btn-gold" href="pages/notre-pasteur.html"
+            data-i18n="pastorButton">Découvrir le pasteur</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="activities section-wrap">
+      <div class="section-heading">
+        <span class="section-kicker" data-i18n="activitiesKicker">
+          NOTRE VIE D'ÉGLISE
+        </span>
+        <h2 data-i18n="activitiesTitle">Grandissons ensemble</h2>
+        <p data-i18n="activitiesText">
+          Retrouvez les ressources et les activités de notre communauté.
+        </p>
+      </div>
+
+      <div class="activities-grid">
+        <a class="activity-card" href="pages/medias.html">
+          <span class="activity-icon">▶</span>
+          <h3 data-i18n="activityMedia">TV et culte en ligne</h3>
+          <p data-i18n="activityMediaText">Suivez les cultes et les messages.</p>
+          <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
+        </a>
+
+        <a class="activity-card" href="pages/bibliotheque.html">
+          <span class="activity-icon">▤</span>
+          <h3 data-i18n="activityLibrary">Bibliothèque</h3>
+          <p data-i18n="activityLibraryText">Découvrez les ressources spirituelles.</p>
+          <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
+        </a>
+
+        <a class="activity-card" href="pages/jeunesse/index.html"></a>
+          <span class="activity-icon">✦</span>
+          <h3 data-i18n="activityYouth">Jeunesse</h3>
+          <p data-i18n="activityYouthText">Découvrez les activités des jeunes.</p>
+          <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
+        </a>
+
+        <a class="activity-card" href="pages/don.html">
+          <span class="activity-icon">♡</span>
+          <h3 data-i18n="activityDonate">Soutenir la mission</h3>
+          <p data-i18n="activityDonateText">Contribuez à l'œuvre de l'église.</p>
+          <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="join-banner">
+      <div>
+        <span class="section-kicker" data-i18n="joinKicker">REJOIGNEZ-NOUS</span>
+        <h2 data-i18n="joinTitle">Faisons avancer la mission ensemble</h2>
+        <p data-i18n="joinText">
+          Découvrez notre communauté et prenez part à ses activités.
+        </p>
+      </div>
+      <a class="btn btn-gold" href="pages/inscription.html"
+        data-i18n="joinButton">Nous rejoindre</a>
+    </section>
+  </main>
+
+ <footer class="site-footer">
+    <a class="brand footer-brand" href="index.html">
+      <span class="brand-symbol">CE</span>
+      <span class="brand-text">
+        <strong>CRI D'ESPOIR</strong>
+        <small>CHURCH</small>
+      </span>
+    </a>
+
+    <p data-i18n="footerMotto">Délivrer · Former · Envoyer</p>
+
+    <p class="copyright">
+      © <span id="current-year"></span> Cri d'Espoir Church.
+      <span data-i18n="footerRights">Tous droits réservés.</span>
+    </p>
+
+    <!-- COLLE LE LIEN ADMIN ICI -->
+    <div class="admin-access">
+      <a href="admin/index.html">Espace Administration</a>
+    </div>
+
+</footer>
+  <script src="app.js"></script>
+</body>
+</html>

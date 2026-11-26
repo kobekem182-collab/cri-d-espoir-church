@@ -1,0 +1,695 @@
+/* =========================================
+   CONTACT — BLOC 1/6
+   COULEURS, BASE ET EN-TÊTE
+========================================= */
+
+/* COULEURS PRINCIPALES */
+:root {
+    --contact-navy: #101d36;
+    --contact-navy-light: #1b2d4c;
+    --contact-gold: #d9ad45;
+    --contact-cream: #f7f2e8;
+    --contact-white: #ffffff;
+    --contact-text: #263247;
+    --contact-muted: #687386;
+}
+
+/* BASE GÉNÉRALE */
+.contact-page {
+    margin: 0;
+    padding: 0;
+    background: var(--contact-cream);
+    color: var(--contact-text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+.contact-page *,
+.contact-page *::before,
+.contact-page *::after {
+    box-sizing: border-box;
+}
+
+.contact-page img {
+    max-width: 100%;
+    height: auto;
+}
+
+.contact-page a {
+    text-decoration: none;
+}
+
+/* EN-TÊTE */
+.contact-header {
+    width: 100%;
+    min-height: 85px;
+    padding: 12px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--contact-navy);
+    border-bottom: 3px solid var(--contact-gold);
+}
+
+/* LOGO */
+.contact-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.contact-logo img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+}
+
+.contact-logo a {
+    color: var(--contact-white);
+    font-size: 19px;
+    font-weight: bold;
+}
+
+/* NAVIGATION */
+.contact-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+}
+
+.contact-navigation a {
+    color: var(--contact-white);
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.contact-navigation a:hover {
+    color: var(--contact-gold);
+}
+
+/* SÉLECTEUR DE LANGUE */
+.contact-header select {
+    padding: 9px 12px;
+    border: 1px solid var(--contact-gold);
+    border-radius: 6px;
+    background: var(--contact-navy-light);
+    color: var(--contact-white);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* BOUTON MENU MOBILE */
+.contact-menu-toggle {
+    display: none;
+    padding: 8px 12px;
+    border: 1px solid var(--contact-gold);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--contact-white);
+    font-size: 24px;
+    cursor: pointer;
+}/* =========================================
+   CONTACT — BLOC 2/6
+   BANNIÈRE ET PRÉSENTATION
+========================================= */
+
+/* BANNIÈRE PRINCIPALE */
+.contact-hero {
+    position: relative;
+    width: 100%;
+    min-height: 380px;
+    padding: 80px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background:
+        linear-gradient(
+            rgba(16, 29, 54, 0.88),
+            rgba(16, 29, 54, 0.88)
+        ),
+        url("../images/contact-background.jpg") center/cover no-repeat;
+    border-bottom: 4px solid var(--contact-gold);
+}
+
+/* CONTENU DE LA BANNIÈRE */
+.contact-hero-content {
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+}
+
+.contact-hero h1 {
+    margin: 0 0 20px;
+    color: var(--contact-white);
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.contact-hero p {
+    max-width: 700px;
+    margin: 0 auto;
+    color: var(--contact-cream);
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+/* PETIT TEXTE D'INTRODUCTION */
+.contact-intro {
+    max-width: 900px;
+    margin: 55px auto;
+    padding: 0 25px;
+    text-align: center;
+}
+
+.contact-intro h2 {
+    margin-bottom: 15px;
+    color: var(--contact-navy);
+    font-size: 30px;
+}
+
+.contact-intro p {
+    margin: 0;
+    color: var(--contact-muted);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+/* TITRES DES SECTIONS */
+.contact-section-heading {
+    max-width: 800px;
+    margin: 0 auto 35px;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.contact-section-heading span {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #9b741e;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.contact-section-heading h2 {
+    margin: 0 0 15px;
+    color: var(--contact-navy);
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.contact-section-heading p {
+    margin: 0;
+    color: var(--contact-muted);
+    font-size: 16px;
+    line-height: 1.8;
+}/* =========================================
+   CONTACT — BLOC 3/6
+   LOCALISATION ET CARTE GOOGLE MAPS
+========================================= */
+
+/* SECTION LOCALISATION */
+.contact-location {
+    width: 100%;
+    padding: 70px 5%;
+    background: var(--contact-cream);
+}
+
+/* ADRESSE DE L'EGLISE */
+.contact-address {
+    max-width: 750px;
+    margin: 0 auto 35px;
+    padding: 30px;
+    background: var(--contact-white);
+    border-left: 5px solid var(--contact-gold);
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(16, 29, 54, 0.08);
+    text-align: center;
+}
+
+.contact-address h3 {
+    margin: 0 0 18px;
+    color: var(--contact-navy);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.contact-address p {
+    margin: 7px 0;
+    color: var(--contact-text);
+    font-size: 16px;
+}
+
+/* CONTENEUR DE LA CARTE */
+.contact-map {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto 25px;
+    overflow: hidden;
+    background: var(--contact-white);
+    border: 3px solid var(--contact-gold);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(16, 29, 54, 0.12);
+}
+
+/* CARTE GOOGLE MAPS */
+.contact-map iframe {
+    display: block;
+    width: 100%;
+    height: 400px;
+    border: 0;
+}
+
+/* LIEN GOOGLE MAPS */
+.contact-location > a {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 13px 25px;
+    background: var(--contact-navy);
+    border: 2px solid var(--contact-gold);
+    border-radius: 7px;
+    color: var(--contact-white);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+.contact-location > a:hover {
+    background: var(--contact-gold);
+    color: var(--contact-navy);
+}/* =========================================
+   CONTACT — BLOC 4/6
+   PRÉSENCE INTERNATIONALE ET TÉLÉPHONES
+========================================= */
+
+/* SECTION INTERNATIONALE */
+.contact-international {
+    width: 100%;
+    padding: 70px 5%;
+    background: var(--contact-white);
+}
+
+/* GRILLE DES PAYS */
+.contact-countries {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* CARTE D'UN PAYS */
+.contact-country-card {
+    min-height: 125px;
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--contact-cream);
+    border: 1px solid rgba(217, 173, 69, 0.55);
+    border-radius: 10px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.contact-country-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(16, 29, 54, 0.10);
+}
+
+.contact-country-card span {
+    color: var(--contact-navy);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* SECTION TÉLÉPHONES */
+.contact-phones {
+    width: 100%;
+    padding: 70px 5%;
+    background: var(--contact-navy);
+}
+
+/* TITRE DE LA SECTION TÉLÉPHONES */
+.contact-phones .contact-section-heading h2 {
+    color: var(--contact-white);
+}
+
+.contact-phones .contact-section-heading p {
+    color: var(--contact-cream);
+}
+
+.contact-phones .contact-section-heading span {
+    color: var(--contact-gold);
+}
+
+/* GRILLE DES NUMÉROS */
+.contact-phone-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 950px;
+    margin: 0 auto;
+}
+
+/* CARTE TÉLÉPHONE */
+.contact-phone-card {
+    padding: 25px 15px;
+    background: var(--contact-navy-light);
+    border: 1px solid var(--contact-gold);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.contact-phone-card h3 {
+    margin: 0 0 12px;
+    color: var(--contact-gold);
+    font-size: 18px;
+}
+
+.contact-phone-card a {
+    color: var(--contact-white);
+    font-size: 19px;
+    font-weight: 700;
+    transition: color 0.3s ease;
+}
+
+.contact-phone-card a:hover {
+    color: var(--contact-gold);
+}/* =========================================
+   CONTACT — BLOC 5/6
+   MENU FLOTTANT WHATSAPP, SMS ET APPEL
+========================================= */
+
+/* CONTENEUR DU MENU FLOTTANT */
+.floating-contact {
+    position: fixed;
+    right: 22px;
+    bottom: 25px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+/* BOUTON PRINCIPAL */
+.floating-contact-toggle {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--contact-gold);
+    border-radius: 50%;
+    background: var(--contact-navy);
+    color: var(--contact-white);
+    font-size: 27px;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.floating-contact-toggle:hover {
+    background: var(--contact-gold);
+    color: var(--contact-navy);
+    transform: scale(1.06);
+}
+
+/* PANNEAU DES CONTACTS */
+.floating-contact-panel {
+    width: 245px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--contact-white);
+    border: 2px solid var(--contact-gold);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.20);
+}
+
+/* LIENS DU MENU */
+.floating-contact-item {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 7px;
+    background: var(--contact-navy);
+    color: var(--contact-white);
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+.floating-contact-item:hover {
+    background: var(--contact-gold);
+    color: var(--contact-navy);
+}
+
+/* ICÔNES DU MENU */
+.floating-contact-item span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 25px;
+    font-size: 19px;
+}
+
+/* ÉTAT MASQUÉ */
+.floating-contact-panel[hidden] {
+    display: none;
+}/* =========================================
+   CONTACT — BLOC 6/6
+   FOOTER, FINITIONS ET RESPONSIVE
+========================================= */
+
+/* PIED DE PAGE */
+.contact-footer {
+    padding: 50px 20px;
+    background: var(--contact-navy);
+    border-top: 4px solid var(--contact-gold);
+    color: var(--contact-white);
+    text-align: center;
+}
+
+.contact-footer h3 {
+    margin: 0 0 12px;
+    color: var(--contact-gold);
+    font-size: 22px;
+}
+
+.contact-footer p {
+    margin: 8px 0;
+    color: var(--contact-cream);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.contact-footer a {
+    color: var(--contact-gold);
+    transition: color 0.3s ease;
+}
+
+.contact-footer a:hover {
+    color: var(--contact-white);
+}
+
+/* SÉPARATION DU PIED DE PAGE */
+.contact-footer hr {
+    max-width: 850px;
+    margin: 25px auto;
+    border: 0;
+    border-top: 1px solid rgba(217, 173, 69, 0.45);
+}
+
+/* TABLETTES */
+@media screen and (max-width: 900px) {
+
+    .contact-header {
+        flex-wrap: wrap;
+    }
+
+    .contact-navigation {
+        gap: 12px;
+    }
+
+    .contact-navigation a {
+        font-size: 13px;
+    }
+
+    .contact-countries {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .contact-phone-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .contact-hero h1 {
+        font-size: 34px;
+    }
+}
+
+/* TÉLÉPHONES */
+@media screen and (max-width: 650px) {
+
+    .contact-header {
+        min-height: 75px;
+        padding: 10px 15px;
+    }
+
+    .contact-logo img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .contact-logo a {
+        font-size: 15px;
+    }
+
+    /* BOUTON DU MENU */
+    .contact-menu-toggle {
+        display: block;
+    }
+
+    /* NAVIGATION MOBILE */
+    .contact-navigation {
+        width: 100%;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 10px 0;
+    }
+
+    .contact-navigation.active {
+        display: flex;
+    }
+
+    .contact-navigation a {
+        padding: 12px 10px;
+        border-bottom: 1px solid rgba(217, 173, 69, 0.25);
+        font-size: 14px;
+    }
+
+    .contact-header select {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    /* BANNIÈRE */
+    .contact-hero {
+        min-height: 300px;
+        padding: 60px 18px;
+    }
+
+    .contact-hero h1 {
+        font-size: 28px;
+    }
+
+    .contact-hero p {
+        font-size: 15px;
+    }
+
+    /* INTRODUCTION */
+    .contact-intro {
+        margin: 40px auto;
+    }
+
+    .contact-intro h2,
+    .contact-section-heading h2 {
+        font-size: 25px;
+    }
+
+    /* LOCALISATION */
+    .contact-location {
+        padding: 50px 18px;
+    }
+
+    .contact-address {
+        padding: 22px 15px;
+    }
+
+    .contact-address h3 {
+        font-size: 21px;
+    }
+
+    .contact-map iframe {
+        height: 300px;
+    }
+
+    /* PAYS */
+    .contact-international {
+        padding: 50px 18px;
+    }
+
+    .contact-countries {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .contact-country-card {
+        min-height: 105px;
+        padding: 18px 10px;
+    }
+
+    /* TÉLÉPHONES */
+    .contact-phones {
+        padding: 50px 18px;
+    }
+
+    .contact-phone-list {
+        grid-template-columns: 1fr;
+    }
+
+    /* MENU FLOTTANT */
+    .floating-contact {
+        right: 15px;
+        bottom: 15px;
+    }
+
+    .floating-contact-toggle {
+        width: 54px;
+        height: 54px;
+    }
+
+    .floating-contact-panel {
+        width: 225px;
+    }
+
+    /* PIED DE PAGE */
+    .contact-footer {
+        padding: 40px 15px;
+    }
+}
+
+/* PETITS ÉCRANS */
+@media screen and (max-width: 380px) {
+
+    .contact-logo a {
+        font-size: 13px;
+    }
+
+    .contact-countries {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-hero h1 {
+        font-size: 24px;
+    }
+}
