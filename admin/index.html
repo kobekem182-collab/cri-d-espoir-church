@@ -7,13 +7,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a href="../index.html" class="back-to-site">
-    ← Retour au site principal
-</a>
-
   <section id="login-screen" class="login-screen">
     <div class="login-card">
-      <div class="church-logo">✝</div>
+      <img class="church-logo" src="/public/icon-192.png" alt="">
       <p class="eyebrow">ESPACE PRIVÉ</p>
       <h1>Cri d'Espoir Church</h1>
       <p class="muted">Administration de l'Église</p>
@@ -32,7 +28,7 @@
         </button>
       </form>
       <p class="security-note">
-        Accès réservé aux responsables autorisés.
+        <a href="/">Retour au site de l’église</a>
       </p>
     </div>
   </section>
@@ -40,15 +36,16 @@
   <div id="admin-app" hidden>
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">✝</div>
+        <img class="brand-mark" src="/public/icon-192.png" alt="">
         <div>
           <h2>Cri d'Espoir Church</h2>
           <p>Administration privée</p>
         </div>
       </div>
-      <button id="logout-button" class="logout-button">
-        Déconnexion
-      </button>
+      <div class="topbar-actions">
+        <a href="/">Voir le site</a>
+        <button id="logout-button" class="logout-button">Déconnexion</button>
+      </div>
     </header>
 
     <div class="dashboard-layout">
@@ -59,6 +56,7 @@
         <button class="nav-item" data-section="publications">Publications publiées</button>
         <button class="nav-item" data-section="library">Bibliothèque</button>
         <button class="nav-item" data-section="podcasts">Podcasts et audio</button>
+        <button class="nav-item" data-section="radio">Studio radio</button>
         <button class="nav-item" data-section="videos">Vidéos et TV/Direct</button>
         <button class="nav-item" data-section="youth">Jeunesse</button>
         <button class="nav-item" data-section="news">Actualités et photos</button>
@@ -106,10 +104,11 @@
             </button>
           </div>
 
-          <p class="notice">
-            Version de démonstration : les publications sont conservées
-            dans le stockage local de ce navigateur.
-          </p>
+          <div class="overview-grid">
+            <button class="workspace-card" data-go="members"><small>REGISTRE</small><strong>Membres et visiteurs</strong><span>Rechercher une fiche ou lire un QR</span></button>
+            <button class="workspace-card" data-go="attendance"><small>PLANNING</small><strong>Cultes et présences</strong><span>Planifier les équipes et suivre les pointages</span></button>
+            <button class="workspace-card" data-go="radio"><small>DIFFUSION</small><strong>Radio et rediffusions</strong><span>Ouvrir le studio et gérer le direct</span></button>
+          </div>
         </section>
 
         <section id="section-publishing" class="content-section" hidden>
@@ -142,8 +141,11 @@
             </select>
 
             <label for="pub-media">Lien vers une image, un audio ou une vidéo (facultatif)</label>
-            <input id="pub-media" type="url"
-              placeholder="https://...">
+            <input id="pub-media" placeholder="https://...">
+            <label for="pub-media-type">Type de média lié</label>
+            <select id="pub-media-type"><option value="link">Lien</option><option value="image">Photo</option><option value="audio">Audio</option><option value="video">Vidéo</option></select>
+            <label for="pub-photo">Téléverser une photo</label>
+            <input id="pub-photo" type="file" accept="image/jpeg,image/png,image/webp">
 
             <div class="language-tabs">
               <button type="button" class="language-tab active" data-lang="fr">Français</button>
@@ -193,6 +195,7 @@
               <button type="submit" class="gold-button">
                 Enregistrer la publication
               </button>
+              <button type="button" id="translate-button" class="secondary-button">Traduire dans les quatre langues</button>
               <button type="button" id="preview-button" class="secondary-button">
                 Prévisualiser
               </button>
@@ -223,62 +226,88 @@
         <section id="section-library" class="content-section" hidden>
           <h1>Bibliothèque</h1>
           <p>Les publications classées dans Bibliothèque apparaîtront ici.</p>
-          <button class="gold-button" data-go="publishing">Ajouter un livre</button>
+          <button class="gold-button" data-go="publishing" data-category="library">Ajouter un livre</button>
           <div class="category-list" data-category-list="library"></div>
         </section>
 
         <section id="section-podcasts" class="content-section" hidden>
           <h1>Podcasts et audio</h1>
           <p>Gérez les enseignements audio et les prédications.</p>
-          <button class="gold-button" data-go="publishing">Ajouter un podcast</button>
+          <button class="gold-button" data-go="publishing" data-category="podcasts">Ajouter un podcast</button>
           <div class="category-list" data-category-list="podcasts"></div>
         </section>
 
         <section id="section-videos" class="content-section" hidden>
           <h1>Vidéos et TV/Direct</h1>
           <p>Gérez les vidéos et les liens de diffusion en direct.</p>
-          <button class="gold-button" data-go="publishing">Ajouter une vidéo</button>
+          <button class="gold-button" data-go="publishing" data-category="videos">Ajouter une vidéo</button>
           <div class="category-list" data-category-list="videos"></div>
         </section>
 
         <section id="section-youth" class="content-section" hidden>
           <h1>Jeunesse</h1>
           <p>Programmes, activités, annonces et inscriptions des jeunes.</p>
-          <button class="gold-button" data-go="publishing">Ajouter un contenu</button>
+          <button class="gold-button" data-go="publishing" data-category="youth">Ajouter un contenu</button>
           <div class="category-list" data-category-list="youth"></div>
         </section>
 
         <section id="section-news" class="content-section" hidden>
           <h1>Actualités et photos</h1>
-          <button class="gold-button" data-go="publishing">Ajouter une actualité</button>
+          <button class="gold-button" data-go="publishing" data-category="news">Ajouter une actualité</button>
           <div class="category-list" data-category-list="news"></div>
         </section>
 
         <section id="section-members" class="content-section" hidden>
           <h1>Membres et inscriptions</h1>
-          <p>La validation des demandes sera connectée à la base de données.</p>
+          <p class="muted">Recherchez un nom, une commune, un téléphone ou un code.</p>
+          <form id="member-search" class="inline-form">
+            <label>Recherche<input name="q" type="search" placeholder="Nom ou code QR"></label>
+            <label>Profil<select name="kind"><option value="">Tous</option><option value="oldMember">Membres existants</option><option value="newMember">Nouveaux membres</option><option value="visitor">Visiteurs</option><option value="department">Demandes de service</option></select></label>
+            <button class="gold-button">Rechercher</button>
+          </form>
+          <div class="scan-tools">
+            <button id="scan-start" class="secondary-button">Scanner avec la caméra</button>
+            <label>Lire une photo du QR<input id="scan-file" type="file" accept="image/*"></label>
+            <video id="scan-camera" muted playsinline hidden></video>
+          </div>
+          <p id="member-status" role="status"></p>
+          <div id="member-results" class="overview-grid"></div>
         </section>
 
         <section id="section-attendance" class="content-section" hidden>
           <h1>Présences</h1>
-          <p>Le suivi des cultes et du personnel sera développé ensuite.</p>
+          <p class="muted">Planifiez les cultes selon la disponibilité des équipes et retrouvez les arrivées et départs.</p>
+          <form id="service-form" class="inline-form">
+            <label>Culte<input name="title" required></label><label>Groupe<input name="team" required></label>
+            <label>Ouverture<input name="starts" type="datetime-local" required></label>
+            <label>Clôture<input name="ends" type="datetime-local" required></label>
+            <button class="gold-button">Planifier le culte</button>
+          </form>
+          <form id="check-in" class="inline-form">
+            <label>Culte<select name="service" required></select></label>
+            <label>Code membre<input name="token" required></label>
+            <label>Pointage<select name="action"><option value="arrival">Arrivée</option><option value="departure">Départ</option></select></label>
+            <button class="secondary-button">Enregistrer</button>
+          </form>
+          <p id="service-status" role="status"></p>
+          <div id="service-chart"></div>
         </section>
 
         <section id="section-departments" class="content-section" hidden>
           <h1>Départements</h1>
-          <button class="gold-button" data-go="publishing">Ajouter une information</button>
+          <button class="gold-button" data-go="publishing" data-category="departments">Ajouter une information</button>
           <div class="category-list" data-category-list="departments"></div>
         </section>
 
         <section id="section-events" class="content-section" hidden>
           <h1>Événements</h1>
-          <button class="gold-button" data-go="publishing">Ajouter un événement</button>
+          <button class="gold-button" data-go="publishing" data-category="events">Ajouter un événement</button>
           <div class="category-list" data-category-list="events"></div>
         </section>
 
         <section id="section-pastor" class="content-section" hidden>
           <h1>Informations du pasteur</h1>
-          <button class="gold-button" data-go="publishing">Ajouter un enseignement</button>
+          <button class="gold-button" data-go="publishing" data-category="pastor">Ajouter un enseignement</button>
           <div class="category-list" data-category-list="pastor"></div>
         </section>
 
@@ -289,8 +318,20 @@
 
         <section id="section-testimonies" class="content-section" hidden>
           <h1>Témoignages</h1>
-          <button class="gold-button" data-go="publishing">Ajouter un témoignage</button>
+          <button class="gold-button" data-go="publishing" data-category="testimonies">Ajouter un témoignage</button>
           <div class="category-list" data-category-list="testimonies"></div>
+        </section>
+
+        <section id="section-radio" class="content-section" hidden>
+          <h1>Studio radio</h1>
+          <p class="muted">Diffusez depuis votre microphone. La rediffusion est publiée à la fin de l’émission.</p>
+          <form id="radio-form" class="inline-form">
+            <label>Titre de l’émission<input name="title" required></label>
+            <button class="gold-button">Passer en direct</button>
+            <button id="radio-stop" class="secondary-button" type="button" disabled>Terminer</button>
+          </form>
+          <p id="radio-status" role="status"></p>
+          <div id="radio-replays"></div>
         </section>
 
         <section id="section-settings" class="content-section" hidden>
@@ -303,8 +344,8 @@
             <li>हिन्दी — hi</li>
           </ul>
           <p class="notice">
-            Les traductions du contenu sont saisies dans l'éditeur.
-            L'affichage multilingue du site public sera relié ensuite.
+            Vous pouvez compléter les traductions dans l’éditeur ou les générer avec le service de traduction configuré sur le serveur.
+            Le site affiche la version correspondant à la langue choisie.
           </p>
         </section>
 
@@ -315,14 +356,13 @@
     Cri d'Espoir Church · Délivrer · Former · Envoyer
 </footer>
 
-<div class="admin-access">
-    <a href="admin/index.html">
-        Espace Administration
-    </a>
-</div>
+
 
 </div>
 
+<script src="/public/api.js"></script>
+<script src="/vendor/jsqr.js"></script>
+<script src="studio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

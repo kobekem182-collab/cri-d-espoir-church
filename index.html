@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#101d35">
   <title>Cri d'Espoir Church | Délivrer, Former, Envoyer</title>
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/public/site.css">
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 
 <body>
@@ -197,14 +199,14 @@
           <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
         </a>
 
-        <a class="activity-card" href="pages/jeunesse/index.html"></a>
+        <a class="activity-card" href="pages/jeunesse.html">
           <span class="activity-icon">✦</span>
           <h3 data-i18n="activityYouth">Jeunesse</h3>
           <p data-i18n="activityYouthText">Découvrez les activités des jeunes.</p>
           <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
         </a>
 
-        <a class="activity-card" href="pages/don.html">
+        <a class="activity-card" href="pages/dons.html">
           <span class="activity-icon">♡</span>
           <h3 data-i18n="activityDonate">Soutenir la mission</h3>
           <p data-i18n="activityDonateText">Contribuez à l'œuvre de l'église.</p>
@@ -224,7 +226,8 @@
       <a class="btn btn-gold" href="pages/inscription.html"
         data-i18n="joinButton">Nous rejoindre</a>
     </section>
-  </main>
+  <section class="church-publications" data-church-publications="home news events" hidden></section>
+</main>
 
  <footer class="site-footer">
     <a class="brand footer-brand" href="index.html">
@@ -242,12 +245,14 @@
       <span data-i18n="footerRights">Tous droits réservés.</span>
     </p>
 
-    <!-- COLLE LE LIEN ADMIN ICI -->
+    <div class="church-socials"><span><img src="/public/youtube.svg" alt="">YouTube</span><span><img src="/public/facebook.svg" alt="">Facebook</span><span><img src="/public/tiktok.svg" alt="">TikTok</span><span><img src="/public/instagram.svg" alt="">Instagram</span></div>
     <div class="admin-access">
       <a href="admin/index.html">Espace Administration</a>
     </div>
 
 </footer>
   <script src="app.js"></script>
+<script src="/public/api.js" defer></script>
+<script src="/public/site.js" defer></script>
 </body>
 </html>

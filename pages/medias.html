@@ -11,6 +11,8 @@
 
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="medias.css">
+<link rel="stylesheet" href="/public/site.css">
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 
 <body class="medias-page">
@@ -174,8 +176,15 @@
 
     </section>
 
-    <!-- LES SECTIONS SUIVANTES SERONT AJOUTÉES -->
-    <!-- Bloc suivant : télévision et directs -->
+    <section id="radio-direct" class="church-publications">
+      <h2 data-radio-label="radio">Radio en direct</h2>
+      <p id="public-radio-status" role="status"></p>
+      <audio id="public-radio-player" controls preload="none" hidden></audio>
+    </section>
+    <section id="rediffusions" class="church-publications">
+      <h2 data-radio-label="replays">Rediffusions</h2>
+      <div id="public-radio-replays"></div>
+    </section>
 
     <footer class="media-footer">
       <p>
@@ -184,8 +193,11 @@
       </p>
     </footer>
 
-  </main>
+  <section class="church-publications" id="tv-direct" data-church-publications="videos podcasts" hidden></section>
+</main>
 
   <script src="medias.js"></script>
+<script src="/public/api.js" defer></script>
+<script src="/public/site.js" defer></script>
 </body>
 </html>

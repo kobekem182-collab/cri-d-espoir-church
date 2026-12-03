@@ -1,0 +1,18 @@
+.church-publications { width: min(1100px, calc(100% - 36px)); margin: 36px auto; }
+.church-publications[hidden], #public-radio-player[hidden] { display: none; }
+.church-publications h2 { margin: 0 0 1rem; }
+.church-publication-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); gap: 16px; }
+.church-publication-grid article, #public-radio-replays article { padding: 20px; color: #13233d; background: #fff; border: 1px solid #dbe0e8; border-radius: 14px; }
+.church-publication-grid p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.church-publication-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.church-publications audio, .church-publications video { width: 100%; max-width: 620px; }
+#public-radio-replays { display: grid; gap: 12px; }
+.church-socials { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 1rem; }
+.church-socials span { display: inline-flex; align-items: center; gap: 7px; color: #16213a; background: #fff; padding: 8px 12px; border-radius: 24px; }
+.church-socials img { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: no-preference) {
+  .activity-card[href*="medias"] .activity-icon { animation: media-pulse 3s ease-in-out infinite; }
+  .media-quick-card { transition: transform .25s ease; }
+  .media-quick-card:hover, .media-quick-card:focus-visible { transform: translateY(-5px); }
+  @keyframes media-pulse { 50% { transform: scale(1.12); } }
+}

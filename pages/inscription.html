@@ -13,7 +13,9 @@
     <link rel="stylesheet" href="inscription.css">
 
     <script src="../app.js" defer></script>
+<script src="/public/api.js" defer></script>
 <script src="inscription.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 
 <body class="registration-page">
@@ -381,6 +383,8 @@
     </div>
 
     <form class="registration-form" id="attendanceForm">
+        <label id="attendance-service-label" for="attendance-service">Culte</label>
+        <select id="attendance-service" name="service" required></select>
 
         <div class="form-grid">
 
@@ -517,7 +521,10 @@
 
                 <form class="registration-form" id="oldMemberForm">
 
-                    <div class="form-grid">
+                    <div class="form-grid"><div class="form-group"><label><span data-field-label="commune">Commune</span><input name="commune"></label></div>
+    <div class="form-group"><label><span data-field-label="gender">Sexe</span><select name="gender"><option value="">—</option><option value="F" data-field-label="female">Féminin</option><option value="M" data-field-label="male">Masculin</option><option value="autre" data-field-label="other">Autre</option></select></label></div>
+    <div class="form-group"><label><span data-field-label="family">Proches à l’église</span><input name="familyCount" type="number" min="0" max="100"></label></div>
+    <div class="form-group"><label><span data-field-label="goals">Projets et attentes</span><input name="goals"></label></div>
 
                         <div class="form-group">
                             <label for="oldMemberNumber" data-i18n="memberNumberLabel">
@@ -658,7 +665,10 @@
 
                 <form class="registration-form" id="newMemberForm">
 
-                    <div class="form-grid">
+                    <div class="form-grid"><div class="form-group"><label><span data-field-label="commune">Commune</span><input name="commune"></label></div>
+    <div class="form-group"><label><span data-field-label="gender">Sexe</span><select name="gender"><option value="">—</option><option value="F" data-field-label="female">Féminin</option><option value="M" data-field-label="male">Masculin</option><option value="autre" data-field-label="other">Autre</option></select></label></div>
+    <div class="form-group"><label><span data-field-label="family">Proches à l’église</span><input name="familyCount" type="number" min="0" max="100"></label></div>
+    <div class="form-group"><label><span data-field-label="goals">Projets et attentes</span><input name="goals"></label></div>
 
                         <div class="form-group">
                             <label for="newMemberFullName" data-i18n="fullNameLabel">
@@ -806,11 +816,11 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="visitorPhone" data-i18n="phoneOptionalLabel">
-                                Téléphone (facultatif)
+                            <label for="visitorPhone" data-i18n="phoneLabel">
+                                Téléphone
                             </label>
                             <input type="tel" id="visitorPhone"
-                                   name="phone" autocomplete="tel">
+                                   name="phone" required autocomplete="tel">
                         </div>
 
                         <div class="form-group">
@@ -832,14 +842,10 @@
                             </select>
                         </div>
 
-                        <div class="form-group">
-                            <label for="visitorInvitedBy" data-i18n="invitedByLabel">
-                                Invité(e) par
-                            </label>
-                            <input type="text" id="visitorInvitedBy"
-                                   name="invitedBy">
-                        </div>
 
+
+                        <div class="form-group"><label><span data-field-label="position">Fonction (facultatif)</span><input name="function"></label></div>
+                        <div class="form-group"><label><span data-field-label="returns">Pensez-vous revenir ?</span><select name="returnIntent"><option value="">—</option><option value="yes" data-i18n="yes">Oui</option><option value="no" data-i18n="no">Non</option></select></label></div>
                         <div class="form-group">
                             <label for="visitorFollowUp" data-i18n="followUpLabel">
                                 Souhaitez-vous être recontacté(e) ?
@@ -851,16 +857,16 @@
                             </select>
                         </div>
 
-                        <div class="form-group full-width">
-                            <label for="visitorCompanions" data-i18n="companionsLabel">
-                                Personnes qui vous accompagnent (facultatif)
-                            </label>
-                            <textarea id="visitorCompanions"
-                                      name="companions" rows="3"></textarea>
-                        </div>
+
 
                     </div>
 
+                    <div id="visitor-sms" hidden>
+                        <label for="visitor-sms-code" data-sms-label="code">Code reçu par SMS</label>
+                        <input id="visitor-sms-code" name="smsCode" autocomplete="one-time-code" inputmode="numeric" disabled>
+                        <button type="button" id="visitor-sms-send" class="registration-cancel" data-sms-label="send">Envoyer le code SMS</button>
+                        <p id="visitor-sms-status" role="status"></p>
+                    </div>
                     <div class="form-message" role="status" aria-live="polite" hidden></div>
 
                     <div class="registration-form-actions">
@@ -1130,5 +1136,6 @@
 
     </footer>
 
+<script src="/public/pwa.js" defer></script>
 </body>
 </html>

@@ -132,22 +132,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let activeForm = null;
 
-    const registrationStatus = {
-
-        oldMember: false,
-
-        newMember: false,
-
-        visitor: false,
-
-        event: false,
-
-        attendance: false,
-
-        department: false
-
-    };
-
     /* -------------------------------------------
        11. ENREGISTRER LA LANGUE
     -------------------------------------------- */
@@ -1048,6 +1032,7 @@ function showFormMessage(form, message, type) {
 
     messageBox.textContent = message;
     messageBox.className = "form-message " + (type || "");
+    messageBox.hidden = false;
 }
 
 
@@ -1064,6 +1049,7 @@ function clearFormMessage(form) {
     if (!messageBox) return;
 
     messageBox.textContent = "";
+    messageBox.hidden = true;
     messageBox.className = "form-message";
 }
 
@@ -1296,220 +1282,128 @@ registrationFormElements.forEach(function (form) {
    1. TRAITER LE FORMULAIRE D'INSCRIPTION
 ------------------------------------------ */
 
-registrationFormElements.forEach(function (form) {
+const registrationUi = {
+    fr: ["Inscription enregistrée.", "Votre code", "Télécharger le QR", "Culte", "Choisir un culte", "Aucun culte ouvert prochainement"],
+    en: ["Registration saved.", "Your code", "Download QR", "Service", "Choose a service", "No upcoming service"],
+    zh: ["登记成功。", "您的代码", "下载二维码", "礼拜", "选择礼拜", "暂无即将举行的礼拜"],
+    hi: ["पंजीकरण पूरा हुआ।", "आपका कोड", "QR डाउनलोड करें", "आराधना सभा", "सभा चुनें", "आगामी सभा उपलब्ध नहीं है"]
+};
+const getRegistrationUi = () => registrationUi[currentLanguage] || registrationUi.fr;
+const smsLabels = {
+    fr: { code: "Code reçu par SMS", send: "Envoyer le code SMS", sent: "Code envoyé." },
+    en: { code: "SMS verification code", send: "Send SMS code", sent: "Code sent." },
+    zh: { code: "短信验证码", send: "发送短信验证码", sent: "验证码已发送。" },
+    hi: { code: "SMS सत्यापन कोड", send: "SMS कोड भेजें", sent: "कोड भेज दिया गया है।" }
+};
+const smsInput = document.getElementById("visitor-sms-code");
+const smsButton = document.getElementById("visitor-sms-send");
+churchRequest("/api/registration-options").then(options => {
+    if (!options.smsVerification) return;
+    document.getElementById("visitor-sms").hidden = false;
+    smsInput.disabled = false;
+    smsInput.required = true;
+}).catch(console.warn);
+smsButton.addEventListener("click", async () => {
+    const status = document.getElementById("visitor-sms-status");
+    smsButton.disabled = true;
+    try {
+        const phone = document.getElementById("visitorPhone").value;
+        await churchRequest("/api/registrations/visitor/sms", "POST", { phone });
+        status.textContent = (smsLabels[currentLanguage] || smsLabels.fr).sent;
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        smsButton.disabled = false;
+    }
+});
+const emailStatus = {
+    fr: ["QR envoyé par courriel.", "Courriel indisponible. Téléchargez votre QR ci-dessous."],
+    en: ["QR sent by email.", "Email unavailable. Download your QR below."],
+    zh: ["二维码已发送至邮箱。", "邮件发送失败，请在下方下载二维码。"],
+    hi: ["QR ईमेल से भेजा गया।", "ईमेल उपलब्ध नहीं है। नीचे से अपना QR डाउनलोड करें।"]
+};
+const serviceOptions = [];
+function renderServiceOptions() {
+    const [, , , label, choose, empty] = getRegistrationUi();
+    const labels = {
+        fr: ["Commune", "Sexe", "Féminin", "Masculin", "Autre", "Proches à l’église", "Projets et attentes", "Fonction (facultatif)", "Pensez-vous revenir ?"],
+        en: ["Municipality", "Sex", "Female", "Male", "Other", "Family members at church", "Plans and aspirations", "Role (optional)", "Do you plan to return?"],
+        zh: ["市镇", "性别", "女", "男", "其他", "教会中的家属人数", "计划和期望", "职务（选填）", "您计划再来吗？"],
+        hi: ["नगर", "लिंग", "महिला", "पुरुष", "अन्य", "चर्च में परिवार के सदस्य", "योजनाएँ और अपेक्षाएँ", "भूमिका (वैकल्पिक)", "क्या आप फिर आएँगे?"]
+    };
+    const keys = ["commune", "gender", "female", "male", "other", "family", "goals", "position", "returns"];
+    for (const field of document.querySelectorAll("[data-field-label]")) {
+        field.textContent = (labels[currentLanguage] || labels.fr)[keys.indexOf(field.dataset.fieldLabel)];
+    }
+    for (const field of document.querySelectorAll("[data-sms-label]")) {
+        field.textContent = (smsLabels[currentLanguage] || smsLabels.fr)[field.dataset.smsLabel];
+    }
+    document.getElementById("attendance-service-label").textContent = label;
+    for (const select of [document.getElementById("attendance-service"), document.getElementById("eventId")]) {
+        const selected = select.value;
+        select.replaceChildren(new Option(serviceOptions.length ? choose : empty, ""));
+        for (const item of serviceOptions) {
+            select.add(new Option(item.title + " · " + new Date(item.starts).toLocaleString(currentLanguage), item.id));
+        }
+        if (serviceOptions.some(item => item.id === selected)) select.value = selected;
+    }
+}
+document.getElementById("languageSelect")?.addEventListener("change", renderServiceOptions);
+loadServiceOptions();
+async function loadServiceOptions() {
+    try {
+        serviceOptions.push(...await churchRequest("/api/services"));
+    } catch (error) {
+        console.warn(error.message);
+    }
+    renderServiceOptions();
+}
 
-    form.addEventListener("submit", function (event) {
-
+registrationFormElements.forEach(form => {
+    form.addEventListener("submit", async event => {
         event.preventDefault();
-
-        /* Vérification générale */
-
-        if (!validateRegistrationForm(form)) {
-            return;
-        }
-
-
-        /* ----------------------------------
-           2. FORMULAIRE DE PRÉSENCE
-        ---------------------------------- */
-
-        if (form.id === "attendanceForm") {
-
-            const attendanceAction = form.querySelector(
-                'input[name="attendanceAction"]:checked'
-            );
-
-            if (!attendanceAction) {
-
-                showFormMessage(
-                    form,
-                    getRegistrationText("attendanceActionError"),
-                    "error"
-                );
-
-                return;
+        if (!validateRegistrationForm(form)) return;
+        const button = form.querySelector('[type="submit"]');
+        const box = form.querySelector(".form-message");
+        const details = Object.fromEntries(new FormData(form));
+        button.disabled = true;
+        try {
+            const attendance = ["attendanceForm", "eventForm"].includes(form.id);
+            const result = attendance
+                ? await churchRequest("/api/attendance", "POST", {
+                    service: details.eventId || details.service,
+                    token: details.qrToken,
+                    action: details.attendanceAction
+                })
+                : await churchRequest("/api/registrations/" + form.id.replace(/Form$/, ""), "POST", { ...details, language: currentLanguage });
+            form.reset();
+            const [success, codeLabel, downloadLabel] = getRegistrationUi();
+            showFormMessage(form, result.token ? success + " " + codeLabel + " · " + result.token : success, "success");
+            if (result.qr) {
+                const image = document.createElement("img");
+                image.src = result.qr;
+                image.alt = codeLabel;
+                image.width = 180;
+                image.height = 180;
+                const link = document.createElement("a");
+                link.href = result.qr;
+                link.download = "cri-espoir-qr.png";
+                link.textContent = downloadLabel;
+                if (typeof result.emailSent === "boolean") {
+                    const note = document.createElement("p");
+                    note.textContent = (emailStatus[currentLanguage] || emailStatus.fr)[result.emailSent ? 0 : 1];
+                    box.append(note);
+                }
+                box.append(image, link);
             }
-
-            showFormMessage(
-                form,
-                getRegistrationText("attendanceValidMessage"),
-                "success"
-            );
-
-            registrationStatus.attendance = true;
-
-            return;
+        } catch (error) {
+            showFormMessage(form, error.message, "error");
+        } finally {
+            box.hidden = false;
+            button.disabled = false;
         }
-
-
-        /* ----------------------------------
-           3. FORMULAIRE DES ÉVÉNEMENTS
-        ---------------------------------- */
-
-        if (form.id === "eventForm") {
-
-            const eventSelect = form.querySelector("#eventId");
-
-            if (!eventSelect || !eventSelect.value.trim()) {
-
-                showFormMessage(
-                    form,
-                    getRegistrationText("chooseEventLabel"),
-                    "error"
-                );
-
-                return;
-            }
-
-            showFormMessage(
-                form,
-                getRegistrationText("eventValidMessage"),
-                "success"
-            );
-
-            registrationStatus.event = true;
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           4. ANCIEN MEMBRE
-        ---------------------------------- */
-
-        if (form.id === "oldMemberForm") {
-
-            registrationStatus.oldMember = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitUpdate"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           5. NOUVEAU MEMBRE
-        ---------------------------------- */
-
-        if (form.id === "newMemberForm") {
-
-            registrationStatus.newMember = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitMembership"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           6. VISITEUR
-        ---------------------------------- */
-
-        if (form.id === "visitorForm") {
-
-            registrationStatus.visitor = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitVisit"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           7. INSCRIPTION À UN DÉPARTEMENT
-        ---------------------------------- */
-
-        if (form.id === "departmentForm") {
-
-            registrationStatus.department = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitDepartment"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           8. FORMULAIRE NON RECONNU
-        ---------------------------------- */
-
-        showFormMessage(
-            form,
-            getRegistrationText("formError"),
-            "error"
-        );
-
     });
-
 });
-
-
-/* ------------------------------------------
-   9. NETTOYER LES MESSAGES APRÈS RÉINITIALISATION
------------------------------------------- */
-
-registrationFormElements.forEach(function (form) {
-
-    form.addEventListener("reset", function () {
-
-        clearFormMessage(form);
-        clearFieldErrors(form);
-
-    });
-
-});
-
-
-/* ------------------------------------------
-   10. SÉCURISER LA SAISIE DU NUMÉRO MEMBRE
------------------------------------------- */
-
-const memberNumberFields = document.querySelectorAll(
-    "#oldMemberNumber, #departmentMemberNumber"
-);
-
-memberNumberFields.forEach(function (field) {
-
-    field.addEventListener("input", function () {
-
-        field.value = field.value.replace(/[^a-zA-Z0-9-]/g, "");
-
-    });
-
-});
-
-
-/* ------------------------------------------
-   11. FIN DU BLOC 5/6
------------------------------------------- */
-
-/* NE PAS FERMER DOMContentLoaded ICI.
-   LA FERMETURE FINALE SERA DANS LE BLOC 6.
-*//* =====================================================
-   CRI D'ESPOIR — INSCRIPTION
-   BLOC 6/6 : FINALISATION GÉNÉRALE
-===================================================== */
-
-
-/* ------------------------------------------
-   1. VÉRIFICATION DES FORMULAIRES
------------------------------------------- */
 
 const requiredFormIds = [
     "oldMemberForm",
@@ -1562,15 +1456,6 @@ if (!supportedLanguages.includes(currentLanguage)) {
     saveCurrentLanguage(defaultLanguage);
 
     translateRegistrationPage(defaultLanguage);
-}
-
-
-/* ------------------------------------------
-   4. INITIALISATION DE L'ANNÉE
------------------------------------------- */
-
-if (yearElement) {
-    yearElement.textContent = new Date().getFullYear();
 }
 
 

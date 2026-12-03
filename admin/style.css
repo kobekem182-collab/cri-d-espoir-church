@@ -477,3 +477,26 @@ textarea {
     width: 100%;
   }
 }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.workspace-card { text-align: left; background: #fff; color: #142038; border: 1px solid #e2e7ee; border-radius: 16px; padding: 24px; display: grid; gap: 9px; cursor: pointer; }
+.workspace-card:hover { border-color: #976c24; }
+.workspace-card small { color: #805516; font-weight: 750; letter-spacing: .09em; }
+.workspace-card strong { font-size: 1.15rem; }
+.workspace-card span { color: #536076; }
+.inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 20px; }
+.inline-form label { flex: 1 1 155px; }
+.inline-form input, .inline-form select { margin: 6px 0 0; }
+.inline-form button { width: auto; }
+.scan-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; }
+#scan-camera { width: min(100%, 400px); border-radius: 12px; }
+.chart-row { margin-bottom: 12px; }
+.chart-row meter { display: block; width: min(540px, 100%); height: 20px; }
+.publication-card summary { cursor: pointer; font-weight: 700; }
+.topbar-actions { display: flex; align-items: center; gap: 16px; }
+.topbar-actions a { color: #e2e8f1; font-size: .875rem; white-space: nowrap; }
+@media (max-width: 470px) {
+  .brand-mark { width: 38px; height: 38px; }
+  .topbar { gap: 8px; }
+  .topbar-actions { flex-direction: column; align-items: end; gap: 5px; }
+  .topbar-actions .logout-button { padding: 7px 10px; font-size: .75rem; }
+}

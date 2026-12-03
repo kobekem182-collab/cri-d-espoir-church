@@ -16,7 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const editorHeading = $("#editor-heading");
   const previewPanel = $("#preview-panel");
 
-  const STORAGE_KEY = "cri_espoir_publications_v1";
   const LANGUAGES = ["fr", "en", "zh", "hi"];
 
   const CATEGORY_NAMES = {
@@ -32,56 +31,37 @@ document.addEventListener("DOMContentLoaded", () => {
     home: "Accueil du site"
   };
 
-  let publications = loadPublications();
+  let publications = [];
 
-  function loadPublications() {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const data = stored ? JSON.parse(stored) : [];
-      return Array.isArray(data) ? data : [];
-    } catch (error) {
-      console.error("Lecture du stockage impossible :", error);
-      return [];
-    }
+  async function openDashboard() {
+    publications = await churchRequest("/api/admin/publications");
+    loginScreen.hidden = true;
+    adminApp.hidden = false;
+    renderAll();
+    showSection("dashboard");
   }
 
-  function savePublications() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(publications));
-      return true;
-    } catch (error) {
-      console.error("Sauvegarde impossible :", error);
-      alert("Impossible d'enregistrer. Vérifiez le stockage du navigateur.");
-      return false;
-    }
-  }
-
-  // Connexion de démonstration uniquement.
-  // Ne pas utiliser cette méthode pour sécuriser un vrai site public.
-  loginForm.addEventListener("submit", (event) => {
+  loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-
-    const name = $("#admin-name").value.trim();
-    const password = $("#admin-password").value;
-
-    if (name.toLowerCase() === "responsable" &&
-        password === "Demo2026!") {
-      loginError.textContent = "";
-      loginScreen.hidden = true;
-      adminApp.hidden = false;
-      renderAll();
-      showSection("dashboard");
-    } else {
-      loginError.textContent =
-        "Nom ou mot de passe incorrect. Réessayez.";
+    try {
+      await churchRequest("/api/login", "POST", {
+        name: $("#admin-name").value,
+        password: $("#admin-password").value
+      });
+      loginForm.reset();
+      await openDashboard();
+    } catch (error) {
+      loginError.textContent = error.message;
     }
   });
 
-  logoutButton.addEventListener("click", () => {
-    adminApp.hidden = true;
-    loginScreen.hidden = false;
-    loginForm.reset();
-    loginError.textContent = "";
+  logoutButton.addEventListener("click", async () => {
+    try {
+      await churchRequest("/api/logout", "POST");
+      location.reload();
+    } catch (error) {
+      alert(error.message);
+    }
   });
 
   function showSection(sectionName) {
@@ -96,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     });
 
+    document.dispatchEvent(new CustomEvent("church-section", { detail: sectionName }));
     if (sectionName === "publications") renderPublications();
     if (CATEGORY_NAMES[sectionName]) renderCategory(sectionName);
   }
@@ -158,7 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  publicationForm.addEventListener("submit", (event) => {
+  publicationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const id = $("#publication-id").value;
@@ -189,19 +170,29 @@ document.addEventListener("DOMContentLoaded", () => {
       updatedAt: new Date().toISOString()
     };
 
-    const oldPublications = [...publications];
-
-    if (id) {
-      publications = publications.map((item) =>
-        item.id === id ? publication : item
-      );
-    } else {
-      publications.unshift(publication);
-    }
-
-    if (!savePublications()) {
-      publications = oldPublications;
+    const submit = publicationForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      const photo = $("#pub-photo").files[0];
+      if (photo) {
+        if (photo.size > 8 * 1024 * 1024) throw new Error("Photo de 8 Mo maximum.");
+        const encoded = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(photo);
+        });
+        publication.media = (await churchRequest("/api/admin/photos", "POST", { base64: encoded })).url;
+      }
+      publication.mediaType = photo ? "image" : $("#pub-media-type").value;
+      const saved = await churchRequest("/api/admin/publications/" + encodeURIComponent(publication.id), "PUT", publication);
+      publications = id ? publications.map(item => item.id === id ? saved : item) : [saved, ...publications];
+    } catch (error) {
+      publicationMessage.textContent = error.message;
+      publicationMessage.style.color = "#bd3545";
       return;
+    } finally {
+      submit.disabled = false;
     }
 
     publicationMessage.textContent = "Publication enregistrée.";
@@ -209,6 +200,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderAll();
     resetEditor(false);
+  });
+
+  $("#translate-button").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const source = $(".language-tab.active").dataset.lang;
+    const translations = readTranslations();
+    button.disabled = true;
+    try {
+      const generated = await churchRequest("/api/admin/translate", "POST", { source, ...translations[source] });
+      for (const [lang, entry] of Object.entries(generated)) {
+        const title = $(`#title-${lang}`);
+        const body = $(`#body-${lang}`);
+        if (!title.value.trim()) title.value = entry.title;
+        if (!body.value.trim()) body.value = entry.body;
+      }
+      publicationMessage.style.color = "#198754";
+      publicationMessage.textContent = "Traductions ajoutées aux champs vides. Relisez-les avant publication.";
+    } catch (error) {
+      publicationMessage.style.color = "#bd3545";
+      publicationMessage.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
   });
 
   $("#preview-button").addEventListener("click", () => {
@@ -272,6 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#pub-status").value = item.status;
     $("#pub-media").value = item.media || "";
 
+    $("#pub-media-type").value = item.mediaType || "link";
     fillTranslations(item.translations);
     editorHeading.textContent = "Modifier la publication";
     publicationMessage.textContent = "";
@@ -280,20 +295,15 @@ document.addEventListener("DOMContentLoaded", () => {
     previewPanel.hidden = true;
   }
 
-  function deletePublication(id) {
-    if (!confirm("Voulez-vous vraiment supprimer cette publication ?")) {
-      return;
+  async function deletePublication(id) {
+    if (!confirm("Voulez-vous vraiment supprimer cette publication ?")) return;
+    try {
+      await churchRequest("/api/admin/publications/" + encodeURIComponent(id), "DELETE");
+      publications = publications.filter(item => item.id !== id);
+      renderAll();
+    } catch (error) {
+      alert(error.message);
     }
-
-    const previous = [...publications];
-    publications = publications.filter((item) => item.id !== id);
-
-    if (!savePublications()) {
-      publications = previous;
-      return;
-    }
-
-    renderAll();
   }
 
   function statusLabel(status) {
@@ -307,6 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function isSafeHttpUrl(value) {
     try {
+      if (value.startsWith("/media/")) return true;
       const url = new URL(value);
       return url.protocol === "https:" || url.protocol === "http:";
     } catch {
@@ -430,5 +441,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  renderAll();
+  openDashboard().catch(error => {
+    if (error.status !== 401) loginError.textContent = error.message;
+  });
 });
