@@ -1,17 +1,16 @@
 import express from 'express';
 import QRCode from 'qrcode';
 import nodemailer from 'nodemailer';
-import { DatabaseSync } from 'node:sqlite';
-import { randomBytes, randomUUID, timingSafeEqual, createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { dataPath, openDatabase, verifyPassword } from './accounts.mjs';
+import { randomBytes, randomUUID, createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync, appendFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const data = path.resolve(process.env.CHURCH_DATA || path.join(root, 'church-data'));
-const media = path.join(data, 'media');
+const media = path.join(dataPath, 'media');
 mkdirSync(media, { recursive: true, mode: 0o700 });
-const db = new DatabaseSync(path.join(data, 'church.sqlite'));
+const db = openDatabase();
 db.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;
@@ -29,46 +28,74 @@ db.exec(`
     service TEXT REFERENCES services(id), member TEXT REFERENCES registrations(id),
     arrival TEXT NOT NULL, departure TEXT, PRIMARY KEY (service, member)
   );
-  CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+  DROP TABLE IF EXISTS sessions;
+  CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, publication TEXT NOT NULL REFERENCES publications(id) ON DELETE CASCADE,
+    author TEXT NOT NULL, body TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS comments_publication ON comments(publication, approved, id DESC);
+  CREATE INDEX IF NOT EXISTS comments_moderation ON comments(approved, id DESC);
+  CREATE INDEX IF NOT EXISTS commentable_publications ON publications(json_extract(payload, '$.category'), json_extract(payload, '$.status'));
+  CREATE INDEX IF NOT EXISTS publication_media ON publications(json_extract(payload, '$.media'), json_extract(payload, '$.status'));
+  CREATE TABLE IF NOT EXISTS site_settings (id INTEGER PRIMARY KEY CHECK(id = 1), contact TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS replays (id TEXT PRIMARY KEY, title TEXT NOT NULL, created_at TEXT NOT NULL);
 `);
 
 const app = express();
 app.disable('x-powered-by');
+app.enable('case sensitive routing');
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
-  if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
+  res.set({ 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY',
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()' });
+  if (req.path.startsWith('/api/') || /^\/admin(?:\/|$)/.test(req.path)) res.set('Cache-Control', 'no-store');
+  if (/^\/admin(?:\/|$)/.test(req.path)) res.set('Content-Security-Policy',
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   if (['POST', 'PUT', 'DELETE'].includes(req.method) && req.headers.origin) {
     const origin = URL.parse(req.headers.origin);
-    if (origin?.host !== req.headers.host && origin?.origin !== process.env.CHURCH_ORIGIN) {
+    if (!origin || (origin.host !== req.headers.host && origin.origin !== process.env.CHURCH_ORIGIN)) {
       return res.status(403).json({ error: 'Origine non autorisée.' });
     }
   }
   next();
 });
-app.use(express.json({ limit: '11mb' }));
+app.use('/api/admin/photos', staffOnly, express.json({ limit: '11mb' }));
+app.use(express.json({ limit: '100kb' }));
 const clean = (value, max = 200) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const now = () => new Date().toISOString();
 const hash = value => createHash('sha256').update(value).digest('hex');
 const fail = (res, status, error) => res.status(status).json({ error });
 const sessionCookie = 'church_session';
 const languages = ['fr', 'en', 'zh', 'hi'];
-const categories = ['library', 'podcasts', 'videos', 'youth', 'news', 'events', 'pastor', 'testimonies', 'departments', 'home'];
+const categories = ['library', 'podcasts', 'videos', 'youth', 'news', 'events', 'pastor', 'testimonies', 'departments', 'home', 'gallery', 'about', 'youth-vision', 'youth-gallery'];
 const statuses = ['draft', 'review', 'published', 'archived'];
 const publicationList = () => db.prepare('SELECT payload FROM publications ORDER BY rowid DESC').all().map(row => JSON.parse(row.payload));
 
-function session(req) {
-  const token = req.headers.cookie?.split('; ').find(cookie => cookie.startsWith(sessionCookie + '='))?.split('=')[1];
-  if (!token) return null;
-  const id = hash(token);
-  return db.prepare('SELECT id FROM sessions WHERE id = ? AND expires > ?').get(id, Date.now())?.id;
+const publicationById = id => db.prepare('SELECT payload FROM publications WHERE id = ?').get(id);
+const youthCategories = ['youth', 'youth-vision', 'youth-gallery'];
+const managedPhoto = /^\/media\/[a-f0-9-]+\.(jpg|png|webp)$/;
+function releasePhoto(url) {
+  if (!managedPhoto.test(url || '') ||
+      db.prepare("SELECT id FROM publications WHERE json_extract(payload, '$.media') = ? LIMIT 1").get(url)) return;
+  try { unlinkSync(path.join(media, path.basename(url))); }
+  catch (error) { if (error.code !== 'ENOENT') console.error('Impossible de retirer une photo', error.code); }
 }
-
-function admin(req, res, next) {
-  const id = session(req);
-  if (!id) return fail(res, 401, 'Connectez-vous pour accéder à cette rubrique.');
-  req.adminSession = id;
+const canEdit = (staff, category) => staff.role === 'central' || youthCategories.includes(category);
+function session(req) {
+  const token = req.headers.cookie?.split(/;\s*/).find(cookie => cookie.startsWith(sessionCookie + '='))?.split('=')[1];
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+  return db.prepare(`SELECT staff_sessions.id, staff.name, staff.role FROM staff_sessions
+    JOIN staff ON staff.name = staff_sessions.name WHERE staff_sessions.id = ? AND expires > ?`).get(hash(token), Date.now());
+}
+function staffOnly(req, res, next) {
+  const staff = session(req);
+  if (!staff) return fail(res, 401, 'Connectez-vous pour accéder à cette rubrique.');
+  req.staff = staff;
+  req.adminSession = staff.id;
   next();
+}
+function admin(req, res, next) {
+  staffOnly(req, res, () => req.staff.role === 'central' ? next() : fail(res, 403, 'Accès réservé à l’administration centrale.'));
 }
 
 function limit(max) {
@@ -85,23 +112,29 @@ function limit(max) {
 
 const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: process.env.CHURCH_SECURE_COOKIE === '1' };
 app.post('/api/login', limit(12), (req, res) => {
-  const secret = process.env.CHURCH_ADMIN_PASSWORD;
-  if (!secret || secret.length < 12) return fail(res, 503, 'Accès administrateur à configurer sur le serveur.');
-  if (clean(req.body?.name).toLowerCase() !== (process.env.CHURCH_ADMIN_NAME || 'responsable').toLowerCase() ||
-      !timingSafeEqual(Buffer.from(hash(clean(req.body?.password, 500))), Buffer.from(hash(secret)))) {
-    return fail(res, 401, 'Identifiants incorrects.');
-  }
+  const name = clean(req.body?.name, 100);
+  const password = req.body?.password;
+  const account = db.prepare('SELECT * FROM staff WHERE name = ?').get(name);
+  if (typeof password !== 'string' || password.length > 256 ||
+      !verifyPassword(password, account?.secret) || !account) return fail(res, 401, 'Identifiants incorrects.');
   const token = randomBytes(32).toString('hex');
   const maxAge = 8 * 3600000;
-  db.prepare('DELETE FROM sessions WHERE expires <= ?').run(Date.now());
-  db.prepare('INSERT INTO sessions VALUES (?, ?)').run(hash(token), Date.now() + maxAge);
+  db.prepare('DELETE FROM staff_sessions WHERE expires <= ? OR id = ?').run(Date.now(), session(req)?.id || '');
+  db.prepare('INSERT INTO staff_sessions VALUES (?, ?, ?)').run(hash(token), account.name, Date.now() + maxAge);
+  db.prepare('INSERT INTO staff_logins (name, role, logged_at) VALUES (?, ?, ?)').run(account.name, account.role, now());
   res.cookie(sessionCookie, token, { ...cookieOptions, maxAge }).json({ ok: true });
 });
-app.post('/api/logout', admin, (req, res) => {
-  db.prepare('DELETE FROM sessions WHERE id = ?').run(req.adminSession);
+app.post('/api/logout', staffOnly, (req, res) => {
+  db.prepare('DELETE FROM staff_sessions WHERE id = ?').run(req.adminSession);
   res.clearCookie(sessionCookie, cookieOptions).json({ ok: true });
 });
-app.post('/api/admin/translate', admin, limit(20), async (req, res) => {
+app.get('/api/admin/me', staffOnly, (req, res) => res.json({ name: req.staff.name, role: req.staff.role }));
+app.get('/api/admin/logins', staffOnly, (req, res) => {
+  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  res.json(db.prepare(`SELECT name, role, logged_at FROM staff_logins
+    WHERE logged_at >= ? AND (? = 'central' OR role = 'youth') ORDER BY id DESC LIMIT 200`).all(since, req.staff.role));
+});
+app.post('/api/admin/translate', staffOnly, limit(20), async (req, res) => {
   const endpoint = process.env.CHURCH_TRANSLATION_URL;
   if (!endpoint) return fail(res, 503, 'La traduction automatique doit être configurée sur le serveur.');
   const source = req.body?.source;
@@ -127,9 +160,9 @@ app.post('/api/admin/translate', admin, limit(20), async (req, res) => {
     fail(res, 502, 'Service de traduction indisponible. Réessayez ou complétez les langues manuellement.');
   }
 });
-app.get('/api/admin/publications', admin, (req, res) => res.json(publicationList()));
+app.get('/api/admin/publications', staffOnly, (req, res) => res.json(publicationList().filter(item => canEdit(req.staff, item.category))));
 app.get('/api/publications', (req, res) => res.json(publicationList().filter(item => item.status === 'published')));
-app.put('/api/admin/publications/:id', admin, (req, res) => {
+app.put('/api/admin/publications/:id', staffOnly, (req, res) => {
   const { category, status, translations, mediaType } = req.body || {};
   if (!categories.includes(category) || !statuses.includes(status)) return fail(res, 400, 'Rubrique ou statut invalide.');
   const content = Object.fromEntries(languages.map(lang => [lang, {
@@ -143,19 +176,30 @@ app.put('/api/admin/publications/:id', admin, (req, res) => {
   if (link && !/^https?:\/\/[^\s]+$|^\/media\/[a-f0-9-]+\.(jpg|png|webp)$/.test(link)) {
     return fail(res, 400, 'Lien média invalide.');
   }
+  if (['gallery', 'youth-gallery'].includes(category) && status === 'published' && (mediaType !== 'image' || !link)) {
+    return fail(res, 400, 'Ajoutez une photo avant de publier dans la galerie.');
+  }
   const id = clean(req.params.id);
-  const old = db.prepare('SELECT payload FROM publications WHERE id = ?').get(id);
+  const old = publicationById(id);
+  if (!canEdit(req.staff, category) || (old && !canEdit(req.staff, JSON.parse(old.payload).category))) {
+    return fail(res, 403, 'Cette rubrique est réservée à son équipe.');
+  }
   const item = { id, category, status, translations: content, media: link,
     mediaType: ['image', 'audio', 'video'].includes(mediaType) ? mediaType : 'link',
     createdAt: old ? JSON.parse(old.payload).createdAt : now(), updatedAt: now() };
   db.prepare('INSERT INTO publications VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload').run(id, JSON.stringify(item));
+  const previousMedia = old && JSON.parse(old.payload).media;
+  if (previousMedia !== item.media) releasePhoto(previousMedia);
   res.json(item);
 });
-app.delete('/api/admin/publications/:id', admin, (req, res) => {
+app.delete('/api/admin/publications/:id', staffOnly, (req, res) => {
+  const item = publicationById(req.params.id);
+  if (item && !canEdit(req.staff, JSON.parse(item.payload).category)) return fail(res, 403, 'Cette rubrique est réservée à son équipe.');
   db.prepare('DELETE FROM publications WHERE id = ?').run(req.params.id);
+  if (item) releasePhoto(JSON.parse(item.payload).media);
   res.json({ ok: true });
 });
-app.post('/api/admin/photos', admin, (req, res) => {
+app.post('/api/admin/photos', (req, res) => {
   const bytes = Buffer.from(clean(req.body?.base64, 11 * 1024 * 1024), 'base64');
   const ext = bytes.subarray(0, 3).equals(Buffer.from([255,216,255])) ? 'jpg' :
     bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? 'png' :
@@ -168,8 +212,78 @@ app.post('/api/admin/photos', admin, (req, res) => {
 app.get('/media/:filename', (req, res) => {
   if (!/^[a-f0-9-]+\.(jpg|png|webp)$/.test(req.params.filename)) return res.sendStatus(404);
   const url = '/media/' + req.params.filename;
-  if (!session(req) && !publicationList().some(item => item.status === 'published' && item.media === url)) return res.sendStatus(404);
+  const staff = session(req);
+  const items = db.prepare("SELECT payload FROM publications WHERE json_extract(payload, '$.media') = ?").all(url);
+  if (!items.some(row => {
+    const item = JSON.parse(row.payload);
+    return item.status === 'published' || (staff && canEdit(staff, item.category));
+  })) return res.sendStatus(404);
   res.sendFile(path.join(media, req.params.filename), { cacheControl: false, headers: { 'Cache-Control': 'no-store' } });
+});
+
+const published = id => {
+  const row = publicationById(id);
+  return row && JSON.parse(row.payload).status === 'published';
+};
+app.get('/api/publications/:id/comments', (req, res) => {
+  if (!published(req.params.id)) return fail(res, 404, 'Publication introuvable.');
+  const before = Number(req.query.before || Number.MAX_SAFE_INTEGER);
+  if (!Number.isSafeInteger(before) || before < 1) return fail(res, 400, 'Page invalide.');
+  const rows = db.prepare(`SELECT id, author, body, created_at FROM comments
+    WHERE publication = ? AND approved = 1 AND id < ? ORDER BY id DESC LIMIT 21`).all(req.params.id, before);
+  const items = rows.slice(0, 20);
+  res.json({ items, next: rows.length > 20 ? items.at(-1).id : null });
+});
+app.post('/api/publications/:id/comments', limit(12), (req, res) => {
+  if (!published(req.params.id)) return fail(res, 404, 'Publication introuvable.');
+  const author = clean(req.body?.author, 60);
+  const body = clean(req.body?.body, 1200);
+  if (!author || !body) return fail(res, 400, 'Saisissez votre nom et votre commentaire.');
+  const pending = db.prepare('SELECT id FROM comments WHERE publication = ? AND approved = 0 LIMIT 1 OFFSET 199').get(req.params.id);
+  if (pending) return fail(res, 429, 'La file de modération est pleine.');
+  db.prepare('INSERT INTO comments (publication, author, body, created_at) VALUES (?, ?, ?, ?)').run(req.params.id, author, body, now());
+  res.status(201).json({ ok: true });
+});
+app.get('/api/admin/comments', staffOnly, (req, res) => {
+  const approved = req.query.status === 'approved' ? 1 : 0;
+  const before = Number(req.query.before || Number.MAX_SAFE_INTEGER);
+  if (!Number.isSafeInteger(before) || before < 1) return fail(res, 400, 'Page invalide.');
+  const rows = db.prepare(`SELECT comments.*, json_extract(publications.payload, '$.translations.fr.title') AS title
+    FROM comments JOIN publications ON publications.id = comments.publication
+    WHERE approved = ? AND comments.id < ? AND (? = 'central' OR json_extract(publications.payload, '$.category') IN ('youth','youth-vision','youth-gallery'))
+    ORDER BY comments.id DESC LIMIT 51`).all(approved, before, req.staff.role);
+  const items = rows.slice(0, 50);
+  res.json({ items, next: rows.length > 50 ? items.at(-1).id : null });
+});
+function moderateComment(req, res, next) {
+  const row = db.prepare(`SELECT json_extract(publications.payload, '$.category') AS category
+    FROM comments JOIN publications ON publications.id = comments.publication WHERE comments.id = ?`).get(req.params.id);
+  if (!row) return fail(res, 404, 'Commentaire introuvable.');
+  if (!canEdit(req.staff, row.category)) return fail(res, 403, 'Accès réservé à son équipe.');
+  next();
+}
+app.put('/api/admin/comments/:id', staffOnly, moderateComment, (req, res) => {
+  db.prepare('UPDATE comments SET approved = 1 WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
+});
+app.delete('/api/admin/comments/:id', staffOnly, moderateComment, (req, res) => {
+  db.prepare('DELETE FROM comments WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
+});
+app.get('/api/contact', (req, res) => {
+  const row = db.prepare('SELECT contact FROM site_settings WHERE id = 1').get();
+  res.json(row ? JSON.parse(row.contact) : { email: '', phones: ['+243813400802', '+243972630608', '+243980019620'] });
+});
+app.put('/api/admin/contact', admin, (req, res) => {
+  const email = clean(req.body?.email, 150);
+  const phones = [1, 2, 3].map(index => clean(req.body?.['phone' + index], 35));
+  if ((email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) ||
+      phones.some(phone => phone && !/^\+[1-9][\d .()-]{6,30}$/.test(phone))) {
+    return fail(res, 400, 'Vérifiez le courriel et les numéros au format international.');
+  }
+  const contact = { email, phones };
+  db.prepare('INSERT INTO site_settings VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET contact = excluded.contact').run(JSON.stringify(contact));
+  res.json(contact);
 });
 
 const mailer = process.env.CHURCH_SMTP_URL && process.env.CHURCH_QR_FROM
@@ -302,7 +416,7 @@ app.post('/api/attendance', limit(60), (req, res) => {
   const meeting = db.prepare('SELECT * FROM services WHERE id = ?').get(clean(service));
   if (!member || !meeting || !['arrival', 'departure'].includes(action)) return fail(res, 400, 'Vérifiez le culte et le code membre.');
   const time = now();
-  if (!session(req) && (time < meeting.starts || time > meeting.ends)) return fail(res, 409, 'Le pointage de ce culte est fermé.');
+  if (session(req)?.role !== "central" && (time < meeting.starts || time > meeting.ends)) return fail(res, 409, 'Le pointage de ce culte est fermé.');
   if (action === 'arrival') {
     db.prepare('INSERT OR IGNORE INTO attendance (service, member, arrival) VALUES (?, ?, ?)').run(meeting.id, member.id, time);
   } else {
@@ -406,4 +520,6 @@ app.use((error, req, res, next) => {
   fail(res, 500, 'Erreur temporaire du serveur.');
 });
 const port = Number(process.env.PORT || 3000);
-app.listen(port, process.env.HOST || '0.0.0.0', () => console.log('Cri d’Espoir Church · port ' + port));
+const server = app.listen(port, process.env.HOST || '0.0.0.0', () => {
+  console.log('Cri d’Espoir Church · port ' + server.address().port);
+});

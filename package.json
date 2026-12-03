@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "site officiel du centre missionnaire cri d'espoir church",
   "scripts": {
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "compte": "node server/manage-account.mjs",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",

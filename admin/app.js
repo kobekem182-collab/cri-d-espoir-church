@@ -28,13 +28,36 @@ document.addEventListener("DOMContentLoaded", () => {
     pastor: "Pasteur et enseignements",
     testimonies: "Témoignages",
     departments: "Départements",
-    home: "Accueil du site"
+    home: "Accueil du site",
+    gallery: "Galerie",
+    about: "À propos et vision de l’église",
+    "youth-vision": "Vision Jeunesse",
+    "youth-gallery": "Galerie Jeunesse"
   };
 
   let publications = [];
+  const youthSections = ["dashboard", "publishing", "publications", "youth", "comments", "logins"];
+  let account;
+
+  function applyAccount() {
+    const youth = account.role === "youth";
+    adminApp.classList.toggle("youth-admin", youth);
+    $("#active-account").textContent = account.name + (youth ? " · Équipe Jeunesse" : " · Administration centrale");
+    for (const button of $$(".nav-item")) {
+      button.hidden = youth && !youthSections.includes(button.dataset.section);
+    }
+    for (const option of $("#pub-category").options) {
+      option.hidden = option.disabled = youth && !["youth", "youth-vision", "youth-gallery"].includes(option.value);
+    }
+    if (youth) $("#pub-category").value = "youth";
+  }
 
   async function openDashboard() {
-    publications = await churchRequest("/api/admin/publications");
+    [account, publications] = await Promise.all([
+      churchRequest("/api/admin/me"),
+      churchRequest("/api/admin/publications")
+    ]);
+    applyAccount();
     loginScreen.hidden = true;
     adminApp.hidden = false;
     renderAll();
@@ -65,6 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function showSection(sectionName) {
+    if (account?.role === "youth" && !youthSections.includes(sectionName)) return;
     $$(".content-section").forEach((section) => {
       section.hidden = section.id !== `section-${sectionName}`;
     });
@@ -79,6 +103,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.dispatchEvent(new CustomEvent("church-section", { detail: sectionName }));
     if (sectionName === "publications") renderPublications();
     if (CATEGORY_NAMES[sectionName]) renderCategory(sectionName);
+    if (sectionName === "youth") {
+      renderCategory("youth-vision");
+      renderCategory("youth-gallery");
+    }
   }
 
   $$(".nav-item").forEach((button) => {
@@ -150,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         !translationsComplete(translations)) {
       publicationMessage.textContent =
         "Pour publier, remplissez le titre et la description dans les quatre langues.";
-      publicationMessage.style.color = "#bd3545";
+      publicationMessage.style.color = "var(--danger)";
       return;
     }
 
@@ -189,14 +217,14 @@ document.addEventListener("DOMContentLoaded", () => {
       publications = id ? publications.map(item => item.id === id ? saved : item) : [saved, ...publications];
     } catch (error) {
       publicationMessage.textContent = error.message;
-      publicationMessage.style.color = "#bd3545";
+      publicationMessage.style.color = "var(--danger)";
       return;
     } finally {
       submit.disabled = false;
     }
 
     publicationMessage.textContent = "Publication enregistrée.";
-    publicationMessage.style.color = "#198754";
+    publicationMessage.style.color = "var(--success)";
 
     renderAll();
     resetEditor(false);
@@ -215,10 +243,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!title.value.trim()) title.value = entry.title;
         if (!body.value.trim()) body.value = entry.body;
       }
-      publicationMessage.style.color = "#198754";
+      publicationMessage.style.color = "var(--success)";
       publicationMessage.textContent = "Traductions ajoutées aux champs vides. Relisez-les avant publication.";
     } catch (error) {
-      publicationMessage.style.color = "#bd3545";
+      publicationMessage.style.color = "var(--danger)";
       publicationMessage.textContent = error.message;
     } finally {
       button.disabled = false;
@@ -255,6 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function resetEditor(clearMessage = true) {
     publicationForm.reset();
+    if (account?.role === "youth") $("#pub-category").value = "youth";
     $("#publication-id").value = "";
     editorHeading.textContent = "Créer une publication";
     previewPanel.hidden = true;
@@ -362,6 +391,14 @@ document.addEventListener("DOMContentLoaded", () => {
       mediaLink.target = "_blank";
       mediaLink.rel = "noopener noreferrer";
       mediaLink.textContent = "Ouvrir le média";
+      if (item.mediaType === "image") {
+        const image = document.createElement("img");
+        image.className = "publication-thumb";
+        image.src = item.media;
+        image.alt = title.textContent;
+        image.loading = "lazy";
+        card.appendChild(image);
+      }
       card.appendChild(mediaLink);
     }
 
@@ -410,7 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
     list.replaceChildren();
 
     const items = publications.filter((item) =>
-      item.category === category && item.status === "published"
+      item.category === category
     );
 
     if (!items.length) {

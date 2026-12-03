@@ -16,3 +16,16 @@
   .media-quick-card:hover, .media-quick-card:focus-visible { transform: translateY(-5px); }
   @keyframes media-pulse { 50% { transform: scale(1.12); } }
 }
+
+.church-comments { margin-top: 1.2rem; padding-top: .85rem; border-top: 1px solid #dbe0e8; }
+.church-comments summary { cursor: pointer; font-weight: 700; color: #3f2a12; }
+.church-comments form, .church-comments label { display: grid; gap: 6px; margin-top: 9px; }
+.church-comments input, .church-comments textarea { width: 100%; border: 1px solid #9ca7b7; border-radius: 6px; padding: 8px; color: inherit; background: #fff; font: inherit; }
+.church-comments button { justify-self: start; border: 1px solid #947542; border-radius: 6px; padding: 7px 12px; background: #ffe4a8; color: #291b0c; font-weight: 700; cursor: pointer; }
+.church-comment { padding: 8px 0; border-bottom: 1px solid #e2e7ee; }
+.church-comment small { margin-left: 8px; color: #566276; }
+.church-gallery-link { display: inline-block; color: inherit; }
+
+[data-vision][hidden], [data-vision-fallback][hidden] { display: none !important; }
+[data-vision] > p { white-space: pre-wrap; }
+[data-vision] .church-comments { background: #fff; color: #13233d; padding: 12px; border-radius: 8px; }

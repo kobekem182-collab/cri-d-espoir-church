@@ -8,7 +8,7 @@ const labels = {
   zh: { publications: "最新发布", radio: "电台直播", replays: "节目回放", offline: "当前没有直播。", empty: "暂无回放。", open: "打开媒体" },
   hi: { publications: "नवीनतम सूचनाएँ", radio: "लाइव रेडियो", replays: "रिकॉर्डिंग", offline: "अभी कोई प्रसारण नहीं है।", empty: "कोई रिकॉर्डिंग उपलब्ध नहीं है।", open: "मीडिया खोलें" }
 };
-const region = document.querySelector("[data-church-publications]");
+const regions = [...document.querySelectorAll("[data-church-publications]")];
 const radio = document.getElementById("radio-direct");
 const player = document.getElementById("public-radio-player");
 let publications = [];
@@ -20,12 +20,95 @@ const element = (tag, text) => {
   return node;
 };
 
-function renderPublications(dictionary, language) {
-  if (!region) return;
+const commentWords = {
+  fr: ["Galerie", "Vision Jeunesse", "Commentaires", "Votre nom public", "Votre commentaire", "Envoyer", "Commentaire transmis pour validation.", "Aucun commentaire publié.", "Voir la suite", "La galerie est vide."],
+  en: ["Gallery", "Youth vision", "Comments", "Your public name", "Your comment", "Send", "Comment sent for review.", "No published comments.", "Load more", "The gallery is empty."],
+  zh: ["相册", "青年愿景", "评论", "公开姓名", "您的评论", "发送", "评论已提交审核。", "暂无公开评论。", "查看更多", "相册为空。"],
+  hi: ["गैलरी", "युवा दृष्टि", "टिप्पणियाँ", "आपका सार्वजनिक नाम", "आपकी टिप्पणी", "भेजें", "टिप्पणी समीक्षा के लिए भेजी गई।", "कोई प्रकाशित टिप्पणी नहीं।", "और देखें", "गैलरी खाली है।"]
+};
+function commentPanel(item, words, language) {
+  const [, , heading, nameLabel, bodyLabel, send, receipt, empty, showMore] = words;
+  const panel = element("details");
+  panel.className = "church-comments";
+  const list = element("div");
+  const status = element("p");
+  status.setAttribute("role", "status");
+  const more = element("button", showMore);
+  more.hidden = true;
+  const form = element("form");
+  const author = element("input");
+  author.name = "author";
+  author.maxLength = 60;
+  author.required = true;
+  const nameField = element("label", nameLabel);
+  nameField.append(author);
+  const body = element("textarea");
+  body.name = "body";
+  body.maxLength = 1200;
+  body.rows = 3;
+  body.required = true;
+  const bodyField = element("label", bodyLabel);
+  bodyField.append(body);
+  const submit = element("button", send);
+  const endpoint = "/api/publications/" + encodeURIComponent(item.id) + "/comments";
+  let next;
+  async function load(before) {
+    more.disabled = true;
+    try {
+      const result = await churchRequest(endpoint + (before ? "?before=" + before : ""));
+      if (!before) list.replaceChildren();
+      for (const comment of result.items) {
+        const row = element("div");
+        row.className = "church-comment";
+        row.append(element("strong", comment.author), element("small", new Date(comment.created_at).toLocaleDateString(language)), element("p", comment.body));
+        list.append(row);
+      }
+      if (!before && !result.items.length) list.append(element("p", empty));
+      next = result.next;
+      more.hidden = !next;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      more.disabled = false;
+    }
+  }
+  panel.addEventListener("toggle", () => { if (panel.open) load(); });
+  more.onclick = () => load(next);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    try {
+      await churchRequest(endpoint, "POST", Object.fromEntries(new FormData(form)));
+      form.reset();
+      status.textContent = receipt;
+    } catch (error) { status.textContent = error.message; }
+    finally { submit.disabled = false; }
+  };
+  form.append(nameField, bodyField, submit);
+  panel.append(element("summary", heading), list, more, form, status);
+  return panel;
+}
+
+function renderPublications(region, dictionary, language) {
+  const words = commentWords[language] || commentWords.fr;
   const allowed = region.dataset.churchPublications.split(" ");
   const items = publications.filter(item => allowed.includes(item.category));
-  region.hidden = items.length === 0 && region.id !== "tv-direct";
-  if (!items.length) return;
+  if (region.hasAttribute("data-vision")) {
+    const latest = items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    document.querySelector('[data-vision-fallback="' + allowed[0] + '"]').hidden = Boolean(latest);
+    region.hidden = !latest;
+    if (latest) {
+      const text = latest.translations[language] || latest.translations.fr;
+      region.replaceChildren(element("h2", text.title), element("p", text.body), commentPanel(latest, words, language));
+    }
+    return;
+  }
+  const gallery = region.id === "galerie" || allowed.includes("youth-gallery");
+  region.hidden = items.length === 0 && !gallery && region.id !== "tv-direct";
+  if (!items.length) {
+    region.replaceChildren(...(gallery ? [element("h2", words[0]), element("p", words[9])] : []));
+    return;
+  }
   const grid = element("div");
   grid.className = "church-publication-grid";
   for (const item of items) {
@@ -50,9 +133,11 @@ function renderPublications(dictionary, language) {
       link.href = item.media;
       card.append(link);
     }
+    card.append(commentPanel(item, words, language));
     grid.append(card);
   }
-  region.replaceChildren(element("h2", dictionary.publications), grid);
+  const heading = gallery ? words[0] : allowed.includes("youth-vision") ? words[1] : dictionary.publications;
+  region.replaceChildren(element("h2", heading), grid);
 }
 
 function renderRadio(dictionary) {
@@ -92,12 +177,14 @@ function renderRadio(dictionary) {
 function render() {
   const language = document.documentElement.lang;
   const dictionary = labels[language] || labels.fr;
-  renderPublications(dictionary, language);
+  for (const region of regions) renderPublications(region, dictionary, language);
+  const galleryLink = document.querySelector("[data-gallery-link]");
+  if (galleryLink) galleryLink.textContent = (commentWords[language] || commentWords.fr)[0];
   renderRadio(dictionary);
 }
 
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-if (region) churchRequest("/api/publications").then(items => { publications = items; render(); }).catch(console.warn);
+if (regions.length) churchRequest("/api/publications").then(items => { publications = items; render(); }).catch(console.warn);
 if (radio) {
   const refresh = () => churchRequest("/api/radio").then(result => {
     broadcast = result;

@@ -16,10 +16,10 @@
 
       <form id="login-form">
         <label for="admin-name">Nom complet</label>
-        <input id="admin-name" required placeholder="Votre nom">
+        <input id="admin-name" autocomplete="username" maxlength="100" required placeholder="Votre nom">
 
         <label for="admin-password">Mot de passe</label>
-        <input id="admin-password" type="password"
+        <input id="admin-password" type="password" autocomplete="current-password" maxlength="256"
           required placeholder="Votre mot de passe">
 
         <p id="login-error" class="error-message"></p>
@@ -39,7 +39,7 @@
         <img class="brand-mark" src="/public/icon-192.png" alt="">
         <div>
           <h2>Cri d'Espoir Church</h2>
-          <p>Administration privée</p>
+          <p id="active-account">Administration privée</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -59,6 +59,10 @@
         <button class="nav-item" data-section="radio">Studio radio</button>
         <button class="nav-item" data-section="videos">Vidéos et TV/Direct</button>
         <button class="nav-item" data-section="youth">Jeunesse</button>
+        <button class="nav-item" data-section="gallery">Galerie</button>
+        <button class="nav-item" data-section="comments">Modération des commentaires</button>
+        <button class="nav-item" data-section="logins">Connexions de la semaine</button>
+        <button class="nav-item" data-section="contact">Coordonnées publiques</button>
         <button class="nav-item" data-section="news">Actualités et photos</button>
         <button class="nav-item" data-section="members">Membres et inscriptions</button>
         <button class="nav-item" data-section="attendance">Présences</button>
@@ -105,6 +109,8 @@
           </div>
 
           <div class="overview-grid">
+            <button class="workspace-card" data-go="comments"><small>COMMUNAUTÉ</small><strong>Commentaires</strong><span>Consulter les messages à valider</span></button>
+            <button class="workspace-card" data-go="logins"><small>ACCÈS</small><strong>Connexions de la semaine</strong><span>Consulter le journal de l’équipe</span></button>
             <button class="workspace-card" data-go="members"><small>REGISTRE</small><strong>Membres et visiteurs</strong><span>Rechercher une fiche ou lire un QR</span></button>
             <button class="workspace-card" data-go="attendance"><small>PLANNING</small><strong>Cultes et présences</strong><span>Planifier les équipes et suivre les pointages</span></button>
             <button class="workspace-card" data-go="radio"><small>DIFFUSION</small><strong>Radio et rediffusions</strong><span>Ouvrir le studio et gérer le direct</span></button>
@@ -130,6 +136,10 @@
               <option value="testimonies">Témoignages</option>
               <option value="departments">Départements</option>
               <option value="home">Accueil du site</option>
+              <option value="gallery">Galerie</option>
+              <option value="about">À propos et vision de l’église</option>
+              <option value="youth-vision">Vision Jeunesse</option>
+              <option value="youth-gallery">Galerie Jeunesse</option>
             </select>
 
             <label for="pub-status">Statut</label>
@@ -248,6 +258,10 @@
           <h1>Jeunesse</h1>
           <p>Programmes, activités, annonces et inscriptions des jeunes.</p>
           <button class="gold-button" data-go="publishing" data-category="youth">Ajouter un contenu</button>
+          <button class="secondary-button" data-go="publishing" data-category="youth-vision">Écrire la vision Jeunesse</button>
+          <button class="secondary-button" data-go="publishing" data-category="youth-gallery">Ajouter une photo Jeunesse</button>
+          <div class="category-list" data-category-list="youth-vision"></div>
+          <div class="category-list" data-category-list="youth-gallery"></div>
           <div class="category-list" data-category-list="youth"></div>
         </section>
 
@@ -255,6 +269,35 @@
           <h1>Actualités et photos</h1>
           <button class="gold-button" data-go="publishing" data-category="news">Ajouter une actualité</button>
           <div class="category-list" data-category-list="news"></div>
+        </section>
+
+        <section id="section-gallery" class="content-section" hidden>
+          <h1>Galerie</h1>
+          <button class="gold-button" data-go="publishing" data-category="gallery">Publier une photo</button>
+          <div class="category-list" data-category-list="gallery"></div>
+        </section>
+        <section id="section-comments" class="content-section" hidden>
+          <h1>Modération des commentaires</h1>
+          <label for="comment-status">État</label>
+          <select id="comment-status"><option value="pending">En attente</option><option value="approved">Publiés</option></select>
+          <p id="moderation-status" role="status"></p>
+          <div id="comment-list" class="category-list"></div>
+          <button id="comment-more" class="secondary-button" hidden>Afficher la suite</button>
+        </section>
+        <section id="section-logins" class="content-section" hidden>
+          <h1>Connexions des sept derniers jours</h1>
+          <ol id="login-history" class="login-history"></ol>
+        </section>
+        <section id="section-contact" class="content-section" hidden>
+          <h1>Coordonnées publiques</h1>
+          <form id="contact-editor">
+            <label>Courriel<input type="email" name="email"></label>
+            <label>Première ligne<input type="tel" name="phone1"></label>
+            <label>Deuxième ligne<input type="tel" name="phone2"></label>
+            <label>Troisième ligne<input type="tel" name="phone3"></label>
+            <button class="gold-button">Enregistrer les coordonnées</button>
+            <p id="contact-status" role="status"></p>
+          </form>
         </section>
 
         <section id="section-members" class="content-section" hidden>
@@ -363,6 +406,7 @@
 <script src="/public/api.js"></script>
 <script src="/vendor/jsqr.js"></script>
 <script src="studio.js"></script>
+<script src="moderation.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
