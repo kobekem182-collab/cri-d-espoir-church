@@ -477,3 +477,153 @@ textarea {
     width: 100%;
   }
 }
+
+/* =====================================================
+   ADMIN V2 — FULL BLACK / GOLD DESIGN FOUNDATION
+   Keeps existing admin structure and responsive layout.
+   ===================================================== */
+:root {
+  color-scheme: dark;
+  --navy: #080808;
+  --navy-light: #101010;
+  --gold: #d8b65c;
+  --gold-light: #f0d88e;
+  --bg: #090909;
+  --white: #151515;
+  --text: #f1f1f1;
+  --muted: #a4a4a4;
+  --border: #303030;
+  --success: #53bd83;
+  --danger: #ed7777;
+}
+
+html { background: var(--bg); }
+body {
+  color: var(--text);
+  background: #090909;
+}
+.login-screen {
+  background:
+    radial-gradient(ellipse at 50% 0%, #29200d 0%, transparent 48%),
+    #070707;
+}
+.login-card {
+  color: var(--text);
+  background: #111;
+  border: 1px solid #806a35;
+  border-radius: 18px;
+  box-shadow: 0 28px 90px #000b;
+}
+.church-logo, .brand-mark {
+  color: #090909;
+  background: var(--gold);
+  border-color: #9b7d39;
+}
+.eyebrow { color: var(--gold-light); }
+.login-card h1, .content-section > h1,
+.translation-panel h3, .publication-card h3 {
+  color: #f2d98f;
+}
+.muted, .security-note, .publication-meta { color: #aaa; }
+label { color: #dedede; }
+input, textarea, select {
+  color: #f5f5f5;
+  background: #090909;
+  border-color: #393939;
+}
+input::placeholder, textarea::placeholder { color: #777; }
+input:focus, textarea:focus, select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px #d8b65c20;
+}
+.topbar {
+  color: #f5f5f5;
+  background: #050505;
+  border-bottom: 1px solid #8e743a;
+}
+.brand p { color: #aaa; }
+.sidebar {
+  background: #0d0d0d;
+  border-right: 1px solid #292929;
+}
+.menu-label { color: var(--gold-light); }
+.nav-item { color: #c9c9c9; }
+.nav-item:hover, .nav-item.active {
+  color: #080808;
+  background: var(--gold);
+}
+.main-content { background: #090909; }
+.stat-card, .translation-panel, .publication-card,
+.preview-panel, .empty-state {
+  color: #ededed;
+  background: #121212;
+  border-color: #303030;
+  box-shadow: 0 8px 24px #0005;
+}
+.stat-card { border-top-color: var(--gold); }
+.stat-card span, .stat-card small { color: #aaa; }
+.stat-card strong { color: var(--gold-light); }
+.welcome-panel {
+  color: #eee;
+  background: linear-gradient(120deg, #111, #1c1a14);
+  border: 1px solid #8e743a;
+}
+.welcome-panel h2 { color: var(--gold-light); }
+.notice {
+  color: #ead9a9;
+  background: #211c10;
+  border-color: #65532a;
+}
+.language-tab {
+  color: #ddd;
+  background: #1a1a1a;
+  border-color: #373737;
+}
+.language-tab.active {
+  color: #080808;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.gold-button {
+  color: #080808;
+  background: var(--gold);
+}
+.gold-button:hover { background: #ebcc78; }
+.secondary-button {
+  color: #eee;
+  background: #222;
+  border-color: #444;
+}
+.logout-button {
+  color: #f0d88e;
+  background: #1b1b1b;
+  border: 1px solid #514321;
+}
+.logout-button:hover { background: #292316; }
+.card-actions button {
+  color: #eee;
+  background: #202020;
+  border-color: #414141;
+}
+.card-actions .delete-button {
+  color: #ff9a9a;
+  background: #2a1515;
+  border-color: #5d2929;
+}
+.admin-footer {
+  color: #aaa;
+  background: #050505;
+  border-top: 1px solid #292929;
+}
+a { color: var(--gold-light); }
+button:focus-visible, a:focus-visible,
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .sidebar {
+    background: #0b0b0b;
+    border-bottom: 1px solid #292929;
+  }
+}
