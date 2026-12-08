@@ -106,8 +106,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  $$("[data-go]").forEach((button) => {
+  $("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
+      const destination = button.dataset.go;
+
+      if (destination && document.getElementById("section-" + destination)) {
+        if (destination === "publishing") {
+          resetEditor();
+          $("#pub-category").value =
+            button.dataset.category || $("#pub-category").value;
+        }
+        showSection(destination);
+        return;
+      }
+
       resetEditor();
       $("#pub-category").value =
         button.dataset.category || $("#pub-category").value;
