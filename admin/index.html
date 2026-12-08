@@ -13,7 +13,7 @@
 
   <section id="login-screen" class="login-screen">
     <div class="login-card">
-      <div class="church-logo">✝</div>
+      <div class="church-logo" aria-label="Cri d’Espoir">🕊</div>
       <p class="eyebrow">ESPACE PRIVÉ</p>
       <h1>Cri d'Espoir Church</h1>
       <p class="muted">Administration de l'Église</p>
@@ -39,77 +39,90 @@
 
   <div id="admin-app" hidden>
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">✝</div>
+      <a class="brand" href="../index.html" aria-label="Retour au site">
+        <div class="brand-mark" aria-hidden="true">🕊</div>
         <div>
-          <h2>Cri d'Espoir Church</h2>
-          <p>Administration privée</p>
+          <h2>Centre Missionnaire</h2>
+          <strong>Cri d'Espoir Church</strong>
+          <p>Délivrer · Former · Envoyer</p>
         </div>
+      </a>
+      <div class="topbar-tools">
+        <span class="topbar-language">◎ &nbsp; Français · EN · 中文 · हिन्दी</span>
+        <span class="topbar-status"><i></i> Espace administration</span>
+        <button id="logout-button" class="logout-button">Déconnexion</button>
       </div>
-      <button id="logout-button" class="logout-button">
-        Déconnexion
-      </button>
     </header>
 
     <div class="dashboard-layout">
       <aside class="sidebar">
         <p class="menu-label">ADMINISTRATION</p>
-        <button class="nav-item active" data-section="dashboard">Tableau de bord</button>
-        <button class="nav-item" data-section="publishing">Créer une publication</button>
-        <button class="nav-item" data-section="publications">Publications publiées</button>
-        <button class="nav-item" data-section="library">Bibliothèque</button>
-        <button class="nav-item" data-section="podcasts">Podcasts et audio</button>
-        <button class="nav-item" data-section="videos">Vidéos et TV/Direct</button>
-        <button class="nav-item" data-section="youth">Jeunesse</button>
-        <button class="nav-item" data-section="news">Actualités et photos</button>
-        <button class="nav-item" data-section="members">Membres et inscriptions</button>
-        <button class="nav-item" data-section="attendance">Présences</button>
-        <button class="nav-item" data-section="departments">Départements</button>
-        <button class="nav-item" data-section="events">Événements</button>
-        <button class="nav-item" data-section="pastor">Informations du pasteur</button>
-        <button class="nav-item" data-section="donations">Dons et projets</button>
-        <button class="nav-item" data-section="testimonies">Témoignages</button>
-        <button class="nav-item" data-section="settings">Paramètres et langues</button>
+        <button class="nav-item active" data-section="dashboard"><span class="nav-icon" aria-hidden="true">▦</span><span>Tableau de bord</span></button>
+        <button class="nav-item" data-section="publishing"><span class="nav-icon" aria-hidden="true">✎</span><span>Créer une publication</span></button>
+        <button class="nav-item" data-section="publications"><span class="nav-icon" aria-hidden="true">▤</span><span>Publications publiées</span></button>
+        <button class="nav-item" data-section="library"><span class="nav-icon" aria-hidden="true">▣</span><span>Bibliothèque</span></button>
+        <button class="nav-item" data-section="podcasts"><span class="nav-icon" aria-hidden="true">♫</span><span>Podcasts et audio</span></button>
+        <button class="nav-item" data-section="videos"><span class="nav-icon" aria-hidden="true">▶</span><span>Vidéos et TV/Direct</span></button>
+        <button class="nav-item" data-section="youth"><span class="nav-icon" aria-hidden="true">✧</span><span>Jeunesse</span></button>
+        <button class="nav-item" data-section="news"><span class="nav-icon" aria-hidden="true">▧</span><span>Actualités et photos</span></button>
+        <button class="nav-item" data-section="members"><span class="nav-icon" aria-hidden="true">♙</span><span>Membres et inscriptions</span></button>
+        <button class="nav-item" data-section="attendance"><span class="nav-icon" aria-hidden="true">✓</span><span>Présences</span></button>
+        <button class="nav-item" data-section="departments"><span class="nav-icon" aria-hidden="true">♧</span><span>Départements</span></button>
+        <button class="nav-item" data-section="events"><span class="nav-icon" aria-hidden="true">▦</span><span>Événements</span></button>
+        <button class="nav-item" data-section="pastor"><span class="nav-icon" aria-hidden="true">♔</span><span>Informations du pasteur</span></button>
+        <button class="nav-item" data-section="donations"><span class="nav-icon" aria-hidden="true">♡</span><span>Dons et projets</span></button>
+        <button class="nav-item" data-section="testimonies"><span class="nav-icon" aria-hidden="true">❞</span><span>Témoignages</span></button>
+        <button class="nav-item" data-section="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span>Paramètres et langues</span></button>
       </aside>
 
       <main class="main-content">
 
-        <section id="section-dashboard" class="content-section">
-          <p class="eyebrow">VUE GÉNÉRALE</p>
-          <h1>Tableau de bord</h1>
-          <p class="muted">Délivrer · Former · Envoyer</p>
-
-          <div class="stats-grid">
-            <article class="stat-card">
-              <span>Total des publications</span>
-              <strong id="total-count">0</strong>
-            </article>
-            <article class="stat-card">
-              <span>Publications publiées</span>
-              <strong id="published-count">0</strong>
-            </article>
-            <article class="stat-card">
-              <span>Brouillons</span>
-              <strong id="draft-count">0</strong>
-            </article>
-            <article class="stat-card">
-              <span>Langues disponibles</span>
-              <strong>4</strong>
-            </article>
+        <section id="section-dashboard" class="content-section dashboard-home">
+          <div class="dashboard-heading">
+            <div>
+              <p class="eyebrow">ESPACE DE PILOTAGE</p>
+              <h1>Bienvenue dans votre administration</h1>
+              <p class="muted">Toute la vie de votre église, organisée depuis un seul espace.</p>
+            </div>
+            <div class="dashboard-date"><span>✦</span><div><strong>CRI D’ESPOIR CHURCH</strong><small>Délivrer · Former · Envoyer</small></div></div>
           </div>
 
           <div class="welcome-panel">
-            <h2>Bienvenue dans votre administration</h2>
-            <p>Créez et gérez les contenus du site dans les quatre langues.</p>
-            <button class="gold-button" data-go="publishing">
-              Créer une publication
-            </button>
+            <div class="welcome-copy">
+              <span class="welcome-kicker">CENTRE MISSIONNAIRE CRI D’ESPOIR</span>
+              <h2>Un espace pour servir, former et envoyer.</h2>
+              <p>Préparez vos publications, organisez les événements et gérez les contenus de l’église.</p>
+              <button class="gold-button" data-go="publishing">＋ &nbsp; Créer une publication</button>
+            </div>
+            <div class="welcome-emblem" aria-hidden="true">🕊</div>
           </div>
 
-          <p class="notice">
-            Version de démonstration : les publications sont conservées
-            dans le stockage local de ce navigateur.
-          </p>
+          <div class="section-heading"><div><p class="eyebrow">APERÇU</p><h2>Vue d’ensemble</h2></div><span class="live-label"><i></i> Données de ce navigateur</span></div>
+          <div class="stats-grid">
+            <article class="stat-card stat-gold"><div class="stat-icon">▤</div><span>Total des publications</span><strong id="total-count">0</strong><small>Contenus enregistrés</small></article>
+            <article class="stat-card stat-blue"><div class="stat-icon">✓</div><span>Publications publiées</span><strong id="published-count">0</strong><small>Statut publié</small></article>
+            <article class="stat-card stat-purple"><div class="stat-icon">✎</div><span>Brouillons</span><strong id="draft-count">0</strong><small>À compléter ou réviser</small></article>
+            <article class="stat-card stat-green"><div class="stat-icon">◎</div><span>Langues disponibles</span><strong>4</strong><small>FR · EN · 中文 · हिन्दी</small></article>
+          </div>
+
+          <div class="dashboard-columns">
+            <article class="dashboard-panel quick-panel">
+              <div class="panel-heading"><div><p class="eyebrow">ACCÈS RAPIDE</p><h2>Actions rapides</h2></div><span class="panel-mark">✦</span></div>
+              <div class="quick-actions">
+                <button class="quick-action" data-go="publishing"><span>✎</span><strong>Créer une<br>publication</strong></button>
+                <button class="quick-action" data-go="events" data-category="events"><span>▦</span><strong>Gérer les<br>événements</strong></button>
+                <button class="quick-action" data-go="publishing" data-category="videos"><span>▶</span><strong>Ajouter un<br>média</strong></button>
+                <button class="quick-action" data-go="youth"><span>✧</span><strong>Espace<br>jeunesse</strong></button>
+                <button class="quick-action" data-go="library"><span>▣</span><strong>Bibliothèque</strong></button>
+              </div>
+            </article>
+            <article class="dashboard-panel activity-panel">
+              <div class="panel-heading"><div><p class="eyebrow">SUIVI</p><h2>État de l’administration</h2></div><span class="panel-mark">◎</span></div>
+              <div class="activity-empty"><span>✦</span><strong>Votre espace est prêt à être organisé</strong><p>Les activités récentes s’afficheront ici lorsque les modules seront reliés au serveur.</p></div>
+              <div class="module-tags"><span>Publications</span><span>Événements</span><span>Médias</span><span>Jeunesse</span></div>
+            </article>
+          </div>
+          <p class="notice"><strong>Mode actuel :</strong> les publications sont encore conservées dans le stockage local de ce navigateur. La synchronisation avec le site public et la base de données sera réalisée dans une prochaine étape.</p>
         </section>
 
         <section id="section-publishing" class="content-section" hidden>
