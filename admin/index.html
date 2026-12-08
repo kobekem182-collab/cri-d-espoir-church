@@ -49,6 +49,7 @@
       </a>
       <div class="topbar-tools">
         <span class="topbar-language">◎ &nbsp; Français · EN · 中文 · हिन्दी</span>
+        <button type="button" class="notification-shortcut" data-go="notifications" aria-label="Ouvrir les notifications">♢ <span id="top-notification-count" hidden>0</span></button>
         <span class="topbar-status"><i></i> Espace administration</span>
         <button id="logout-button" class="logout-button">Déconnexion</button>
       </div>
@@ -66,6 +67,7 @@
         <button class="nav-item" data-section="youth"><span class="nav-icon" aria-hidden="true">✧</span><span>Jeunesse</span></button>
         <button class="nav-item" data-section="news"><span class="nav-icon" aria-hidden="true">▧</span><span>Actualités et photos</span></button>
         <button class="nav-item" data-section="members"><span class="nav-icon" aria-hidden="true">♙</span><span>Membres et inscriptions</span></button>
+        <button class="nav-item" data-section="notifications"><span class="nav-icon" aria-hidden="true">♢</span><span>Notifications</span><span class="nav-count" id="nav-notification-count" hidden>0</span></button>
         <button class="nav-item" data-section="attendance"><span class="nav-icon" aria-hidden="true">✓</span><span>Présences</span></button>
         <button class="nav-item" data-section="departments"><span class="nav-icon" aria-hidden="true">♧</span><span>Départements</span></button>
         <button class="nav-item" data-section="events"><span class="nav-icon" aria-hidden="true">▦</span><span>Événements</span></button>
@@ -268,8 +270,34 @@
         </section>
 
         <section id="section-members" class="content-section" hidden>
+          <p class="eyebrow">COMMUNAUTÉ</p>
           <h1>Membres et inscriptions</h1>
-          <p>La validation des demandes sera connectée à la base de données.</p>
+          <p class="muted">Enregistrez les demandes et suivez leur validation. Première version : données conservées dans ce navigateur uniquement.</p>
+          <div class="member-summary">
+            <article><span>Total enregistré</span><strong id="members-total">0</strong></article>
+            <article><span>En attente</span><strong id="members-pending">0</strong></article>
+            <article><span>Membres approuvés</span><strong id="members-approved">0</strong></article>
+          </div>
+          <form id="member-form" class="member-form">
+            <h2>Ajouter une demande d’inscription</h2>
+            <div class="member-form-grid">
+              <div><label for="member-name">Nom complet</label><input id="member-name" required maxlength="100" placeholder="Nom et prénom"></div>
+              <div><label for="member-phone">Téléphone</label><input id="member-phone" maxlength="35" placeholder="+243 ..."></div>
+              <div><label for="member-email">Adresse e-mail (facultatif)</label><input id="member-email" type="email" maxlength="120" placeholder="exemple@email.com"></div>
+              <div><label for="member-kind">Type de demande</label><select id="member-kind"><option>Nouveau membre</option><option>Ancien membre</option><option>Visiteur</option></select></div>
+            </div>
+            <button class="gold-button" type="submit">Enregistrer la demande</button>
+            <p id="member-message" role="status"></p>
+          </form>
+          <div class="member-list-heading"><h2>Registre des demandes</h2><span id="member-list-count">0 dossier</span></div>
+          <div id="member-list" class="member-list"></div>
+        </section>
+        <section id="section-notifications" class="content-section" hidden>
+          <p class="eyebrow">CENTRE D’ACTIVITÉ</p>
+          <h1>Notifications</h1>
+          <p class="muted">Alertes générées dans l’administration sur cet appareil. Les notifications push et multi-appareils nécessiteront le serveur.</p>
+          <div class="notification-toolbar"><span id="notification-summary">Aucune notification</span><button type="button" id="mark-notifications-read" class="secondary-button">Tout marquer comme lu</button></div>
+          <div id="notification-list" class="notification-list"></div>
         </section>
 
         <section id="section-attendance" class="content-section" hidden>
