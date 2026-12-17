@@ -106,6 +106,10 @@
   let feed = document.querySelector("#church-feed");
   const pageCategories = {
     "notre-pasteur": ["pastor"],
+    evenements: ["events"],
+    podcasts: ["podcasts"],
+    television: ["videos"],
+    rediffusions: ["videos"],
     jeunesse: ["youth"],
     bibliotheque: ["library"],
     medias: ["podcasts", "videos"],
@@ -344,14 +348,24 @@
         "home",
         { videos: "media", podcasts: "media" }[item.category] || item.category,
       ];
+    const mediaCategory = {
+      podcasts: "podcasts",
+      television: "videos",
+      rediffusions: "videos",
+    }[document.body.dataset.page];
     const relevant = articles.filter(
       (item) =>
         translated(item) &&
+        (!mediaCategory || item.category === mediaCategory) &&
         destinations(item).some((d) =>
           home
             ? ["news", "home", "events", "gallery"].includes(d)
             : pageCategories.includes(d) ||
-              (d === "media" && pageCategories.includes("videos")),
+              (d === "media" &&
+                pageCategories.some((c) =>
+                  ["videos", "podcasts"].includes(c),
+                )) ||
+              (mediaCategory && d === "home"),
         ),
     );
     feed.hidden = !home && !relevant.length;
@@ -572,11 +586,18 @@
   if (!document.getElementById("preview-only") && "EventSource" in window) {
     const stream = new EventSource("/api/v1/events");
     stream.onmessage = (event) => {
+      if (
+        ["pages", "locations", "programs", "publications"].includes(
+          JSON.parse(event.data).topic,
+        )
+      )
+        window.dispatchEvent(new Event("community-update"));
       if (JSON.parse(event.data).topic === "publications") sync();
       if (["slides", "pages"].includes(JSON.parse(event.data).topic))
         window.dispatchEvent(new Event("page-update"));
     };
     stream.onopen = () => {
+      window.dispatchEvent(new Event("community-update"));
       window.dispatchEvent(new Event("page-update"));
       sync();
     };

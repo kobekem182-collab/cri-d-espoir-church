@@ -1,4 +1,4 @@
-const cacheName = "cri-espoir-public-04-1";
+const cacheName = "cri-espoir-public-05-1";
 const pages = [
   "a-propos",
   "notre-pasteur",
@@ -17,6 +17,16 @@ const shell = [
   "/manifest.webmanifest",
   "/pwa.js",
   "/pages/content.js",
+  "/pages/community.js",
+  "/pages/edition.css",
+  "/pages/globe.js",
+  "/pages/land.js",
+  "/pages/evenements.html",
+  "/pages/genese.html",
+  "/pages/radio.html",
+  "/pages/television.html",
+  "/pages/podcasts.html",
+  "/pages/rediffusions.html",
   "/pwa.css",
   "/app.js",
   "/style.css",
@@ -32,7 +42,7 @@ const shell = [
   "/images/boutique-5.jpeg",
   "/images/boutique-6.jpeg",
   "/images/boutique-7.jpeg",
-  "/images/couple-pastoral.jpeg",
+  "/images/Couple-pastoral.jpeg",
   "/images/eglise-1.jpeg",
   "/images/eglise-2.jpeg",
   "/images/eglise-3.jpeg",

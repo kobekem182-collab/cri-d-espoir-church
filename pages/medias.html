@@ -18,9 +18,9 @@
   <link rel="stylesheet" href="../pwa.css">
   <script defer src="../pwa.js"></script>
   <script defer src="content.js"></script>
-</head>
+<link rel="stylesheet" href="edition.css"><script defer src="community.js"></script></head>
 
-<body class="medias-page">
+<body data-page="medias" class="medias-page">
 
   <!-- OUVERTURE ANIMÉE -->
   <section id="media-intro" class="media-intro">
@@ -74,7 +74,7 @@
         </span>
       </a>
 
-      <div class="media-nav-links">
+      <select id="edition-lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="zh">中文</option><option value="hi">HI</option></select><div class="media-nav-links">
         <a href="#tv-direct">TV / Direct</a>
         <a href="#radio-direct">Radio</a>
         <a href="#programmes">Programmes</a>
@@ -95,12 +95,12 @@
           CENTRE MISSIONNAIRE CRI D’ESPOIR
         </p>
 
-        <h1>
+        <h1 data-t="mediaTitle">
           La Parole de Dieu,
           <span>partout avec vous.</span>
         </h1>
 
-        <p class="media-hero-description">
+        <p class="media-hero-description" data-t="intro-television">
           Retrouvez les cultes, les enseignements, les émissions
           et les messages du Centre Missionnaire Cri d’Espoir.
           Une même foi, une même espérance : Jésus-Christ.
@@ -162,27 +162,27 @@
         <b aria-hidden="true">↗</b>
       </a>
 
-      <a id="radio-direct" href="contact.html" class="media-quick-card">
+      <a id="radio-direct" href="radio.html" class="media-quick-card">
         <span class="quick-card-icon">♫</span>
         <span>
           <strong>RADIO EN LIGNE</strong>
-          <small>Radio indisponible · Nous contacter</small>
+          <small>En préparation</small>
         </span>
         <b aria-hidden="true">↗</b>
       </a>
 
-      <a id="rediffusions" href="contact.html" class="media-quick-card">
+      <a id="rediffusions" href="rediffusions.html" class="media-quick-card">
         <span class="quick-card-icon">▶</span>
         <span>
           <strong>REDIFFUSIONS</strong>
-          <small>Archives indisponibles · Nous contacter</small>
+          <small>Voir les publications</small>
         </span>
         <b aria-hidden="true">↗</b>
       </a>
 
     </section>
 
-    <!-- LES SECTIONS SUIVANTES SERONT AJOUTÉES -->
+<div class="reach5"><a href="television.html">Télévision →</a><a href="podcasts.html">Podcasts →</a></div>
     <!-- Bloc suivant : télévision et directs -->
 
     <footer class="media-footer">

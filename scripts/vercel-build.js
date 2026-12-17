@@ -66,7 +66,7 @@ function build(target, backend) {
       const pattern =
         dir === "pages"
           ? /^[a-z0-9-]+\.(html|css|js)$/
-          : /^[a-z0-9-]+\.(jpe?g|png)$/;
+          : /^[A-Za-z0-9-]+\.(jpe?g|png)$/;
       if (entry.isFile() && pattern.test(entry.name))
         files.push(dir + "/" + entry.name);
     }

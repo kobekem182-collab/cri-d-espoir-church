@@ -9,7 +9,11 @@
         ? "#intro-title"
         : "h1",
   );
-  if (!head) return;
+  if (
+    !head ||
+    ["radio", "television", "podcasts", "rediffusions"].includes(page)
+  )
+    return;
   const description =
     page === "home"
       ? document.querySelector(".hero-description")
@@ -34,7 +38,27 @@
   );
   let heroPhoto = document.querySelector(".hero-slide");
   const originalPhoto = heroPhoto?.style.backgroundImage;
+  const custom =
+    page === "a-propos"
+      ? [
+          "identityParagraph1",
+          "identityParagraph2",
+          "visionDescription",
+          "mandateDescription",
+          "valuesDescription",
+          "activitiesDescription",
+          "activityMissionText",
+        ].map((k) => [k, document.querySelector('[data-i18n="' + k + '"]')])
+      : page === "notre-pasteur"
+        ? [
+            ["bio", ".pastor-profile-text > p:first-of-type"],
+            ["ministry", ".pastor-profile-text > p:nth-of-type(2)"],
+            ["pastorVision", "#pastor-vision .pastor-section-heading p"],
+            ["international", ".pastor-international-content p"],
+          ].map(([k, selector]) => [k, document.querySelector(selector)])
+        : [];
   const items = [
+    ...custom.map((pair) => pair[1]),
     head,
     description,
     ...document.querySelectorAll(
@@ -49,6 +73,7 @@
     document.querySelector("main") ||
     document.body;
   if (anchor.id === "church-feed") anchor.before(extra);
+  else if (anchor.firstElementChild) anchor.firstElementChild.after(extra);
   else anchor.prepend(extra);
   let content = {},
     sequence = 0;
@@ -56,9 +81,10 @@
     const lang = document.documentElement.lang;
     const values = content[lang] || {};
     const changes = [
+      ...custom.map(([k]) => values.copy?.[k]),
       values.title,
       values.description,
-      ...(values.schedule || []),
+      ...(values.schedule || content.fr?.schedule || []),
     ];
     items.forEach((el, i) => {
       if (!el) return;
@@ -70,6 +96,41 @@
       el.textContent = changes[i];
     });
     extra.replaceChildren();
+    const headings = {
+      history: "Histoire|History|历史|इतिहास",
+      organisation: "Organisation|Organization|组织|संगठन",
+      alliances: "Alliances|Partnerships|合作|साझेदारी",
+      strategy: "Stratégies|Strategies|策略|रणनीतियाँ",
+      prophetic:
+        "Champ prophétique|Prophetic ministry|先知事工|भविष्यवाणी की सेवकाई",
+      teachings: "Enseignements|Teachings|教导|शिक्षाएँ",
+    };
+    const sections = Object.keys(headings)
+      .filter((k) => values.copy?.[k])
+      .map((k) => [
+        headings[k].split("|")[["fr", "en", "zh", "hi"].indexOf(lang)],
+        values.copy[k],
+      ]);
+    if (values.sections || sections.length) {
+      const group = document.createElement("section");
+      group.className = "section5";
+      for (const [title, ...rest] of sections.concat(
+        (values.sections || "")
+          .split("\n")
+          .filter((s) => s.trim())
+          .map((s) => s.split("|")),
+      )) {
+        const card = document.createElement("article"),
+          h = document.createElement("h3"),
+          p = document.createElement("p");
+        h.textContent = title;
+        p.textContent = rest.join("|");
+        card.append(h, p);
+        group.append(card);
+      }
+      group.id = "chapters";
+      extra.append(group);
+    }
     phones.forEach((update, i) => update(values.phones?.[i]));
     if (page === "home") {
       heroPhoto = document.querySelector(".hero-slide");
