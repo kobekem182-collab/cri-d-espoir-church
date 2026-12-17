@@ -5,7 +5,7 @@ const { ZodError } = require("zod");
 const { production, port } = require("./backend/config");
 const api = require("./backend/routes");
 const app = express();
-app.set("trust proxy", "loopback");
+app.set("trust proxy", process.env.TRUSTED_PROXY || "loopback");
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -80,5 +80,7 @@ app.use((err, req, res, next) => {
     .json({ error: code >= 500 ? "Service indisponible" : "Requête invalide" });
 });
 if (require.main === module)
-  app.listen(port, "127.0.0.1", () => console.log("Serveur actif", port));
+  app.listen(port, process.env.HOST || "127.0.0.1", () =>
+    console.log("Serveur actif", port),
+  );
 module.exports = app;

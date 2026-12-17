@@ -141,3 +141,4 @@ dist
 !.env.example
 
 *.backup
+/.vercel/

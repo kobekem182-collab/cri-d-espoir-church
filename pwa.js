@@ -229,6 +229,7 @@
     return response.status === 204 ? null : response.json();
   }
   async function sync() {
+    if (document.getElementById("preview-only")) return;
     if (navigator.onLine) {
       try {
         if (feed)
@@ -297,7 +298,7 @@
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) sync();
   });
-  if ("EventSource" in window) {
+  if (!document.getElementById("preview-only") && "EventSource" in window) {
     const stream = new EventSource("/api/v1/events");
     stream.onmessage = (event) => {
       if (JSON.parse(event.data).topic === "publications") sync();

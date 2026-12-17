@@ -13,7 +13,7 @@ env=dict(os.environ,PORT=port,ADMIN_NAME='test',NODE_ENV='test',PUBLIC_ORIGIN=ro
          DATABASE_PATH=tmp.name+'/app.sqlite',VAPID_PRIVATE_KEY='',VAPID_SUBJECT='',VAPID_PUBLIC_KEY='',
          ADMIN_PASSWORD_HASH=subprocess.check_output(['node','backend/password.js'],input=password,text=True).strip())
 def start():
-    server=subprocess.Popen(['node','server.js'],env=env)
+    server=subprocess.Popen(['node','tests/serve-build.js' if os.getenv('TEST_BUILD') else 'server.js'],env=env)
     for _ in range(50):
         try:
             urllib.request.urlopen(root+'/api/v1/health').close()
@@ -29,7 +29,7 @@ def shot(name):
 server=start()
 try:
  with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium')
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or ('/usr/bin/chromium' if not os.getenv('CI') else None))
     context=browser.new_context(reduced_motion='reduce',viewport={'width':390,'height':844})
     context.route('https://**/*',lambda route:route.abort())
     page=context.new_page()

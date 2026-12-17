@@ -1,4 +1,5 @@
 (() => {
+  if (document.getElementById("preview-only")) return;
   const key = location.pathname.split("/").pop().split(".")[0] || "index";
   const page = key === "index" ? "home" : key;
   const head = document.querySelector(
