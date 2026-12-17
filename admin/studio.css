@@ -1,0 +1,76 @@
+.desk {
+  background: #090909;
+  border-radius: 22px;
+  padding: clamp(12px, 3vw, 30px);
+  color: #eee;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.desk form,
+.desk article {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  margin: 16px 0;
+  padding: 18px;
+  background: #171717;
+  border: 1px solid #353332;
+  border-radius: 16px;
+}
+.desk label,
+.desk output,
+.desk a,
+.desk h3 {
+  color: #f8d785;
+  display: block;
+}
+.desk input:not([type="checkbox"]),
+.desk select,
+.desk textarea,
+.desk audio,
+.desk video,
+.desk meter {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  margin-top: 6px;
+}
+.desk input:not([type="checkbox"]),
+.desk select,
+.desk textarea {
+  padding: 10px;
+  color: white;
+  background: #090909;
+  border: 1px solid #575347;
+  border-radius: 9px;
+}
+.desk button,
+.desk a {
+  padding: 12px 15px;
+  border-radius: 24px;
+  margin: 4px;
+  border: 1px solid #594c2e;
+  background: #24211d;
+  color: #ffe6ad;
+  cursor: pointer;
+}
+.desk button:first-of-type,
+.desk button[data-live] {
+  background: #f6c960;
+  color: black;
+  font-weight: bold;
+}
+.desk button:disabled {
+  opacity: 0.5;
+}
+.desk article > * {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.desk output {
+  position: sticky;
+  bottom: 6px;
+  padding: 10px;
+  background: #141310;
+  z-index: 2;
+}

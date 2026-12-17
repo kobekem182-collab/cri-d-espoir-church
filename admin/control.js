@@ -90,6 +90,9 @@ function startControl({
     parent.append(line);
   }
   const sections = {
+    studio: "Radio · Studio",
+    television: "TV · Studio",
+    moderation: "Commentaires",
     programs: "Événements",
     mailbox: "Contacts",
     appointments: "Rendez-vous pastoraux",
@@ -105,6 +108,9 @@ function startControl({
     health: "État des services",
   };
   const checks = {
+    studio: "radio",
+    television: "tv",
+    moderation: "moderate",
     programs: "programs",
     mailbox: "mailbox",
     appointments: "appointments",
@@ -199,20 +205,12 @@ function startControl({
         "library",
         "testimonies",
       ],
-      ["Boutique", "Modération des commentaires", "Albums", "Dons et projets"],
+      ["Boutique", "Albums", "Dons et projets"],
     ],
     [
       "Médias",
-      ["videos", "podcasts"],
-      [
-        "Radio",
-        "Directs",
-        "Enregistrements audio",
-        "Télévision",
-        "Diffusions YouTube",
-        "Rediffusions",
-        "Audience",
-      ],
+      ["studio", "television", "moderation", "videos", "podcasts"],
+      ["Encodage YouTube Live"],
     ],
     [
       "Activités",
@@ -688,7 +686,12 @@ function startControl({
             : describe(r);
           const summary = make(
             "summary",
-            title + " · " + (r.actor || (sessions ? "Compte inconnu" : who(r))),
+            title +
+              " · " +
+              (r.display_name && r.display_name !== r.actor
+                ? r.display_name + " · "
+                : "") +
+              (r.actor || (sessions ? "Compte inconnu" : who(r))),
           );
           summary.append(make("small", date(r.started || r.created_at)));
           box.append(summary);
@@ -1268,6 +1271,9 @@ function startControl({
     );
   } else $("program-count").parentElement.hidden = true;
   const views = {
+    studio: (r) => studioView(r, request, upload, me, false),
+    television: (r) => studioView(r, request, upload, me, true),
+    moderation: (r) => moderationView(r, request),
     mailbox: (r) => inbox(r, "mailbox"),
     appointments: (r) => inbox(r, "appointments"),
     programs: calendar,
@@ -1287,6 +1293,7 @@ function startControl({
     const view = views[event.detail];
     if (view) {
       const root = $("view-" + event.detail);
+      if (event.detail === "studio" && root?.childElementCount) return;
       if (root) root.replaceChildren();
       run(() => view(root));
     }

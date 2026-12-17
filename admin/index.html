@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Administration | Cri d'Espoir Church</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css">
   </head>
   <body>
     <div id="admin-app" hidden>
@@ -240,6 +241,7 @@
               </select>
 
 <div class="editor-grid">
+<label>Nature du contenu<select id="format"><option value="">Catégorie principale</option><option>Actualité</option><option>Communiqué</option><option>Photographies</option><option>Vidéo</option><option>Affiche</option><option>Message pastoral</option><option>Information importante</option><option>Événement</option><option>Jeunesse</option><option>Enseignement</option><option>Annonce de culte</option></select></label>
 <label>Auteur public<input id="author" maxlength="100" placeholder="Cri d’Espoir Church"></label>
 <label>Publication · Kinshasa<input id="when" type="datetime-local"></label>
 <label>Date de l’événement<input id="eventDate" type="date"></label>
@@ -507,6 +509,7 @@
     </div>
 
     <script src="attendance.js"></script>
+    <script src="studio.js"></script>
     <script src="control.js"></script>
     <script src="app.js"></script>
   </body>

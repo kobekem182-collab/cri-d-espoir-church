@@ -45,7 +45,7 @@
     "intro-evenements":
       "Les programmes de notre communauté · Heure de Kinshasa|Our community calendar · Kinshasa time|活动日历 · 金沙萨时间|हमारे कार्यक्रम · किन्शासा समय",
     "intro-radio":
-      "La diffusion en direct est en préparation.|Live radio coming soon.|直播筹备中。|लाइव प्रसारण जल्द आएगा।",
+      "Le studio de la communauté · Kinshasa|Community studio · Kinshasa|社区电台 · 金沙萨|सामुदायिक स्टूडियो · किंशासा",
     "intro-television":
       "Retrouvez les vidéos de l’église sur la chaîne officielle.|Watch videos on our official channel.|访问我们的官方频道。|हमारे आधिकारिक चैनल पर वीडियो देखें।",
     "intro-podcasts":

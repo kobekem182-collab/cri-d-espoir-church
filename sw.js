@@ -1,4 +1,4 @@
-const cacheName = "cri-espoir-public-05-1";
+const cacheName = "cri-espoir-public-05-2";
 const pages = [
   "a-propos",
   "notre-pasteur",
@@ -18,6 +18,7 @@ const shell = [
   "/pwa.js",
   "/pages/content.js",
   "/pages/community.js",
+  "/pages/player.js","/pages/player.css",
   "/pages/edition.css",
   "/pages/globe.js",
   "/pages/land.js",

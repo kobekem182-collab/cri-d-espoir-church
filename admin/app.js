@@ -149,6 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
       event: $("#eventDate").value,
       date: when ? new Date(when + ":00+01:00").toISOString() : "",
       destinations: $$("#dest input:checked").map((x) => x.value),
+      format: $("#format").value,
       comments: $("#comments").checked,
       pinned: $("#pin").checked,
       notify: $("#notify-post").checked,
@@ -156,6 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function populate(d = {}) {
     photos = [...(d.photos || [])];
+    $("#format").value = d.format || "";
     thumbs();
     $("#author").value = d.author || "";
     $("#content").value = d.content || "";

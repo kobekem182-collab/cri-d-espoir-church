@@ -264,6 +264,7 @@
           timeStyle: "short",
         }),
     );
+    if (d.format) meta.append(" · " + d.format);
     meta.prepend(photo("/icons/192.png"));
     card.append(meta, el("h3", text.title), el("p", text.body));
     if (d.event) card.append(el("strong", d.event));
@@ -296,6 +297,42 @@
           if (e.name !== "AbortError") note.textContent = l[21];
         } finally {
           b.disabled = false;
+        }
+      };
+    }
+    if (d.comments && item.commentCount) {
+      const section = document.createElement("details");
+      const label = document.createElement("summary");
+      label.textContent = l[19] + " · " + item.commentCount;
+      section.append(label);
+      card.append(section);
+      section.ontoggle = async () => {
+        if (!section.open) return;
+        section.replaceChildren(label);
+        try {
+          for (const c of await api("publications/" + item.id + "/comments")) {
+            const p = document.createElement("p");
+            p.textContent = c.body + " ";
+            const b = document.createElement("button");
+            b.textContent =
+              "⚑ " +
+              ({ en: "Report", zh: "举报", hi: "रिपोर्ट करें" }[
+                document.documentElement.lang
+              ] || "Signaler");
+            b.onclick = async () => {
+              try {
+                await api("comments/" + c.id + "/report", "POST", {});
+                b.disabled = true;
+                b.textContent = "✓";
+              } catch {
+                b.textContent = "!";
+              }
+            };
+            p.append(b);
+            section.append(p);
+          }
+        } catch {
+          label.textContent = "⚠ " + l[19];
         }
       };
     }
@@ -592,6 +629,8 @@
         )
       )
         window.dispatchEvent(new Event("community-update"));
+      if (JSON.parse(event.data).topic === "broadcasts")
+        window.dispatchEvent(new Event("broadcast-update"));
       if (JSON.parse(event.data).topic === "publications") sync();
       if (["slides", "pages"].includes(JSON.parse(event.data).topic))
         window.dispatchEvent(new Event("page-update"));
