@@ -1569,6 +1569,7 @@ if (!supportedLanguages.includes(currentLanguage)) {
    4. INITIALISATION DE L'ANNÉE
 ------------------------------------------ */
 
+const yearElement = document.getElementById("currentYear");
 if (yearElement) {
     yearElement.textContent = new Date().getFullYear();
 }
