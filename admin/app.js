@@ -97,6 +97,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (sectionName === "publications") renderPublications();
+    if (sectionName === "members") renderMembers();
+    if (sectionName === "notifications") renderNotifications();
     if (CATEGORY_NAMES[sectionName]) renderCategory(sectionName);
   }
 
@@ -106,8 +108,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  $$("[data-go]").forEach((button) => {
+  $("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
+      const destination = button.dataset.go;
+
+      if (destination && document.getElementById("section-" + destination)) {
+        if (destination === "publishing") {
+          resetEditor();
+          $("#pub-category").value =
+            button.dataset.category || $("#pub-category").value;
+        }
+        showSection(destination);
+        return;
+      }
+
       resetEditor();
       $("#pub-category").value =
         button.dataset.category || $("#pub-category").value;
@@ -430,5 +444,122 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const MEMBERS_KEY = "cri_espoir_members_v1";
+  const NOTIFICATIONS_KEY = "cri_espoir_admin_notifications_v1";
+  let members = loadLocalCollection(MEMBERS_KEY);
+  let adminNotifications = loadLocalCollection(NOTIFICATIONS_KEY);
+
+  function loadLocalCollection(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      console.error("Lecture locale impossible :", error);
+      return [];
+    }
+  }
+
+  function saveLocalCollection(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (error) { alert("Enregistrement impossible dans ce navigateur. Vérifiez l’espace disponible."); return false; }
+  }
+
+  function addAdminNotification(title, message) {
+    adminNotifications.unshift({ id: window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()), title, message, createdAt: new Date().toISOString(), read: false });
+    adminNotifications = adminNotifications.slice(0, 80);
+    saveLocalCollection(NOTIFICATIONS_KEY, adminNotifications);
+    renderNotifications();
+  }
+
+  function renderNotifications() {
+    const list = $("#notification-list");
+    if (!list) return;
+    list.replaceChildren();
+    const unread = adminNotifications.filter(item => !item.read).length;
+    ["#nav-notification-count", "#top-notification-count"].forEach(selector => {
+      const badge = $(selector);
+      if (badge) { badge.textContent = unread; badge.hidden = unread === 0; }
+    });
+    $("#notification-summary").textContent = unread + " non lue(s) · " + adminNotifications.length + " au total";
+    if (!adminNotifications.length) {
+      const empty = document.createElement("div"); empty.className = "empty-state";
+      empty.textContent = "Aucune notification pour le moment."; list.appendChild(empty); return;
+    }
+    adminNotifications.forEach(item => {
+      const row = document.createElement("article"); row.className = "notification-row" + (item.read ? "" : " unread");
+      const main = document.createElement("div"); main.className = "notification-row-main";
+      const title = document.createElement("h3"); title.textContent = item.title;
+      const message = document.createElement("p"); message.textContent = item.message;
+      const time = document.createElement("time"); time.dateTime = item.createdAt; time.textContent = new Date(item.createdAt).toLocaleString("fr-FR");
+      main.append(title, message, time); row.appendChild(main);
+      if (!item.read) {
+        const button = document.createElement("button"); button.className = "secondary-button"; button.type = "button"; button.textContent = "Marquer comme lue";
+        button.addEventListener("click", () => { item.read = true; saveLocalCollection(NOTIFICATIONS_KEY, adminNotifications); renderNotifications(); });
+        row.appendChild(button);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function renderMembers() {
+    const list = $("#member-list");
+    if (!list) return;
+    list.replaceChildren();
+    const pending = members.filter(member => member.status === "En attente").length;
+    const approved = members.filter(member => member.status === "Approuvé").length;
+    $("#members-total").textContent = members.length;
+    $("#members-pending").textContent = pending;
+    $("#members-approved").textContent = approved;
+    $("#member-list-count").textContent = members.length + (members.length > 1 ? " dossiers" : " dossier");
+    if (!members.length) {
+      const empty = document.createElement("div"); empty.className = "empty-state";
+      empty.textContent = "Aucune demande enregistrée. Les demandes du formulaire public ne sont pas encore synchronisées."; list.appendChild(empty); return;
+    }
+    members.forEach(member => {
+      const row = document.createElement("article"); row.className = "member-row";
+      const main = document.createElement("div"); main.className = "member-row-main";
+      const name = document.createElement("h3"); name.textContent = member.name;
+      const details = document.createElement("p"); details.textContent = [member.kind, member.phone, member.email].filter(Boolean).join(" · ");
+      const status = document.createElement("span"); status.className = "member-status"; status.textContent = member.status;
+      main.append(name, details, status); row.appendChild(main);
+      const actions = document.createElement("div"); actions.className = "member-actions";
+      if (member.status === "En attente") {
+        const approve = document.createElement("button"); approve.type = "button"; approve.className = "approve-member"; approve.textContent = "Approuver";
+        approve.addEventListener("click", () => updateMemberStatus(member.id, "Approuvé"));
+        const reject = document.createElement("button"); reject.type = "button"; reject.className = "reject-member"; reject.textContent = "Refuser";
+        reject.addEventListener("click", () => updateMemberStatus(member.id, "Refusé"));
+        actions.append(approve, reject);
+      }
+      row.appendChild(actions); list.appendChild(row);
+    });
+  }
+
+  function updateMemberStatus(id, status) {
+    const member = members.find(item => item.id === id); if (!member) return;
+    const previous = members.map(item => ({...item}));
+    member.status = status; member.updatedAt = new Date().toISOString();
+    if (!saveLocalCollection(MEMBERS_KEY, members)) { members = previous; return; }
+    addAdminNotification(status === "Approuvé" ? "Membre approuvé" : "Demande refusée", member.name + " : statut mis à jour (« " + status + " »).");
+    renderMembers();
+  }
+
+  $("#member-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const name = $("#member-name").value.trim(); if (!name) return;
+    const member = { id: window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()), name, phone: $("#member-phone").value.trim(), email: $("#member-email").value.trim(), kind: $("#member-kind").value, status: "En attente", createdAt: new Date().toISOString() };
+    members.unshift(member);
+    if (!saveLocalCollection(MEMBERS_KEY, members)) { members.shift(); return; }
+    $("#member-form").reset(); $("#member-message").textContent = "Demande enregistrée dans ce navigateur.";
+    addAdminNotification("Nouvelle demande d’inscription", "Une demande a été ajoutée pour " + member.name + ".");
+    renderMembers();
+  });
+
+  $("#mark-notifications-read").addEventListener("click", () => {
+    adminNotifications = adminNotifications.map(item => ({...item, read: true}));
+    saveLocalCollection(NOTIFICATIONS_KEY, adminNotifications); renderNotifications();
+  });
+
   renderAll();
+  renderMembers();
+  renderNotifications();
 });
