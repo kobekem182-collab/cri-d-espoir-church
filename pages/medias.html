@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="medias.css">
   <link rel="stylesheet" href="../design.css">
   <link rel="icon" href="../images/logo.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/180.png">
+  <link rel="stylesheet" href="../pwa.css">
+  <script defer src="../pwa.js"></script>
 </head>
 
 <body class="medias-page">
@@ -36,7 +40,7 @@
       <div class="media-intro-line"></div>
 
       <p class="media-intro-message">
-        Suivez les directs ici
+        Retrouvez nos vidéos sur YouTube
       </p>
 
       <p class="media-intro-subtitle">
@@ -61,7 +65,8 @@
   <span aria-hidden="true">←</span>
   Retour à l'accueil
 </a>
-        <span class="media-brand-icon" aria-hidden="true">✦</span>
+        <a href="../index.html" class="media-brand">
+        <img class="media-brand-icon" src="../icons/192.png" alt="">
         <span class="media-brand-text">
           <strong>CRI D’ESPOIR</strong>
           <small>CHURCH MEDIA</small>
@@ -77,7 +82,7 @@
 
       <a href="#tv-direct" class="media-nav-button">
         <span class="media-live-dot"></span>
-        Voir le direct
+        Accès TV
       </a>
     </nav>
 
@@ -101,8 +106,8 @@
         </p>
 
         <div class="media-hero-actions">
-          <a href="#tv-direct" class="media-button media-button-gold">
-            ▶ Regarder le direct
+          <a href="https://youtube.com/@cridespoirchurch" target="_blank" rel="noopener noreferrer" class="media-button media-button-gold">
+            ▷ Voir la chaîne YouTube
           </a>
 
           <a href="#radio-direct" class="media-button media-button-outline">
@@ -122,10 +127,10 @@
         <div class="media-art-frame">
           <div class="media-art-top">
             <span>CRI D’ESPOIR</span>
-            <span class="media-art-live">● ON AIR</span>
+            <span class="media-art-live">MÉDIAS</span>
           </div>
 
-          <div class="media-art-symbol" aria-hidden="true">✝</div>
+          <div class="media-art-symbol" aria-hidden="true"><img src="../icons/192.png" alt="" width="95" style="border-radius:50%"></div>
 
           <div class="media-art-bible">
             <span>LA PAROLE</span>
@@ -147,11 +152,11 @@
     <!-- ACCÈS RAPIDE -->
     <section id="programmes" class="media-quick-links" aria-label="Accès rapide">
 
-      <a id="tv-direct" href="contact.html" class="media-quick-card">
+      <a id="tv-direct" href="https://youtube.com/@cridespoirchurch" target="_blank" rel="noopener noreferrer" class="media-quick-card">
         <span class="quick-card-icon">▣</span>
         <span>
           <strong>TV / DIRECT</strong>
-          <small>Direct indisponible · Nous contacter</small>
+          <small>Chaîne YouTube · @cridespoirchurch</small>
         </span>
         <b aria-hidden="true">↗</b>
       </a>
