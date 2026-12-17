@@ -29,7 +29,7 @@ const fields = z.strictObject({
     .array(z.string().regex(/^(?:\+[1-9]\d{7,14})?$/))
     .length(3)
     .optional(),
-  schedule: z.array(text).length(5),
+  schedule: z.array(text).min(5).max(6),
 });
 function list(req, res) {
   const key = page.parse(req.params.page);

@@ -90,6 +90,7 @@ api.use("/audit", require("./history"));
 api.use(require("./accounts"));
 api.use(require("./reception"));
 api.use(require("./pages"));
+api.use(require("./front").router);
 api.use("/admin", allow());
 api.get("/admin/stats", allow("read"), pub.stats);
 api.use("/admin/publications", allow("read"));

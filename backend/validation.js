@@ -19,10 +19,48 @@ const entry = z.strictObject({
   title: z.string().trim().max(250),
   body: z.string().trim().max(12000),
 });
+const photo = z.union([
+  z.url({ protocol: /^https$/ }).max(2048),
+  z
+    .string()
+    .regex(
+      /^\/(?:images\/[a-z0-9-]+\.jpe?g|api\/v1\/photos\/[a-f0-9-]{36}\.jpg)$/,
+    ),
+]);
 const publication = z
   .strictObject({
     category,
     status,
+    details: z
+      .strictObject({
+        photos: z.array(photo).max(8).default([]),
+        author: z.string().trim().max(100).default(""),
+        content: z.string().trim().max(12000).default(""),
+        date: z
+          .union([z.literal(""), z.iso.datetime({ precision: 3 })])
+          .default(""),
+        destinations: z
+          .array(
+            z.enum([
+              "home",
+              "news",
+              "youth",
+              "media",
+              "events",
+              "gallery",
+              "pastor",
+              "library",
+            ]),
+          )
+          .min(1)
+          .max(8)
+          .optional(),
+        comments: z.boolean().default(false),
+        pinned: z.boolean().default(false),
+        notify: z.boolean().default(false),
+        event: z.union([z.literal(""), z.iso.date()]).default(""),
+      })
+      .optional(),
     media: z
       .union([z.literal(""), z.url({ protocol: /^https?$/ }).max(2048)])
       .default(""),
@@ -36,6 +74,6 @@ const publication = z
   .refine(
     (p) =>
       p.status !== "published" ||
-      Object.values(p.translations).every((e) => e.title && e.body),
+      Object.values(p.translations).some((e) => e.title && e.body),
   );
-module.exports = { publication, query, pagination, category };
+module.exports = { photo, publication, query, pagination, category };

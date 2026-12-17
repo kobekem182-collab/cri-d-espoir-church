@@ -53,6 +53,8 @@ test("API, séparation des accès et restauration", async (t) => {
   assert.equal((await call("/health")).database, "ok");
   const path = "/admin/publications";
   await call(path, 401);
+  await call("/admin/photos", 401, {});
+  await call("/admin/slides", 401, [], "PUT");
   await call(
     "/auth/login",
     403,
@@ -102,6 +104,38 @@ test("API, séparation des accès et restauration", async (t) => {
   );
   assert.equal((await call("/publications?page=2&limit=1")).items.length, 0);
   await call("/publications?limit=0", 400);
+  const slides = await call("/slides");
+  assert.equal(slides.length, 3);
+  await call("/admin/slides", 200, slides.reverse(), "PUT");
+  assert.deepEqual(await call("/slides"), slides);
+  await call(
+    "/admin/slides",
+    400,
+    [{ ...slides[0], url: "javascript:void(0)" }],
+    "PUT",
+  );
+  const scheduled = {
+    ...draft,
+    status: "published",
+    details: {
+      date: new Date(Date.now() + 86400000).toISOString(),
+      comments: true,
+    },
+  };
+  await call(url, 200, scheduled, "PUT");
+  assert.equal((await call("/publications")).total, 0);
+  const action = "/publications/" + id;
+  await call(action + "/comments", 404, { body: "test" });
+  scheduled.details.date = "";
+  await call(url, 200, scheduled, "PUT");
+  await call(action + "/comments", 204, { body: "test" });
+  assert.equal((await call("/publications")).items[0].commentCount, 0);
+  const device = randomUUID();
+  for (const saved of [true, false])
+    assert.deepEqual(await call(action + "/favorite", 200, { device, saved }), {
+      saved,
+    });
+  await call(action + "/share", 204, {});
   const saved = execFileSync(process.execPath, ["backend/backup.js"], {
     encoding: "utf8",
   }).trim();
@@ -279,6 +313,8 @@ test("API, séparation des accès et restauration", async (t) => {
   await call("/auth/logout", 204, {});
   cookie = old;
   await call(path, 401);
+  await call("/admin/photos", 401, {});
+  await call("/admin/slides", 401, [], "PUT");
   for (let i = 0; i < 6; i++)
     await call("/auth/login", 401, { name: "test", password: "incorrect" });
   await call("/auth/login", 429, { name: "test", password: "incorrect" });

@@ -2,8 +2,12 @@ const { randomUUID } = require("node:crypto");
 const { db, transaction, log } = require("./database");
 const { publication, query } = require("./validation");
 const { emit } = require("./events");
-function decode({ author, ...row }) {
-  return { ...row, translations: JSON.parse(row.translations) };
+function decode({ author, details, ...row }) {
+  return {
+    ...row,
+    details: JSON.parse(details),
+    translations: JSON.parse(row.translations),
+  };
 }
 function scope(req) {
   return req.publicOnly || req.admin.scopes.includes("*")
@@ -25,8 +29,9 @@ function stats(req, res) {
 }
 function list(req, res) {
   const { page, limit, q, status, category } = query.parse(req.query);
-  const filter =
+  let filter =
     " FROM publications WHERE (? IS NULL OR category IN (SELECT value FROM json_each(?))) AND (? IS NULL OR status=?) AND (? IS NULL OR category=?) AND instr(lower(translations),lower(?))>0";
+  if (req.publicOnly) filter += " AND " + require("./front").visible;
   const state = req.publicOnly ? "published" : status || null;
   const args = [
     scope(req),
@@ -39,7 +44,9 @@ function list(req, res) {
   ];
   const items = db
     .prepare(
-      "SELECT *" + filter + " ORDER BY updatedAt DESC,id LIMIT ? OFFSET ?",
+      "SELECT *, (SELECT count(*) FROM comments WHERE publication_id=publications.id AND status='published') commentCount" +
+        filter +
+        " ORDER BY coalesce(json_extract(details,'$.pinned'),0) DESC, coalesce(nullif(json_extract(details,'$.date'),''),updatedAt) DESC,id LIMIT ? OFFSET ?",
     )
     .all(...args, limit, (page - 1) * limit);
   const { total } = db.prepare("SELECT count(*) total" + filter).get(...args);
@@ -62,6 +69,25 @@ function save(req, res) {
     ([data.status, old?.status].includes("archived") && !has("archive"))
   )
     return res.sendStatus(403);
+  data.details ??= JSON.parse(old?.details || "{}");
+  if (data.details.notify && !has("notify")) return res.sendStatus(403);
+  const targets = {
+    pastor: "pastor",
+    events: "events",
+    youth: "youth",
+    library: "library",
+    media: "videos",
+    news: "news",
+  };
+  if (
+    data.details.destinations?.some(
+      (d) =>
+        targets[d] &&
+        !allowed(req, targets[d]) &&
+        !(d === "media" && allowed(req, "podcasts")),
+    )
+  )
+    return res.sendStatus(403);
   const id = old?.id || randomUUID();
   const now = new Date().toISOString();
   transaction(() => {
@@ -79,6 +105,10 @@ function save(req, res) {
       now,
       now,
     );
+    db.prepare("UPDATE publications SET details=? WHERE id=?").run(
+      JSON.stringify(data.details),
+      id,
+    );
     log(
       req.admin.id,
       old ? "publications.update" : "publications.create",
@@ -90,6 +120,8 @@ function save(req, res) {
   });
   emit("publications");
   emit("stats");
+  if (data.details.notify && data.status === "published")
+    emit("notification-request");
   res
     .status(old ? 200 : 201)
     .json({ id, ...data, createdAt: old?.createdAt || now, updatedAt: now });

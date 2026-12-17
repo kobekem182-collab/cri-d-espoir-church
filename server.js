@@ -30,6 +30,7 @@ app.use((req, res, next) => {
   );
   next();
 });
+app.use("/api/v1/admin/photos", express.json({ limit: "3mb" }));
 app.use("/api/v1", express.json({ limit: "256kb" }), api);
 const { session } = require("./backend/auth");
 app.use("/admin", session, (req, res, next) => {

@@ -57,6 +57,7 @@ router.post("/registrations", throttle, (req, res) => {
       .run(kind, fullName, JSON.stringify(details));
     log(null, "requests." + kind, String(r.lastInsertRowid));
   });
+  require("./events").emit("stats");
   res.sendStatus(204);
 });
 router.get("/admin/requests", allow("members"), (req, res) => {
