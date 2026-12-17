@@ -477,3 +477,15 @@ textarea {
     width: 100%;
   }
 }
+.back-to-site {
+  display:block;
+  background:var(--navy);
+  padding:12px 4%;
+  color:#edc477;
+  font-size:14px;
+  text-decoration:none;
+  border-bottom:1px solid #ffffff30;
+}
+.sync-status { background:#edf6f0; border-color:#c1decb; color:#1d613c; }
+#sync::before { content:"●"; margin-right:8px; }
+#legacy button { display:block; margin-top:14px; }

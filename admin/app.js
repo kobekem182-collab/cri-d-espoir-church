@@ -32,58 +32,85 @@ document.addEventListener("DOMContentLoaded", () => {
     home: "Accueil du site"
   };
 
-  let publications = loadPublications();
+  let publications = [];
+  let version = 0;
+  const endpoint = "/admin/publications";
 
-  function loadPublications() {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const data = stored ? JSON.parse(stored) : [];
-      return Array.isArray(data) ? data : [];
-    } catch (error) {
-      console.error("Lecture du stockage impossible :", error);
-      return [];
-    }
+  async function request(path, method = "GET", body) {
+    const response = await fetch("/api/v1" + path, {
+      method, cache: "no-store",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    });
+    if (response.status === 401 && !adminApp.hidden) location.reload();
+    if (!response.ok) throw Error(String(response.status));
+    return response.status === 204 ? null : response.json();
   }
 
-  function savePublications() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(publications));
-      return true;
-    } catch (error) {
-      console.error("Sauvegarde impossible :", error);
-      alert("Impossible d'enregistrer. Vérifiez le stockage du navigateur.");
-      return false;
+  async function refresh() {
+    const current = ++version;
+    const items = [];
+    let page = 1;
+    while (true) {
+      const result = await request(endpoint + "?limit=100&page=" + page++);
+      if (current !== version) return;
+      items.push(...result.items);
+      if (items.length >= result.total || !result.items.length) break;
     }
+    publications = items;
+    renderAll();
+    $("#sync").textContent = "Publications synchronisées avec le serveur";
   }
 
-  // Connexion de démonstration uniquement.
-  // Ne pas utiliser cette méthode pour sécuriser un vrai site public.
-  loginForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const name = $("#admin-name").value.trim();
-    const password = $("#admin-password").value;
-
-    if (name.toLowerCase() === "responsable" &&
-        password === "Demo2026!") {
-      loginError.textContent = "";
-      loginScreen.hidden = true;
-      adminApp.hidden = false;
-      renderAll();
-      showSection("dashboard");
-    } else {
-      loginError.textContent =
-        "Nom ou mot de passe incorrect. Réessayez.";
-    }
-  });
-
-  logoutButton.addEventListener("click", () => {
-    adminApp.hidden = true;
-    loginScreen.hidden = false;
+  async function openDashboard() {
+    await refresh();
     loginForm.reset();
-    loginError.textContent = "";
-  });
+    loginScreen.hidden = true;
+    adminApp.hidden = false;
+    showSection("dashboard");
+    const events = new EventSource("/api/v1/events");
+    events.onmessage = event => { if(JSON.parse(event.data).topic==="stats") events.onopen(); };
+    events.onopen = () => refresh().catch(() => {
+      $("#sync").textContent = "Synchronisation interrompue";
+    });
+    events.onerror = () => { $("#sync").textContent = "Reconnexion en cours…"; };
+    try {
+      const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!Array.isArray(legacy)) return;
+      for (const item of legacy) {
+        const button = document.createElement("button");
+        button.className = "secondary-button";
+        button.textContent = "Reprendre le brouillon local · " + (item.translations?.fr?.title || "Sans titre");
+        button.onclick = () => {
+          resetEditor();
+          fillTranslations(item.translations);
+          $("#pub-category").value = item.category;
+          $("#pub-media").value = item.media || "";
+          $("#pub-status").value = "draft";
+          showSection("publishing");
+        };
+        $("#legacy").append(button);
+      }
+    } catch { /* Le stockage local peut être désactivé. */ }
+  }
 
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+      await request("/auth/login", "POST", {name:$("#admin-name").value.trim(),password:$("#admin-password").value});
+      await openDashboard();
+    } catch {
+      $("#admin-password").value = "";
+      loginError.textContent = "Connexion impossible. Vérifiez vos accès ou réessayez plus tard.";
+    }
+  });
+  request("/auth/me").then(openDashboard).catch(() => {});
+  logoutButton.onclick = async () => {
+    try {
+      await request("/auth/logout", "POST", {});
+      location.reload();
+    } catch { alert("Déconnexion non confirmée. Réessayez."); }
+  };
   function showSection(sectionName) {
     $$(".content-section").forEach((section) => {
       section.hidden = section.id !== `section-${sectionName}`;
@@ -158,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  publicationForm.addEventListener("submit", (event) => {
+  publicationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const id = $("#publication-id").value;
@@ -173,36 +200,20 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const previous = publications.find((item) => item.id === id);
-
-    const publication = {
-      id: id || (
-        window.crypto?.randomUUID
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-      ),
-      category: $("#pub-category").value,
-      status,
-      media: $("#pub-media").value.trim(),
-      translations,
-      createdAt: previous?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-
-    const oldPublications = [...publications];
-
-    if (id) {
-      publications = publications.map((item) =>
-        item.id === id ? publication : item
-      );
-    } else {
-      publications.unshift(publication);
-    }
-
-    if (!savePublications()) {
-      publications = oldPublications;
+    const submit = publicationForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await request(endpoint + (id ? "/" + id : ""), id ? "PUT" : "POST", {
+        category: $("#pub-category").value,
+        status, translations, media: $("#pub-media").value.trim()
+      });
+    } catch {
+      publicationMessage.textContent = "Enregistrement non confirmé. Vérifiez la liste et les champs.";
       return;
+    } finally {
+      submit.disabled = false;
     }
+    await refresh().catch(() => { $("#sync").textContent = "Actualisation nécessaire"; });
 
     publicationMessage.textContent = "Publication enregistrée.";
     publicationMessage.style.color = "#198754";
@@ -280,20 +291,15 @@ document.addEventListener("DOMContentLoaded", () => {
     previewPanel.hidden = true;
   }
 
-  function deletePublication(id) {
+  async function deletePublication(id) {
     if (!confirm("Voulez-vous vraiment supprimer cette publication ?")) {
       return;
     }
 
-    const previous = [...publications];
-    publications = publications.filter((item) => item.id !== id);
-
-    if (!savePublications()) {
-      publications = previous;
-      return;
-    }
-
-    renderAll();
+    try {
+      await request(endpoint + "/" + id, "DELETE");
+      await refresh();
+    } catch { alert("Vérifiez la suppression en actualisant la page."); }
   }
 
   function statusLabel(status) {

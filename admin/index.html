@@ -13,7 +13,7 @@
 
   <section id="login-screen" class="login-screen">
     <div class="login-card">
-      <div class="church-logo">✝</div>
+      <img class="church-logo" src="../icons/192.png" alt="">
       <p class="eyebrow">ESPACE PRIVÉ</p>
       <h1>Cri d'Espoir Church</h1>
       <p class="muted">Administration de l'Église</p>
@@ -40,7 +40,7 @@
   <div id="admin-app" hidden>
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">✝</div>
+        <img class="brand-mark" src="../icons/192.png" alt="">
         <div>
           <h2>Cri d'Espoir Church</h2>
           <p>Administration privée</p>
@@ -56,7 +56,7 @@
         <p class="menu-label">ADMINISTRATION</p>
         <button class="nav-item active" data-section="dashboard">Tableau de bord</button>
         <button class="nav-item" data-section="publishing">Créer une publication</button>
-        <button class="nav-item" data-section="publications">Publications publiées</button>
+        <button class="nav-item" data-section="publications">Toutes les publications</button>
         <button class="nav-item" data-section="library">Bibliothèque</button>
         <button class="nav-item" data-section="podcasts">Podcasts et audio</button>
         <button class="nav-item" data-section="videos">Vidéos et TV/Direct</button>
@@ -106,9 +106,9 @@
             </button>
           </div>
 
-          <p class="notice">
-            Version de démonstration : les publications sont conservées
-            dans le stockage local de ce navigateur.
+          <p class="notice sync-status">
+            <span id="sync" role="status"></span>
+            <span id="legacy"></span>
           </p>
         </section>
 
@@ -304,7 +304,7 @@
           </ul>
           <p class="notice">
             Les traductions du contenu sont saisies dans l'éditeur.
-            L'affichage multilingue du site public sera relié ensuite.
+            Les publications apparaissent sur l’accueil dans la langue choisie.
           </p>
         </section>
 

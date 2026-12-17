@@ -1,32 +1,41 @@
-const { DatabaseSync } = require('node:sqlite');
-const fs = require('node:fs');
-const path = require('node:path');
-const file = require('./config').path;
-fs.mkdirSync(path.dirname(file), { recursive:true, mode:0o700 });
+const { DatabaseSync } = require("node:sqlite");
+const fs = require("node:fs");
+const path = require("node:path");
+const file = require("./config").path;
+fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
 const db = new DatabaseSync(file);
-db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;');
+db.exec(
+  "PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;",
+);
 function transaction(work) {
-  db.exec('BEGIN IMMEDIATE');
+  db.exec("BEGIN IMMEDIATE");
   try {
     const result = work();
-    db.exec('COMMIT');
+    db.exec("COMMIT");
     return result;
   } catch (error) {
-    db.exec('ROLLBACK');
+    db.exec("ROLLBACK");
     throw error;
   }
 }
-const dir = path.join(__dirname,'migrations');
-db.exec('CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY, applied TEXT DEFAULT CURRENT_TIMESTAMP)');
+const dir = path.join(__dirname, "migrations");
+db.exec(
+  "CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY, applied TEXT DEFAULT CURRENT_TIMESTAMP)",
+);
 for (const name of fs.readdirSync(dir).sort()) {
-  if (db.prepare('SELECT name FROM migrations WHERE name=?').get(name)) continue;
+  if (db.prepare("SELECT name FROM migrations WHERE name=?").get(name))
+    continue;
   transaction(() => {
-    db.exec(fs.readFileSync(path.join(dir,name),'utf8'));
-    db.prepare('INSERT INTO migrations(name) VALUES(?)').run(name);
+    db.exec(fs.readFileSync(path.join(dir, name), "utf8"));
+    db.prepare("INSERT INTO migrations(name) VALUES(?)").run(name);
   });
 }
-function log(admin, action, target=null) {
-  db.prepare('INSERT INTO audit(admin,action,target) VALUES(?,?,?)').run(admin,action,target);
+function log(admin, action, target = null) {
+  db.prepare("INSERT INTO audit(admin,action,target) VALUES(?,?,?)").run(
+    admin,
+    action,
+    target,
+  );
 }
 function purge() {
   db.exec(`DELETE FROM sessions WHERE expires<=unixepoch();
@@ -34,5 +43,5 @@ function purge() {
     DELETE FROM push_subscriptions WHERE updated_at < datetime('now','-365 days')`);
 }
 purge();
-setInterval(purge,3600000).unref();
-module.exports = {db, transaction, log};
+setInterval(purge, 3600000).unref();
+module.exports = { db, transaction, log };
