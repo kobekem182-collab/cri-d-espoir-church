@@ -1,4 +1,11 @@
-function startControl({ request, me, showSection, getItems, editPublication }) {
+function startControl({
+  upload,
+  request,
+  me,
+  showSection,
+  getItems,
+  editPublication,
+}) {
   const $ = (id) => document.getElementById(id);
   const can = (p) => me.permissions.includes(p);
   const scope = (k) => me.scopes.includes("*") || me.scopes.includes(k);
@@ -83,6 +90,12 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     parent.append(line);
   }
   const sections = {
+    programs: "Événements",
+    mailbox: "Contacts",
+    appointments: "Rendez-vous pastoraux",
+    locations: "Implantations",
+    hours: "Horaires des cultes",
+
     accounts: "Administrateurs",
     roles: "Rôles et permissions",
     history: "Historique administratif",
@@ -92,6 +105,12 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     health: "État des services",
   };
   const checks = {
+    programs: "programs",
+    mailbox: "mailbox",
+    appointments: "appointments",
+    locations: "locations",
+    hours: "pages",
+
     accounts: "manage",
     roles: "manage",
     history: "audit",
@@ -111,6 +130,8 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     contact: "Contact",
     dons: "Dons",
     boutique: "Boutique",
+    genese: "GENÈSE",
+    evenements: "Événements",
     inscription: "Inscriptions",
   };
   const category = {
@@ -123,6 +144,8 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     contact: "home",
     dons: "home",
     boutique: "home",
+    genese: "home",
+    evenements: "events",
     inscription: "home",
   };
   const teams = {
@@ -131,6 +154,11 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     newMember: "Nouveau membre",
   };
   const labels = {
+    mailbox: "Lire les contacts",
+    appointments: "Rendez-vous",
+    locations: "Implantations",
+    programs: "Événements et inscriptions",
+
     read: "Consulter les publications",
     create: "Créer",
     edit: "Modifier",
@@ -161,6 +189,9 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
       "Site public",
       [
         "pages",
+        "mailbox",
+        "appointments",
+        "locations",
         "publishing",
         "publications",
         "news",
@@ -168,7 +199,7 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
         "library",
         "testimonies",
       ],
-      ["GENÈSE", "Modération des commentaires", "Albums", "Dons et projets"],
+      ["Boutique", "Modération des commentaires", "Albums", "Dons et projets"],
     ],
     [
       "Médias",
@@ -185,8 +216,8 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     ],
     [
       "Activités",
-      ["events", "youth"],
-      ["Ministères", "Galerie jeunesse", "Inscriptions aux événements"],
+      ["programs", "hours", "events", "youth"],
+      ["Ministères", "Galerie jeunesse", "Statistiques d’audience"],
     ],
     [
       "Technique",
@@ -211,6 +242,11 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     const block = make("div", "", "nav-group");
     block.append(make("p", label, "menu-label"));
     for (const key of keys) {
+      if (
+        key === "hours" &&
+        (!scope("home") || !can("edit") || !can("publish"))
+      )
+        continue;
       if (checks[key] && !can(checks[key])) continue;
       if (key === "pages" && (!can("edit") || !can("publish"))) continue;
       if (
@@ -265,7 +301,7 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
       "aria-expanded",
       String(!document.body.classList.toggle("collapsed")),
     );
-  $("profile").textContent = me.name + " · " + me.label;
+  $("profile").textContent = (me.display_name || me.name) + " · " + me.label;
   $("bell").hidden = !can("notify");
   $("bell").onclick = () => showSection("alerts");
   const search = $("search"),
@@ -381,6 +417,7 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
       );
   }
   async function accounts(root) {
+    root.replaceChildren();
     const [users, { roles }] = await Promise.all([
       request("/administrators"),
       request("/roles"),
@@ -753,7 +790,7 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
         : "En attente de configuration",
     );
   }
-  function pages(root) {
+  function pages(root, initial) {
     root.replaceChildren();
     const filters = make("div", "", "filters");
     const page = field(
@@ -765,6 +802,10 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
         Object.entries(paths).filter(([key]) => scope(category[key])),
       ),
     );
+    if (initial) {
+      page.value = initial;
+      page.disabled = true;
+    }
     const lang = field(filters, "Langue", "locale", "select", {
       fr: "Français",
       en: "English",
@@ -807,29 +848,55 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
         ]) {
           field(form, title, name, type).value = data[name] || "";
         }
-        if (key === "contact") {
-          for (let i = 0; i < 3; i++) {
-            const f = field(
-              form,
-              "Téléphone " + (i + 1) + " au format international",
-              "phones",
-              "tel",
-            );
-            f.placeholder = "+243…";
-            f.value = data.phones?.[i] || "";
+        if (["a-propos", "notre-pasteur", "genese"].includes(key))
+          field(
+            form,
+            "Sections complémentaires · une ligne par section, sous la forme Titre | Texte",
+            "sections",
+            "textarea",
+          ).value = data.sections || "";
+        const fieldsByPage = {
+          "a-propos": {
+            identityParagraph1: "Présentation",
+            identityParagraph2: "Perspectives",
+            visionDescription: "Vision",
+            mandateDescription: "Mandat",
+            valuesDescription: "Valeurs",
+            activitiesDescription: "Activités",
+            activityMissionText: "Action sociale",
+            history: "Histoire",
+            organisation: "Organisation",
+          },
+          "notre-pasteur": {
+            bio: "Biographie",
+            ministry: "Ministère",
+            pastorVision: "Vision",
+            international: "Champ international",
+            alliances: "Alliances",
+            strategy: "Stratégies",
+            prophetic: "Champ prophétique",
+            teachings: "Enseignements",
+          },
+        };
+        const editorial = fieldsByPage[key];
+        if (editorial)
+          for (const [k, title] of Object.entries(editorial)) {
+            const input = field(form, title, "copy-" + k, "textarea");
+            input.value = data.copy?.[k] || "";
+            input.maxLength = 1800;
           }
-        }
         if (key === "a-propos") {
           [
             "École des disciples",
             "Jeûne et prière",
             "Francophone",
             "Culte bilingue",
-            "Culte évangélique","Sainte-Cène · premier dimanche",
+            "Culte évangélique",
+            "Sainte-Cène · premier dimanche",
           ].forEach(
             (title, i) =>
               (field(form, "Horaire · " + title, "schedule").value =
-                data.schedule?.[i] || ""),
+                data.schedule?.[i] || existing.fr?.schedule?.[i] || ""),
           );
         }
         const preview = make("div");
@@ -855,8 +922,13 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
           preview,
         );
         action(form, "Publier les modifications", async (body) => {
-          if (key === "contact")
-            body.phones = new FormData(form).getAll("phones");
+          if (editorial) {
+            body.copy = {};
+            for (const k in editorial) {
+              body.copy[k] = body["copy-" + k];
+              delete body["copy-" + k];
+            }
+          }
           body.schedule =
             key === "a-propos"
               ? new FormData(form).getAll("schedule")
@@ -872,7 +944,336 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
     page.onchange = lang.onchange = load;
     return load();
   }
+  const statuses = {
+    pending: "En attente",
+    read: "Lu",
+    resolved: "Traité",
+    accepted: "Accepté",
+    rescheduled: "Reporté",
+    refused: "Refusé",
+  };
+  async function inbox(root, area, page = 1) {
+    const rows = await request("/admin/inbox/" + area + "?page=" + page);
+    root.replaceChildren();
+    if (!rows.length) root.append(make("p", "Aucune demande reçue."));
+    for (const row of rows.slice(0, 20)) {
+      const d = row.body,
+        panel = card(
+          root,
+          d.name + " · " + (d.title || d.subject),
+          date(row.created_at) + " · " + statuses[row.state],
+        );
+      panel.append(
+        make(
+          "p",
+          [
+            d.email,
+            d.phone,
+            d.requestType,
+            d.date,
+            d.preferredDate,
+            d.preferredTime,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+        make("p", d.message || ""),
+      );
+      if (row.replacement)
+        panel.append(
+          make(
+            "p",
+            "Nouvelle date · " +
+              row.replacement.replace("T", " ") +
+              " (Kinshasa)",
+          ),
+        );
+      if (!can("edit")) continue;
+      const form = make("form"),
+        keys =
+          area === "mailbox"
+            ? ["pending", "read", "resolved"]
+            : ["pending", "accepted", "rescheduled", "refused"];
+      const select = field(
+        form,
+        "Traitement",
+        "state",
+        "select",
+        Object.fromEntries(keys.map((k) => [k, statuses[k]])),
+      );
+      select.value = row.state;
+      const next = field(
+        form,
+        "Report · heure de Kinshasa",
+        "replacement",
+        "datetime-local",
+      );
+      next.value = row.replacement || "";
+      select.onchange = () => {
+        next.required = select.value === "rescheduled";
+        next.parentElement.hidden = !next.required;
+      };
+      select.onchange();
+      action(form, "Enregistrer la décision", async (data) => {
+        await request("/admin/inbox/" + area + "/" + row.id, "PATCH", data);
+        await inbox(root, area, page);
+      });
+      panel.append(form);
+    }
+    pager(root, page, rows.length > 20, (n) => run(() => inbox(root, area, n)));
+  }
+  async function places(root) {
+    const rows = await request("/locations");
+    root.replaceChildren();
+    for (const item of rows) {
+      const form = make("form", "", "panel");
+      form.append(
+        make(
+          "h3",
+          new Intl.DisplayNames("fr", { type: "region" }).of(item.code),
+        ),
+      );
+      field(form, "Informations publiques", "note").value = item.note;
+      const confirmed = field(
+        form,
+        "Implantation confirmée",
+        "confirmed",
+        "checkbox",
+      );
+      confirmed.checked = !!item.confirmed;
+      if (can("publish") && can("edit"))
+        action(form, "Publier", (data) =>
+          request("/admin/locations/" + item.code, "PUT", {
+            ...data,
+            confirmed: confirmed.checked,
+          }),
+        );
+      root.append(form);
+    }
+  }
+  const frequencies = {
+    once: "Ponctuel ou à préciser",
+    weekly: "Hebdomadaire",
+    monthly: "Mensuel",
+    quarterly: "Trimestriel",
+    annual: "Annuel",
+  };
+  async function calendar(root) {
+    const rows = await request("/admin/programs");
+    root.replaceChildren();
+    function editor(p = {}) {
+      const form = make("form", "", "panel program-form");
+      form.append(
+        make("h2", p.id ? "Modifier le programme" : "Créer un événement"),
+      );
+      const states = { draft: "Brouillon" };
+      if (can("publish")) states.published = "Publié";
+      if (can("archive")) states.archived = "Archivé";
+      field(form, "État", "status", "select", states).value =
+        p.status || "draft";
+      for (const [key, label, type, values] of [
+        ["title", "Nom"],
+        ["description", "Description", "textarea"],
+        ["frequency", "Récurrence", "select", frequencies],
+        ["day", "Première date confirmée", "date"],
+        ["start", "Début · Kinshasa", "time"],
+        ["end", "Fin · Kinshasa", "time"],
+        ["place", "Lieu"],
+        ["speakers", "Intervenants"],
+        ["zoom", "Lien Zoom officiel", "url"],
+        [
+          "reminder",
+          "Rappel sur le tableau de bord · minutes avant le début (0 = aucun)",
+          "number",
+        ],
+      ]) {
+        const input = field(form, label, key, type, values);
+        input.value =
+          p[key] ??
+          (key === "frequency" ? "once" : key === "reminder" ? 0 : "");
+        input.required = ["title", "description"].includes(key);
+        if (key === "reminder") {
+          input.min = 0;
+          input.max = 43200;
+        }
+      }
+      const languages = make("details");
+      languages.append(make("summary", "Traductions · EN / 中文 / हिन्दी"));
+      for (const lang of ["en", "zh", "hi"])
+        for (const key of ["title", "description"]) {
+          const f = field(
+            languages,
+            lang.toUpperCase() +
+              " · " +
+              (key === "title" ? "Nom" : "Description"),
+            lang + "-" + key,
+            key === "title" ? "text" : "textarea",
+          );
+          f.value = p.translations?.[lang]?.[key] || "";
+        }
+      form.append(languages);
+      const reg = field(
+        form,
+        "Ouvrir les inscriptions",
+        "registration",
+        "checkbox",
+      );
+      reg.checked = !!p.registration;
+      const photos = [...(p.photos || [])],
+        strip = make("div");
+      function draw() {
+        strip.replaceChildren();
+        photos.forEach((src, i) => {
+          const img = make("img");
+          img.src = src;
+          img.alt = i ? "Photo" : "Affiche";
+          strip.append(
+            img,
+            button("Retirer " + (i ? "la photo" : "l’affiche"), () => {
+              photos.splice(i, 1);
+              draw();
+            }),
+          );
+        });
+      }
+      draw();
+      form.append(strip);
+      if (can("create")) {
+        const file = field(
+          form,
+          "Affiche en premier, puis photos · 8 maximum",
+          "files",
+          "file",
+        );
+        file.multiple = true;
+        file.accept = "image/png,image/jpeg,image/webp";
+        file.onchange = () =>
+          run(async () => {
+            form.inert = true;
+            try {
+              if (photos.length + file.files.length > 8) throw Error();
+              for (const f of file.files) photos.push(await upload(f));
+            } finally {
+              form.inert = false;
+              file.value = "";
+              draw();
+            }
+          });
+      }
+      action(form, "Enregistrer le programme", async (data) => {
+        delete data.files;
+        data.translations = {};
+        for (const lang of ["en", "zh", "hi"]) {
+          const title = data[lang + "-title"],
+            description = data[lang + "-description"];
+          data.translations[lang] = { title, description };
+          delete data[lang + "-title"];
+          delete data[lang + "-description"];
+        }
+        await request(
+          "/admin/programs" + (p.id ? "/" + p.id : ""),
+          p.id ? "PUT" : "POST",
+          {
+            ...data,
+            registration: reg.checked,
+            photos,
+            reminder: Number(data.reminder),
+          },
+        );
+        await calendar(root);
+      });
+      form.append(button("Annuler", () => run(() => calendar(root))));
+      root.replaceChildren(form);
+      form.scrollIntoView();
+    }
+    if (can("create"))
+      root.append(button("＋ Nouvel événement", () => editor(), "gold-button"));
+    root.append(
+      button(
+        "Inscriptions reçues",
+        () => run(() => inbox(root, "programs")),
+        "secondary-button",
+      ),
+    );
+    for (const p of rows) {
+      const panel = card(
+        root,
+        p.title,
+        { draft: "Brouillon", published: "Publié", archived: "Archivé" }[
+          p.status
+        ] +
+          " · " +
+          frequencies[p.frequency] +
+          " · " +
+          (p.slot.date || "Date à confirmer"),
+      );
+      if (
+        can("edit") &&
+        (p.status !== "published" || can("publish")) &&
+        (p.status !== "archived" || can("archive"))
+      )
+        panel.append(button("Modifier", () => editor(p)));
+      if (can("delete") && p.status === "archived")
+        panel.append(
+          button("Supprimer", () =>
+            run(async () => {
+              if (!confirm("Supprimer définitivement ce programme ?")) return;
+              await request("/admin/programs/" + p.id, "DELETE");
+              await calendar(root);
+            }),
+          ),
+        );
+    }
+  }
+  const profile = make("form", "", "panel");
+  const display = field(
+    profile,
+    "Nom affiché · identifiant de connexion inchangé",
+    "name",
+  );
+  display.value = me.display_name || me.name;
+  action(profile, "Enregistrer le nom", async (data) => {
+    await request("/admin/profile", "PUT", data);
+    $("profile").textContent = data.name + " · " + me.label;
+  });
+  $("section-settings").prepend(profile);
+  if (can("programs")) {
+    const area = make("div");
+    $("section-dashboard").querySelector("h1").after(area);
+    const reminders = async () => {
+      const rows = await request("/admin/programs");
+      area.replaceChildren();
+      for (const p of rows)
+        if (
+          p.status === "published" &&
+          p.reminder &&
+          p.slot.phase === "upcoming" &&
+          p.slot.start - Date.now() <= p.reminder * 60000
+        )
+          card(
+            area,
+            "Rappel · " + p.title,
+            p.slot.date + " · " + p.start + " · Kinshasa",
+          );
+      $("program-count").textContent = rows.filter(
+        (p) => p.status === "published",
+      ).length;
+    };
+    reminders().catch(() => {});
+    setInterval(() => {
+      if (!document.hidden) reminders().catch(() => {});
+    }, 60000);
+    window.addEventListener("program-update", () =>
+      reminders().catch(() => {}),
+    );
+  } else $("program-count").parentElement.hidden = true;
   const views = {
+    mailbox: (r) => inbox(r, "mailbox"),
+    appointments: (r) => inbox(r, "appointments"),
+    programs: calendar,
+    locations: places,
+    hours: (r) => pages(r, "a-propos"),
+
     accounts,
     roles,
     history: historyView,
@@ -884,6 +1285,10 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
   };
   document.addEventListener("section", (event) => {
     const view = views[event.detail];
-    if (view) run(() => view($("view-" + event.detail)));
+    if (view) {
+      const root = $("view-" + event.detail);
+      if (root) root.replaceChildren();
+      run(() => view(root));
+    }
   });
 }

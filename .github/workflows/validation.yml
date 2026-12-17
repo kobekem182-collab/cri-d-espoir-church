@@ -18,3 +18,4 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
           TEST_BUILD=1 python tests/browser.py
+          TEST_BUILD=1 python tests/community.py

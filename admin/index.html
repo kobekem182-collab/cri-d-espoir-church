@@ -77,7 +77,7 @@
           <button class="nav-item" data-section="events">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" /></svg
-            >Événements
+            >Publications événementielles
           </button>
           <p class="menu-label">Communication</p>
           <button class="nav-item" data-section="publishing">
@@ -148,14 +148,14 @@
             <nav class="shortcuts">
 <a href="/" target="_blank" rel="noopener">Voir le site principal →</a>
 <a href="/#gallery" target="_blank" rel="noopener">Galerie</a>
-<a href="/#events" target="_blank" rel="noopener">Événements</a>
+<a href="/pages/evenements.html" target="_blank" rel="noopener">Événements</a>
 <a href="/pages/medias.html" target="_blank" rel="noopener">Médias</a>
 </nav>
 <p id="service-line"></p>
 <div class="shortcuts">
 <button data-go="publishing" data-category="announcements">＋ Communiqué</button>
 <button data-go="publishing" data-category="news" id="photo-shortcut">＋ Photo</button>
-<button data-go="publishing" data-category="events">＋ Événement</button></div>
+<button id="new-program">＋ Événement</button></div>
 <details id="slider-editor" hidden></details>
 <div id="recent" hidden></div>
             <div id="shift-overview" hidden>
@@ -201,7 +201,7 @@
               </article>
             </div>
 
-            <div id="overview" class="stats-grid"></div><div id="live-posts"></div>
+            <div class="stat-card"><span>Programmes publiés</span><strong id="program-count">—</strong></div><div id="overview" class="stats-grid"></div><div id="live-posts"></div>
 <p class="notice sync-status">
               <span id="sync" role="status"></span>
               <span id="legacy"></span>

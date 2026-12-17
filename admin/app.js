@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     videos: "Vidéos et TV/Direct",
     youth: "Jeunesse",
     news: "Actualités",
-    events: "Événements",
+    events: "Publications événementielles",
     pastor: "Pasteur et enseignements",
     testimonies: "Témoignages",
     departments: "Départements",
@@ -350,7 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       for (const [key, label] of Object.entries({
         announcements: "Communiqués",
-        events: "Événements",
+        events: "Publications événementielles",
         videos: "Vidéos",
         podcasts: "Podcasts",
       }))
@@ -451,7 +451,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function openDashboard(account) {
     me = account;
+    $("#new-program").hidden = !can("programs");
+    $("#new-program").onclick = () => showSection("programs");
     startControl({
+      upload,
       request,
       me,
       showSection,
@@ -471,9 +474,11 @@ document.addEventListener("DOMContentLoaded", () => {
     adminApp.hidden = false;
     showSection("dashboard");
     if (can("attendance")) startAttendance(request, showSection);
-    if (!can("read") && !can("members")) return;
+    if (!can("read") && !can("members") && !can("programs")) return;
     const events = new EventSource("/api/v1/events");
     events.onmessage = (event) => {
+      if (JSON.parse(event.data).topic === "programs")
+        window.dispatchEvent(new Event("program-update"));
       if (JSON.parse(event.data).topic === "stats") events.onopen();
     };
     events.onopen = () =>

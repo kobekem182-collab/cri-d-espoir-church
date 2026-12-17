@@ -737,3 +737,12 @@ summary {
 #dest input,#options input{width:18px;height:18px;accent-color:#eac16e;margin:0}
 #options [hidden]{display:none}
 #section-publishing,#publication-form,#dest,.editor-grid label{min-width:0}
+.program-form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.program-form h2,.program-form label:has(textarea),.program-form>div{grid-column:1/-1}
+.program-form img{width:150px;vertical-align:middle}
+.program-form *,#view-programs *,#view-locations *{min-width:0;overflow-wrap:anywhere}
+.program-form textarea{min-height:120px}
+.login-screen{background:radial-gradient(ellipse at 65% 0%,#252116,#000 58%)}
+.login-card{border:1px solid #6e5429;border-radius:28px;box-shadow:0 28px 75px #0009}
+.login-card .church-logo{border-radius:50%;outline:1px solid #d3ad63;outline-offset:6px}
+.login-card input{font-size:16px;min-height:48px}
