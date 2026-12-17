@@ -8,19 +8,13 @@ if (name || hash) {
   if (!name || name.length > 100 || !/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(hash))
     throw Error("Configuration administrateur incomplète");
   transaction(() => {
-    const user = db
-      .prepare("SELECT * FROM administrators WHERE name=?")
-      .get(name);
-    if (!user)
-      db.prepare(
-        "INSERT INTO administrators(name,password_hash,role) VALUES(?,?,'admin')",
-      ).run(name, hash);
-    else if (user.password_hash !== hash) {
-      db.prepare("DELETE FROM sessions WHERE admin=?").run(user.id);
-      db.prepare(
-        "UPDATE administrators SET password_hash=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
-      ).run(hash, user.id);
-      log(user.id, "password-rotation");
+    if (!db.prepare("SELECT 1 FROM administrators LIMIT 1").get()) {
+      const account = db
+        .prepare(
+          "INSERT INTO administrators(name,password_hash,role) VALUES(?,?,'admin')",
+        )
+        .run(name, hash);
+      log(account.lastInsertRowid, "accounts.bootstrap");
     }
   });
 }
@@ -40,10 +34,30 @@ function session(req, res, next) {
     req.digest = digest(token.slice(cookie.length + 1));
     req.admin = db
       .prepare(
-        `SELECT a.id,a.name,a.role FROM administrators a JOIN sessions s ON a.id=s.admin
+        `SELECT a.id,a.name,a.role,s.connection_id FROM administrators a JOIN sessions s ON a.id=s.admin
       WHERE s.digest=? AND s.expires>unixepoch() AND a.active=1`,
       )
       .get(req.digest);
+    if (req.admin) {
+      const a = req.admin;
+      a.permissions = db
+        .prepare("SELECT permission FROM grants WHERE role=?")
+        .all(a.role)
+        .map((x) => x.permission);
+      a.scopes = db
+        .prepare("SELECT category FROM scopes WHERE role=?")
+        .all(a.role)
+        .map((x) => x.category);
+      a.label = db
+        .prepare("SELECT label FROM roles WHERE id=?")
+        .get(a.role).label;
+      if (
+        !["/events", "/publications", "/health", "/push/key"].includes(req.path)
+      )
+        db.prepare(
+          "UPDATE connections SET last_seen=CURRENT_TIMESTAMP WHERE id=?",
+        ).run(a.connection_id);
+    }
   }
   next();
 }
@@ -66,26 +80,52 @@ async function login(req, res) {
     })
     .parse(req.body);
   const user = db
-    .prepare("SELECT * FROM administrators WHERE name=? AND active=1")
+    .prepare("SELECT * FROM administrators WHERE name=?")
     .get(input.name);
-  if (!(await verify(input.password, user?.password_hash)) || !user) {
-    log(user?.id || null, "denied");
+  if (
+    !(await verify(input.password, user?.password_hash)) ||
+    !user?.active ||
+    user.mfa_required ||
+    !db
+      .prepare(
+        "SELECT id FROM administrators WHERE id=? AND active=1 AND password_hash=?",
+      )
+      .get(user.id, user.password_hash)
+  ) {
+    db.prepare(
+      "INSERT INTO connections(admin,actor,role,status,ended) VALUES(?,?,?,'failed',CURRENT_TIMESTAMP)",
+    ).run(user?.id ?? null, user?.name ?? null, user?.role ?? null);
+    log(user?.id ?? null, "denied", null, "auth", "failed");
     return res.sendStatus(401);
   }
   const token = randomBytes(32).toString("hex");
-  db.prepare("INSERT INTO sessions VALUES(?,?,unixepoch()+28800)").run(
-    digest(token),
-    user.id,
-  );
-  log(user.id, "login");
+  transaction(() => {
+    if (req.digest)
+      db.prepare("DELETE FROM sessions WHERE digest=?").run(req.digest);
+    const c = db
+      .prepare(
+        "INSERT INTO connections(admin,actor,role,status,expires) VALUES(?,?,?,'active',unixepoch()+28800)",
+      )
+      .run(user.id, user.name, user.role);
+    db.prepare(
+      "INSERT INTO sessions(digest,admin,expires,connection_id) VALUES(?,?,unixepoch()+28800,?)",
+    ).run(digest(token), user.id, c.lastInsertRowid);
+    db.prepare(
+      "UPDATE administrators SET last_login=CURRENT_TIMESTAMP WHERE id=?",
+    ).run(user.id);
+    log(user.id, "login", String(c.lastInsertRowid), "auth");
+  });
   res
     .cookie(cookie, token, { ...options, maxAge: 28800000 })
     .json({ name: user.name, role: user.role });
 }
 function logout(req, res) {
   if (req.admin) {
+    db.prepare(
+      "UPDATE connections SET ended=CURRENT_TIMESTAMP,status='logout' WHERE id=?",
+    ).run(req.admin.connection_id);
     db.prepare("DELETE FROM sessions WHERE digest=?").run(req.digest);
-    log(req.admin.id, "logout");
+    log(req.admin.id, "logout", String(req.admin.connection_id), "auth");
   }
   res.clearCookie(cookie, options).sendStatus(204);
 }

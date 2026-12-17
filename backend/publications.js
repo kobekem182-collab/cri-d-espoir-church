@@ -5,12 +5,38 @@ const { emit } = require("./events");
 function decode({ author, ...row }) {
   return { ...row, translations: JSON.parse(row.translations) };
 }
+function scope(req) {
+  return req.publicOnly || req.admin.scopes.includes("*")
+    ? null
+    : JSON.stringify(req.admin.scopes);
+}
+function allowed(req, category) {
+  return !scope(req) || req.admin.scopes.includes(category);
+}
+function stats(req, res) {
+  const filter = scope(req);
+  res.json(
+    db
+      .prepare(
+        "SELECT status,count(*) total FROM publications WHERE (? IS NULL OR category IN (SELECT value FROM json_each(?))) GROUP BY status",
+      )
+      .all(filter, filter),
+  );
+}
 function list(req, res) {
   const { page, limit, q, status, category } = query.parse(req.query);
   const filter =
-    " FROM publications WHERE (? IS NULL OR status=?) AND (? IS NULL OR category=?) AND instr(lower(translations),lower(?))>0";
+    " FROM publications WHERE (? IS NULL OR category IN (SELECT value FROM json_each(?))) AND (? IS NULL OR status=?) AND (? IS NULL OR category=?) AND instr(lower(translations),lower(?))>0";
   const state = req.publicOnly ? "published" : status || null;
-  const args = [state, state, category || null, category || null, q];
+  const args = [
+    scope(req),
+    scope(req),
+    state,
+    state,
+    category || null,
+    category || null,
+    q,
+  ];
   const items = db
     .prepare(
       "SELECT *" + filter + " ORDER BY updatedAt DESC,id LIMIT ? OFFSET ?",
@@ -23,12 +49,19 @@ function find(req, res, next) {
   req.row = db
     .prepare("SELECT * FROM publications WHERE id=?")
     .get(req.params.id);
-  if (!req.row) return res.sendStatus(404);
+  if (!req.row || !allowed(req, req.row.category)) return res.sendStatus(404);
   next();
 }
 function save(req, res) {
   const old = req.row;
   const data = publication.parse(req.body);
+  const has = (p) => req.admin.permissions.includes(p);
+  if (
+    !allowed(req, data.category) ||
+    ([data.status, old?.status].includes("published") && !has("publish")) ||
+    ([data.status, old?.status].includes("archived") && !has("archive"))
+  )
+    return res.sendStatus(403);
   const id = old?.id || randomUUID();
   const now = new Date().toISOString();
   transaction(() => {
@@ -46,7 +79,14 @@ function save(req, res) {
       now,
       now,
     );
-    log(req.admin.id, old ? "update" : "create", id);
+    log(
+      req.admin.id,
+      old ? "publications.update" : "publications.create",
+      id,
+      data.category,
+    );
+    if (old?.status !== data.status)
+      log(req.admin.id, "status." + data.status, id, data.category);
   });
   emit("publications");
   emit("stats");
@@ -55,6 +95,11 @@ function save(req, res) {
     .json({ id, ...data, createdAt: old?.createdAt || now, updatedAt: now });
 }
 function remove(req, res) {
+  if (
+    req.row.status === "published" &&
+    !req.admin.permissions.includes("publish")
+  )
+    return res.sendStatus(403);
   transaction(() => {
     db.prepare("DELETE FROM publications WHERE id=?").run(req.row.id);
     log(req.admin.id, "delete", req.row.id);
@@ -63,4 +108,4 @@ function remove(req, res) {
   emit("stats");
   res.sendStatus(204);
 }
-module.exports = { list, find, save, remove, decode };
+module.exports = { stats, list, find, save, remove, decode };

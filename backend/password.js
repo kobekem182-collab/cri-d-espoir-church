@@ -18,7 +18,7 @@ if (require.main === module) {
   const password = require("node:fs")
     .readFileSync(0, "utf8")
     .replace(/\r?\n$/, "");
-  if (password.length < 14 || password.length > 256)
+  if (password.trim().length < 14 || password.length > 256)
     throw Error("14 à 256 caractères requis");
   hash(password).then(console.log);
 }

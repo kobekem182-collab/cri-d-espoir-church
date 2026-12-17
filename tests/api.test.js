@@ -136,41 +136,137 @@ test("API, séparation des accès et restauration", async (t) => {
   await call(url, 204, undefined, "DELETE");
   await call(url, 404);
   const staff = "/admin/attendance";
-  const visit = {
-    person: "Exemple A",
+  const checkin = await call("/attendance", 200, {
+    action: "arrival",
+    kind: "visitor",
     grade: "Protocole",
-    arrival: "2025-01-01T09:15",
-  };
-  const checkin = await call(staff, 201, visit);
-  await call(staff, 409, visit);
-  await call(
-    staff + "/" + checkin.id,
-    400,
-    { departure: "2025-01-01T08:30" },
-    "PATCH",
-  );
-  await call(
-    staff + "/" + checkin.id,
-    200,
-    { departure: "2025-01-01T12:10" },
-    "PATCH",
-  );
-  await call(
-    staff + "/" + checkin.id,
-    409,
-    { departure: "2025-01-01T12:30" },
-    "PATCH",
-  );
-  assert.equal(
-    (await call(staff + "?date=2025-01-01")).items[0].departure,
-    "2025-01-01T12:10",
-  );
-  await call(staff, 201, {
-    ...visit,
-    grade: "Ouvriers",
-    arrival: "2025-01-01T13:00",
+    person: "Visiteur test",
   });
+  assert.match(checkin.code, /^[0-9A-F]{12}$/);
+  const departure = { action: "departure", code: checkin.code };
+  await call("/attendance", 200, departure);
+  await call("/attendance", 400, departure);
+  assert.ok((await call(staff)).items[0].departure);
+  await call(staff, 404, {});
+  await call("/registrations", 204, {
+    kind: "visitor",
+    fullName: "Exemple Test",
+    visitType: "first",
+    followUp: "no",
+  });
+  assert.equal((await call("/admin/requests")).items.length, 1);
+  const page = {
+    title: "Titre",
+    description: "Description",
+    photo: "",
+    video: "",
+    schedule: ["", "", "", "", ""],
+    contact: "",
+  };
+  await call("/admin/pages/home/fr", 204, page, "PUT");
+  assert.deepEqual((await call("/pages/home")).fr, page);
+  const newRole = await call("/roles", 200, {
+    label: "Relecture",
+    permissions: ["read"],
+    scopes: ["news"],
+  });
+  await call(
+    "/roles/" + newRole.id,
+    200,
+    { label: "Lecture", permissions: ["read"], scopes: ["news"] },
+    "PUT",
+  );
+  await call("/roles", 400, {
+    label: "Essai",
+    permissions: ["manage"],
+    scopes: [],
+  });
+  const privateDraft = await call(path, 201, { ...draft, category: "youth" });
+  const first = cookie;
+  const other = { name: "Compte temporaire", password: randomUUID() };
+  await call("/administrators", 204, { ...other, role: newRole.id });
+  const accounts = await call("/administrators");
+  assert.ok(!JSON.stringify(accounts).includes("password"));
+  const target =
+    "/administrators/" + accounts.find((a) => a.name === other.name).id;
+  cookie = "";
+  assert.ok(
+    !(await (await fetch(root + "/admin/")).text()).includes(
+      "section-dashboard",
+    ),
+  );
+  await call(staff, 401);
+  await call("/auth/login", 200, other);
+  await call(path);
+  assert.equal(
+    (await call(path)).items.some((row) => row.id === privateDraft.id),
+    false,
+  );
+  await call(path + "/" + privateDraft.id, 404);
+  await call(path, 403, draft);
+  await call("/admin/pages/home/fr", 403, page, "PUT");
+  await call("/administrators", 403);
+  await call("/admin/requests", 403);
+  await call("/audit/export", 403);
+  const second = cookie;
+  cookie = first;
+  await call(target, 204, { revoke: true }, "PATCH");
+  cookie = second;
+  await call("/auth/me", 401);
+  cookie = first;
+  await call(target, 204, { role: "protocol" }, "PATCH");
+  cookie = ""; // Separate browser for the protocol account.
+  await call("/auth/login", 200, other);
+  await call(staff);
+  await call("/admin/requests");
+  await call(path, 403);
+  await call("/audit", 403);
+  const protocolSession = cookie;
+  cookie = first;
+  await call(target, 204, { active: false }, "PATCH");
+  cookie = protocolSession;
+  await call("/auth/me", 401);
+  cookie = first;
+  await call("/auth/login", 401, other);
+  await call(target, 204, { password: randomUUID() }, "PATCH");
+  assert.ok(
+    (await call("/audit/connections")).some((c) => c.status === "revoked"),
+  );
+  for (const period of ["day", "week", "month", "quarter", "year"]) {
+    const report = await call(
+      "/audit?module=accounts&actor=test&role=admin&action=create&period=" +
+        period,
+    );
+    assert.equal(report.stats.total, 1);
+  }
+  const csv = await fetch(root + "/api/v1/audit/export", {
+    headers: { cookie },
+  });
+  assert.match(await csv.text(), /accounts.create/);
   const { db } = require("../backend/database");
+  const recovery = randomUUID();
+  execFileSync(process.execPath, ["backend/recover.js", "test"], {
+    input: recovery,
+  });
+  await call("/auth/me", 401);
+  await call("/auth/login", 200, { name: "test", password: recovery });
+  db.prepare("UPDATE sessions SET expires=unixepoch()-1").run();
+  await call("/auth/me", 401);
+  await call("/auth/login", 200, { name: "test", password: recovery });
+  assert.ok(
+    (await call("/audit/connections")).some((c) => c.status === "expired"),
+  );
+  await call(
+    "/administrators/" + accounts.find((a) => a.name === "test").id,
+    403,
+    { active: false },
+    "PATCH",
+  );
+  await call("/auth/logout", 403, {}, "POST", "https://invalid.example");
+  assert.throws(() => db.exec("DELETE FROM audit"));
+  assert.throws(() => db.exec("UPDATE audit SET actor=NULL"));
+  assert.equal((await call("/audit/connections?date=2000-01-01")).length, 0);
+  assert.equal((await call("/audit?date=2000-01-01")).stats.total, 0);
   db.prepare("UPDATE administrators SET role=? WHERE name=?").run(
     "editor",
     "test",
@@ -183,4 +279,7 @@ test("API, séparation des accès et restauration", async (t) => {
   await call("/auth/logout", 204, {});
   cookie = old;
   await call(path, 401);
+  for (let i = 0; i < 6; i++)
+    await call("/auth/login", 401, { name: "test", password: "incorrect" });
+  await call("/auth/login", 429, { name: "test", password: "incorrect" });
 });

@@ -31,6 +31,20 @@ app.use((req, res, next) => {
   next();
 });
 app.use("/api/v1", express.json({ limit: "256kb" }), api);
+const { session } = require("./backend/auth");
+app.use("/admin", session, (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  if (req.originalUrl.split("?")[0] === "/admin")
+    return res.redirect("/admin/");
+  if (
+    req.admin ||
+    ["/style.css", "/login.js", "/login.html"].includes(req.path)
+  )
+    return next();
+  if (["/", "/index.html"].includes(req.path))
+    return res.sendFile("admin/login.html", { root: __dirname });
+  return res.sendStatus(401);
+});
 for (const dir of ["admin", "pages", "images", "icons"]) {
   app.use(
     "/" + dir,

@@ -30,16 +30,34 @@ for (const name of fs.readdirSync(dir).sort()) {
     db.prepare("INSERT INTO migrations(name) VALUES(?)").run(name);
   });
 }
-function log(admin, action, target = null) {
-  db.prepare("INSERT INTO audit(admin,action,target) VALUES(?,?,?)").run(
+function log(
+  admin,
+  action,
+  target = null,
+  module = action.split(".")[0],
+  result = "ok",
+) {
+  const who = admin
+    ? db.prepare("SELECT name,role FROM administrators WHERE id=?").get(admin)
+    : null;
+  db.prepare(
+    "INSERT INTO audit(admin,actor,role,module,action,target,result) VALUES(?,?,?,?,?,?,?)",
+  ).run(
     admin,
+    who?.name ?? null,
+    who?.role ?? null,
+    module,
     action,
     target,
+    result,
   );
 }
 function purge() {
   db.exec(`DELETE FROM sessions WHERE expires<=unixepoch();
-    DELETE FROM audit WHERE created_at < datetime('now','-90 days');
+    DELETE FROM connections WHERE started < datetime('now','-400 days');
+    DELETE FROM public_visits WHERE created_at < datetime('now','-90 days');
+    DELETE FROM requests WHERE created_at < datetime('now','-90 days');
+    DELETE FROM audit WHERE created_at < datetime('now','-400 days');
     DELETE FROM push_subscriptions WHERE updated_at < datetime('now','-365 days')`);
 }
 purge();

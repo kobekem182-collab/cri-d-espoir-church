@@ -52,7 +52,7 @@ async function send(req, res) {
     })
     .parse(req.body);
   const result = { accepted: 0, failed: 0 };
-  log(req.admin.id, "push", message.topic);
+  log(req.admin.id, "notifications.request", message.topic);
   db.prepare("INSERT INTO notifications(topic,title,status) VALUES(?,?,?)").run(
     message.topic,
     message.title,
@@ -78,6 +78,8 @@ async function send(req, res) {
         );
     }
   }
+  if (result.accepted)
+    log(req.admin.id, "notifications.accepted", String(result.accepted));
   res.json(result);
 }
 module.exports = { enabled, key, subscribe, unsubscribe, send };

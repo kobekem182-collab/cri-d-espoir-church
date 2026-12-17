@@ -1,6 +1,6 @@
 const { z } = require("zod");
 const category = z.enum(
-  "library podcasts videos youth news events pastor testimonies departments home".split(
+  "library podcasts videos youth news events pastor testimonies departments home announcements music".split(
     " ",
   ),
 );
@@ -38,4 +38,4 @@ const publication = z
       p.status !== "published" ||
       Object.values(p.translations).every((e) => e.title && e.body),
   );
-module.exports = { publication, query, pagination };
+module.exports = { publication, query, pagination, category };
