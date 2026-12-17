@@ -1,6 +1,8 @@
 # cri-d'espoir-church
 site officiel du centre missionnaire cri d'espoir church
 
+[Mission 05 · Partie 1 — Pages, événements, rendez-vous et mise à jour Termux](docs/mission-05-1/README.md)
+
 [Bloc 04 · Accueil, publications et démarrage Termux](docs/bloc-04/README.md)
 
 [Déploiement GitHub et Vercel](docs/vercel/README.md)
