@@ -33,10 +33,10 @@
             <path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 2V1" />
           </svg>
         </button>
-        <a href="../index.html" class="back-to-site"
+        <a href="/" target="_blank" rel="noopener" class="back-to-site"
           ><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z" /></svg
-          >Retour à l’accueil</a
+          >Voir le site principal</a
         ><button id="logout-button" class="logout-button">Déconnexion</button>
       </header>
 
@@ -145,7 +145,19 @@
           <section id="section-dashboard" class="content-section">
             <p class="eyebrow">VUE GÉNÉRALE</p>
             <h1>Tableau de bord</h1>
-            <div id="recent" hidden></div>
+            <nav class="shortcuts">
+<a href="/" target="_blank" rel="noopener">Voir le site principal →</a>
+<a href="/#gallery" target="_blank" rel="noopener">Galerie</a>
+<a href="/#events" target="_blank" rel="noopener">Événements</a>
+<a href="/pages/medias.html" target="_blank" rel="noopener">Médias</a>
+</nav>
+<p id="service-line"></p>
+<div class="shortcuts">
+<button data-go="publishing" data-category="announcements">＋ Communiqué</button>
+<button data-go="publishing" data-category="news" id="photo-shortcut">＋ Photo</button>
+<button data-go="publishing" data-category="events">＋ Événement</button></div>
+<details id="slider-editor" hidden></details>
+<div id="recent" hidden></div>
             <div id="shift-overview" hidden>
               <div class="hero-line">
                 <div>
@@ -189,7 +201,8 @@
               </article>
             </div>
 
-            <p class="notice sync-status">
+            <div id="overview" class="stats-grid"></div><div id="live-posts"></div>
+<p class="notice sync-status">
               <span id="sync" role="status"></span>
               <span id="legacy"></span>
             </p>
@@ -226,11 +239,21 @@
                 <option value="archived">Archivé</option>
               </select>
 
+<div class="editor-grid">
+<label>Auteur public<input id="author" maxlength="100" placeholder="Cri d’Espoir Church"></label>
+<label>Publication · Kinshasa<input id="when" type="datetime-local"></label>
+<label>Date de l’événement<input id="eventDate" type="date"></label>
+<label>Ajouter des photographies<input id="pictures" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+</div>
+<div id="thumbs"></div>
+<fieldset id="dest"><legend>Diffuser sur</legend></fieldset>
+<div id="options"><label><input type="checkbox" id="pin">Épingler</label><label><input type="checkbox" id="comments">Commentaires</label><label><input type="checkbox" id="notify-post">Demander une notification · envoi manuel</label></div>
               <label for="pub-media"
                 >Lien vers une image, un audio ou une vidéo (facultatif)</label
               >
               <input id="pub-media" type="url" placeholder="https://..." />
 
+<label>Contenu commun aux langues<textarea id="content" rows="2"></textarea></label>
               <div class="language-tabs">
                 <button
                   type="button"
@@ -283,11 +306,10 @@
               </div>
 
               <p class="muted">
-                Pour publier, remplissez le titre et la description dans les
-                quatre langues. Les brouillons peuvent rester incomplets.
+                Renseignez le titre et la description dans au moins une langue. Les brouillons peuvent rester incomplets.
               </p>
 
-              <div class="form-actions">
+              <div id="editor-actions"></div><div class="form-actions">
                 <button type="submit" class="gold-button">
                   Enregistrer la publication
                 </button>
@@ -308,7 +330,7 @@
             <div id="preview-panel" class="preview-panel" hidden>
               <h2>Prévisualisation</h2>
               <h3 id="preview-title"></h3>
-              <p id="preview-body"></p>
+              <p id="preview-body"></p><div id="preview-pictures"></div>
               <a
                 id="preview-media"
                 target="_blank"
@@ -393,7 +415,7 @@
               <a
                 class="back-to-site"
                 href="../pages/inscription.html#attendanceSection"
-                >Pointage public ↗</a
+                >Pointage public →</a
               >
             </div>
             <div class="filters">

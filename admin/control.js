@@ -168,7 +168,7 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
         "library",
         "testimonies",
       ],
-      ["GENÈSE", "Commentaires", "Galerie", "Dons et projets"],
+      ["GENÈSE", "Modération des commentaires", "Albums", "Dons et projets"],
     ],
     [
       "Médias",
@@ -823,9 +823,9 @@ function startControl({ request, me, showSection, getItems, editPublication }) {
           [
             "École des disciples",
             "Jeûne et prière",
-            "Adoration",
+            "Francophone",
             "Culte bilingue",
-            "Culte des jeunes",
+            "Culte évangélique","Sainte-Cène · premier dimanche",
           ].forEach(
             (title, i) =>
               (field(form, "Horaire · " + title, "schedule").value =

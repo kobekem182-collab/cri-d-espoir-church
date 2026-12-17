@@ -154,3 +154,14 @@ body:has(.is-offline) {
 .church-extra:not(:empty){padding:20px 6%;background:#faf7ef;color:#081c36;overflow-wrap:anywhere;text-align:center}
 .church-extra img{display:block;max-height:420px;max-width:100%;object-fit:contain;margin:0 auto 18px}
 .church-extra a{color:#73501b;text-decoration:underline}
+.edition #church-feed{padding:0}
+.story{border:1px solid #e5dcc9;border-radius:18px;max-width:760px;background:white;padding:22px;margin:18px auto;color:#091d36;overflow-wrap:anywhere;box-shadow:0 8px 36px #0a18350b}
+.story img{width:100%;max-height:540px;object-fit:contain;border-radius:12px;margin:12px auto}
+.story h3{font: bold 27px/1.16 Georgia;margin:18px 0}
+.story p{white-space:pre-wrap}
+.story small{display:flex;align-items:center;gap:12px;color:#636879}
+.story small img{width:38px;margin:0}
+.story button,.story a{display:inline-block;color:#795113;background:#fbf3df;border:none;border-radius:20px;padding:10px 14px;cursor:pointer;margin:10px 6px 0 0;font:600 13px sans-serif}
+.story video{width:100%}
+.story:target{outline:2px solid #cb993e}
+.story{scroll-margin-top:105px}

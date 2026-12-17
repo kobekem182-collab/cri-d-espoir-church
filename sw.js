@@ -1,4 +1,4 @@
-const cacheName = "cri-espoir-public-03-1";
+const cacheName = "cri-espoir-public-04-1";
 const pages = [
   "a-propos",
   "notre-pasteur",
@@ -70,7 +70,10 @@ const clean = (path) =>
   });
 self.addEventListener("install", (event) =>
   event.waitUntil(
-    caches.open(cacheName).then((cache) => cache.addAll(shell.map(clean))),
+    caches
+      .open(cacheName)
+      .then((cache) => cache.addAll(shell.map(clean)))
+      .then(() => self.skipWaiting()),
   ),
 );
 self.addEventListener("activate", (event) =>
@@ -99,9 +102,25 @@ self.addEventListener("fetch", (event) => {
   const path = url.pathname;
   if (assets.has(path)) {
     event.respondWith(
-      caches
-        .open(cacheName)
-        .then(async (cache) => (await cache.match(path)) || fetch(clean(path))),
+      caches.open(cacheName).then(async (cache) => {
+        if (/\.(?:jpeg|jpg|png)$/.test(path))
+          return (await cache.match(path)) || fetch(clean(path));
+        try {
+          const response = await fetch(clean(path), {
+            signal: AbortSignal.timeout(5000),
+          });
+          if (
+            response.ok &&
+            !/no-store|private/.test(
+              response.headers.get("cache-control") || "",
+            )
+          )
+            await cache.put(path, response.clone());
+          return response;
+        } catch (error) {
+          return (await cache.match(path)) || Response.error();
+        }
+      }),
     );
   } else if (req.mode === "navigate" && path.startsWith("/pages/")) {
     event.respondWith(fetch(req).catch(() => caches.match("/offline.html")));

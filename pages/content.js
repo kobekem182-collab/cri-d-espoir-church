@@ -32,7 +32,7 @@
       };
     },
   );
-  const heroPhoto = document.querySelector(".hero-slide");
+  let heroPhoto = document.querySelector(".hero-slide");
   const originalPhoto = heroPhoto?.style.backgroundImage;
   const items = [
     head,
@@ -71,7 +71,18 @@
     });
     extra.replaceChildren();
     phones.forEach((update, i) => update(values.phones?.[i]));
-    if (heroPhoto)
+    if (page === "home") {
+      heroPhoto = document.querySelector(".hero-slide");
+      const detail = {
+        photo: values.photo || "",
+        title: head.textContent,
+        description: description.textContent,
+      };
+      if (values.title) detail.title = values.title;
+      if (values.description) detail.description = values.description;
+      window.dispatchEvent(new CustomEvent("home-copy", { detail }));
+    }
+    if (heroPhoto && page !== "home")
       heroPhoto.style.backgroundImage = values.photo
         ? 'url("' + new URL(values.photo).href + '")'
         : originalPhoto;

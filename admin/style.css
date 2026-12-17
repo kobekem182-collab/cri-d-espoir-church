@@ -721,3 +721,19 @@ summary {
 #view-history .stat-card {
   padding: 15px;
 }
+.shortcuts,#editor-actions,#dest,#options{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.shortcuts a,.shortcuts button,#editor-actions button,#slider-editor button,#thumbs button{font-size:14px;background:#181a1e;color:#f4cb7a;border:1px solid #43403b;border-radius:12px;padding:11px 15px;cursor:pointer}
+.shortcuts a:first-child,#editor-actions button:nth-child(2){background:#f4cb7a;color:#0a0b0d;font-weight:700}
+#service-line{color:#99bfea;font-size:13px;margin:12px 0}
+#overview,#live-posts,#slider-editor{margin-top:20px;overflow-wrap:anywhere}
+#live-posts p{padding:10px 0;border-bottom:1px solid #353535}
+#slider-editor,#dest{padding:16px;border:1px solid #39393c;border-radius:16px}
+#slider-editor summary{cursor:pointer;color:#f2c575}
+#slider-editor>div,.editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:14px 0;align-items:center}
+#slider-editor input,.editor-grid input{min-width:0;width:100%;max-width:100%;font-size:16px}
+#slider-editor img,#thumbs img{width:120px;max-height:92px;object-fit:cover;border-radius:12px;vertical-align:middle}
+#preview-pictures img{width:100%;max-width:540px}
+#dest label,#options label{margin:0;display:flex;gap:8px;align-items:center;font-size:14px}
+#dest input,#options input{width:18px;height:18px;accent-color:#eac16e;margin:0}
+#options [hidden]{display:none}
+#section-publishing,#publication-form,#dest,.editor-grid label{min-width:0}

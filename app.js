@@ -424,10 +424,10 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =====================================================
-     4. DIAPORAMA : LES SIX PHOTOS
+     4. DIAPORAMA : PHOTOS OFFICIELLES
   ===================================================== */
 
-  const slides = Array.from(
+  let slides = Array.from(
     document.querySelectorAll(".hero-slide")
   );
 
@@ -444,7 +444,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (pause) {
     const updatePause = () => {
-      pause.textContent = paused ? "▶︎" : "Ⅱ";
+      pause.textContent = paused ? "▷" : "Ⅱ";
       pause.setAttribute("aria-pressed", String(paused));
     };
     updatePause();
@@ -487,6 +487,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (counter) {
+      window.dispatchEvent(new CustomEvent("slide-change",{detail:currentSlide}));
       const currentNumber = String(currentSlide + 1).padStart(2, "0");
       const totalNumber = String(slides.length).padStart(2, "0");
 
@@ -522,6 +523,7 @@ document.addEventListener("DOMContentLoaded", function () {
     startSlideshow();
   }
 
+  function drawDots(){
   if (dotsContainer && slides.length > 0) {
     dotsContainer.textContent = "";
 
@@ -540,6 +542,12 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  }
+  drawDots();
+  window.addEventListener('slides-ready',()=>{
+    slides=Array.from(document.querySelectorAll('.hero-slide'))
+    drawDots();showSlide(0);startSlideshow()
+  })
   if (previousSlideButton) {
     previousSlideButton.addEventListener("click", function () {
       moveSlide(currentSlide - 1);

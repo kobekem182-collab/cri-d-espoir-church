@@ -53,6 +53,383 @@ document.addEventListener("DOMContentLoaded", () => {
     return response.status === 204 ? null : response.json();
   }
 
+  let photos = [];
+  function element(tag, value = "") {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  }
+  function click(label, handler) {
+    const b = element("button", label);
+    b.type = "button";
+    b.className = "secondary-button";
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await handler();
+      } catch {
+        alert(
+          "Opération non confirmée. Vérifiez les champs, la connexion et vos droits.",
+        );
+      } finally {
+        b.disabled = false;
+      }
+    };
+    return b;
+  }
+  async function upload(file) {
+    if (
+      !file ||
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 15000000
+    )
+      throw Error();
+    const image = await createImageBitmap(file);
+    const canvas = element("canvas"),
+      scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+    canvas.width = image.width * scale;
+    canvas.height = image.height * scale;
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    return (
+      await request("/admin/photos", "POST", {
+        jpeg: canvas.toDataURL("image/jpeg", 0.84).split(",")[1],
+      })
+    ).photo;
+  }
+  function thumbs() {
+    $("#thumbs").replaceChildren(
+      ...photos.map((src, i) => {
+        const row = element("div"),
+          img = element("img");
+        img.src = src;
+        row.append(
+          img,
+          click(i ? "Mettre en couverture" : "Couverture · Retirer", () => {
+            photos.splice(i, 1);
+            if (i) photos.unshift(src);
+            thumbs();
+          }),
+        );
+        if (i)
+          row.append(
+            click("Retirer", () => {
+              photos.splice(i, 1);
+              thumbs();
+            }),
+          );
+        return row;
+      }),
+    );
+  }
+  $("#pictures").onchange = async (e) => {
+    const field = e.target;
+    publicationForm.inert = true;
+    publicationMessage.textContent = "Transfert…";
+    try {
+      if (field.files.length + photos.length > 8) throw Error();
+      for (const file of field.files) photos.push(await upload(file));
+      publicationMessage.textContent =
+        "Photos transférées. Enregistrez la publication.";
+    } catch {
+      publicationMessage.textContent =
+        "Transfert incomplet. Maximum 8 photos JPEG, PNG ou WebP de 15 Mo chacune.";
+    } finally {
+      field.value = "";
+      thumbs();
+      publicationForm.inert = false;
+    }
+  };
+  function details() {
+    const when = $("#when").value;
+    return {
+      author: $("#author").value,
+      photos,
+      content: $("#content").value,
+      event: $("#eventDate").value,
+      date: when ? new Date(when + ":00+01:00").toISOString() : "",
+      destinations: $$("#dest input:checked").map((x) => x.value),
+      comments: $("#comments").checked,
+      pinned: $("#pin").checked,
+      notify: $("#notify-post").checked,
+    };
+  }
+  function populate(d = {}) {
+    photos = [...(d.photos || [])];
+    thumbs();
+    $("#author").value = d.author || "";
+    $("#content").value = d.content || "";
+    $("#eventDate").value = d.event || "";
+    $("#when").value = d.date
+      ? new Date(Date.parse(d.date) + 3600000).toISOString().slice(0, 16)
+      : "";
+    for (const [key, id] of [
+      ["pinned", "pin"],
+      ["comments", "comments"],
+      ["notify", "notify-post"],
+    ])
+      $("#" + id).checked = !!d[key];
+    for (const x of $$("#dest input"))
+      x.checked = (d.destinations || ["home"]).includes(x.value);
+  }
+  function setupEditor() {
+    for (const [value, name, scope] of [
+      ["home", "Accueil"],
+      ["news", "Actualités", "news"],
+      ["youth", "Jeunesse", "youth"],
+      ["media", "Médias", "videos"],
+      ["events", "Événements", "events"],
+      ["gallery", "Galerie"],
+      ["pastor", "Pasteur", "pastor"],
+      ["library", "Bibliothèque", "library"],
+    ]) {
+      if (
+        scope &&
+        !me.scopes.includes("*") &&
+        !me.scopes.includes(scope) &&
+        !(value === "media" && me.scopes.includes("podcasts"))
+      )
+        continue;
+      const label = element("label", name),
+        input = element("input");
+      input.type = "checkbox";
+      input.value = value;
+      input.defaultChecked = value === "home";
+      label.prepend(input);
+      $("#dest").append(label);
+    }
+    $("#notify-post").parentElement.hidden = !can("notify");
+    const actions = $("#editor-actions");
+    function submit(status) {
+      $("#pub-status").value = status;
+      publicationForm.requestSubmit();
+    }
+    actions.append(click("Brouillon", () => submit("draft")));
+    if (can("publish"))
+      actions.append(
+        click("Publier maintenant", () => {
+          $("#when").value = "";
+          submit("published");
+        }),
+        click("Programmer", () => {
+          if (!$("#when").value || Date.parse(details().date) <= Date.now())
+            return alert("Choisissez une date future à Kinshasa.");
+          submit("published");
+        }),
+      );
+    for (const button of $$(".shortcuts [data-category]"))
+      button.hidden =
+        !can("create") ||
+        !$('#pub-category option[value="' + button.dataset.category + '"]');
+    if (can("notify"))
+      $(".shortcuts").append(
+        click("Notification", () => showSection("alerts")),
+      );
+    if (
+      can("pages") &&
+      can("publish") &&
+      can("edit") &&
+      me.scopes.some((s) => ["home", "*"].includes(s))
+    )
+      setupSlider().catch(
+        () => ($("#slider-editor").textContent = "Diaporama indisponible"),
+      );
+  }
+  async function setupSlider() {
+    const root = $("#slider-editor"),
+      slides = await request("/slides");
+    root.hidden = false;
+    function draw() {
+      root.replaceChildren(
+        element(
+          "summary",
+          "Diaporama de l’accueil · " + slides.length + " photos",
+        ),
+      );
+      slides.forEach((slide, i) => {
+        const row = element("div"),
+          img = element("img");
+        img.src = slide.photo;
+        row.append(img);
+        const file = element("input");
+        file.type = "file";
+        file.accept = "image/png,image/jpeg,image/webp";
+        file.onchange = async () => {
+          root.inert = true;
+          try {
+            slide.photo = await upload(file.files[0]);
+            draw();
+          } catch {
+            alert("Transfert refusé");
+          } finally {
+            root.inert = false;
+          }
+        };
+        row.append(file);
+        for (const [k, label] of Object.entries({
+          title: "Titre",
+          description: "Description",
+          label: "Bouton",
+          url: "Adresse du bouton (HTTPS ou /pages/…)",
+        })) {
+          const input = element("input");
+          input.value = slide[k];
+          input.placeholder = label;
+          input.ariaLabel = label;
+          input.oninput = () => (slide[k] = input.value);
+          row.append(input);
+        }
+        if (i)
+          row.append(
+            click("↑ Monter", () => {
+              slides.splice(i, 1);
+              slides.splice(i - 1, 0, slide);
+              draw();
+            }),
+          );
+        if (slides.length > 1)
+          row.append(
+            click("Retirer", () => {
+              slides.splice(i, 1);
+              draw();
+            }),
+          );
+        root.append(row);
+      });
+      if (slides.length < 12)
+        root.append(
+          click("Ajouter une photo", () => {
+            slides.push({
+              photo: "/images/eglise-1.jpeg",
+              title: "",
+              description: "",
+              label: "",
+              url: "",
+            });
+            draw();
+          }),
+        );
+      root.append(
+        click("Publier le diaporama", async () => {
+          if (confirm("Mettre en ligne le diaporama ?")) {
+            await request("/admin/slides", "PUT", slides);
+            alert("Diaporama publié.");
+          }
+        }),
+      );
+    }
+    draw();
+  }
+  async function overview() {
+    const [info, health] = await Promise.all([
+      request("/admin/overview"),
+      request("/health"),
+    ]);
+    const metrics = $("#overview");
+    metrics.replaceChildren();
+    function count(label, n) {
+      const box = element("article");
+      box.className = "stat-card";
+      box.append(element("span", label), element("strong", n));
+      metrics.append(box);
+    }
+    if (info.membres != null) {
+      count("Membres enregistrés", info.membres);
+      for (const [kind, name] of [
+        ["newMember", "Demandes · nouveaux"],
+        ["visitor", "Fiches visiteurs"],
+      ])
+        count(name, info.demandes.find((r) => r.kind === kind)?.n || 0);
+    }
+    if (info.notifications != null) count("Notifications", info.notifications);
+    if (can("read")) {
+      const live = publications.filter(
+        (p) =>
+          p.status === "published" &&
+          (!p.details.date || Date.parse(p.details.date) <= Date.now()),
+      );
+      for (const [key, label] of Object.entries({
+        announcements: "Communiqués",
+        events: "Événements",
+        videos: "Vidéos",
+        podcasts: "Podcasts",
+      }))
+        count(label, live.filter((p) => p.category === key).length);
+      count(
+        "Photos publiées",
+        new Set(live.flatMap((p) => p.details.photos || [])).size,
+      );
+      count(
+        "Commentaires publics",
+        live.reduce((n, p) => n + p.commentCount, 0),
+      );
+      const recent = $("#live-posts");
+      recent.replaceChildren(element("h3", "Dernières publications"));
+      for (const p of live
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .slice(0, 4))
+        recent.append(
+          element(
+            "p",
+            Object.values(p.translations).find((e) => e.title)?.title,
+          ),
+        );
+      for (const p of live
+        .filter(
+          (p) =>
+            p.details.event >=
+            new Date(Date.now() + 3600000).toISOString().slice(0, 10),
+        )
+        .sort((a, b) => a.details.event.localeCompare(b.details.event))
+        .slice(0, 4))
+        recent.append(
+          element("p", p.details.event + " · " + p.translations.fr.title),
+        );
+      for (const c of info.comments || [])
+        recent.append(
+          element("p", "Commentaire · " + c.status + " · " + c.body),
+        );
+    }
+    $("#service-line").textContent =
+      "API " +
+      health.server +
+      "   ·   SQLite " +
+      health.database +
+      "   ·   Web Push " +
+      health.webPush;
+  }
+  function publicLink(item) {
+    const a = element("a", "Voir sur le site ↗"),
+      d = item.details.destinations || ["home"];
+    const route =
+      d.includes("home") || d.includes("news")
+        ? "/"
+        : d.includes("events")
+          ? "/"
+          : d.includes("gallery")
+            ? "/#gallery"
+            : "/pages/" +
+              {
+                pastor: "notre-pasteur",
+                media: "medias",
+                youth: "jeunesse",
+                library: "bibliotheque",
+              }[d[0]] +
+              ".html";
+    a.href =
+      route +
+      (route.includes("#")
+        ? ""
+        : "#post-" +
+          item.id +
+          (route === "/" && !d.some((k) => ["home", "news"].includes(k))
+            ? "-event"
+            : ""));
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.className = "back-to-site";
+    return a;
+  }
   async function refresh() {
     if (!can("read")) return;
     const current = ++version;
@@ -65,6 +442,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (items.length >= result.total || !result.items.length) break;
     }
     publications = items;
+    overview().catch(
+      () => ($("#service-line").textContent = "État indisponible"),
+    );
     renderAll();
     $("#sync").textContent = "Publications synchronisées avec le serveur";
   }
@@ -78,18 +458,26 @@ document.addEventListener("DOMContentLoaded", () => {
       getItems: () => publications,
       editPublication,
     });
+    setupEditor();
+    if (!can("read")) overview().catch(() => {});
+    setInterval(() => {
+      if (!document.hidden && publications.some((p) => p.details.date)) {
+        renderAll();
+        overview().catch(() => {});
+      }
+    }, 60000);
     await refresh();
 
     adminApp.hidden = false;
     showSection("dashboard");
     if (can("attendance")) startAttendance(request, showSection);
-    if (!can("read")) return;
+    if (!can("read") && !can("members")) return;
     const events = new EventSource("/api/v1/events");
     events.onmessage = (event) => {
       if (JSON.parse(event.data).topic === "stats") events.onopen();
     };
     events.onopen = () =>
-      refresh().catch(() => {
+      (can("read") ? refresh() : overview()).catch(() => {
         $("#sync").textContent = "Synchronisation interrompue";
       });
     events.onerror = () => {
@@ -169,6 +557,20 @@ document.addEventListener("DOMContentLoaded", () => {
           ?.dataset.categoryList ||
         $("#pub-category").value;
       showSection("publishing");
+      const target = {
+        events: "events",
+        youth: "youth",
+        pastor: "pastor",
+        videos: "media",
+        podcasts: "media",
+        library: "library",
+      }[$("#pub-category").value];
+      if (target && $('#dest input[value="' + target + '"]'))
+        $('#dest input[value="' + target + '"]').checked = true;
+      if (button.id === "photo-shortcut") {
+        $("#dest input[value=gallery]").checked = true;
+        $("#pictures").click();
+      }
     });
   });
 
@@ -209,7 +611,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function translationsComplete(translations) {
-    return LANGUAGES.every((language) => {
+    return LANGUAGES.some((language) => {
       return translations[language].title && translations[language].body;
     });
   }
@@ -223,7 +625,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (status === "published" && !translationsComplete(translations)) {
       publicationMessage.textContent =
-        "Pour publier, remplissez le titre et la description dans les quatre langues.";
+        "Renseignez le titre et la description dans au moins une langue.";
       publicationMessage.style.color = "#ff8891";
       return;
     }
@@ -234,19 +636,31 @@ document.addEventListener("DOMContentLoaded", () => {
     )
       return;
     const submit = publicationForm.querySelector('[type="submit"]');
+    if (!details().destinations.length) {
+      publicationMessage.textContent = "Sélectionnez une destination.";
+      return;
+    }
+    let saved;
+    publicationForm.inert = true;
     submit.disabled = true;
     try {
-      await request(endpoint + (id ? "/" + id : ""), id ? "PUT" : "POST", {
-        category: $("#pub-category").value,
-        status,
-        translations,
-        media: $("#pub-media").value.trim(),
-      });
+      saved = await request(
+        endpoint + (id ? "/" + id : ""),
+        id ? "PUT" : "POST",
+        {
+          details: details(),
+          category: $("#pub-category").value,
+          status,
+          translations,
+          media: $("#pub-media").value.trim(),
+        },
+      );
     } catch {
       publicationMessage.textContent =
         "Enregistrement non confirmé. Vérifiez la liste et les champs.";
       return;
     } finally {
+      publicationForm.inert = false;
       submit.disabled = false;
     }
     await refresh().catch(() => {
@@ -258,6 +672,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderAll();
     resetEditor(false);
+    if (status === "published") {
+      if (Date.parse(saved.details.date) > Date.now())
+        publicationMessage.textContent = "Publication programmée.";
+      else publicationMessage.append(publicLink(saved));
+    }
   });
 
   $("#preview-button").addEventListener("click", () => {
@@ -281,7 +700,16 @@ document.addEventListener("DOMContentLoaded", () => {
       mediaLink.hidden = true;
     }
 
+    $("#preview-pictures").replaceChildren(
+      element("p", $("#content").value),
+      ...photos.map((src) => {
+        const img = element("img");
+        img.src = src;
+        return img;
+      }),
+    );
     previewPanel.hidden = false;
+    previewPanel.scrollIntoView();
   });
 
   $("#cancel-edit").addEventListener("click", () => {
@@ -290,6 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function resetEditor(clearMessage = true) {
     publicationForm.reset();
+    populate();
     $("#publication-id").value = "";
     editorHeading.textContent = "Créer une publication";
     previewPanel.hidden = true;
@@ -319,6 +748,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#pub-status").value = item.status;
     $("#pub-media").value = item.media || "";
 
+    populate(item.details);
     fillTranslations(item.translations);
     editorHeading.textContent = "Modifier la publication";
     publicationMessage.textContent = "";
@@ -414,6 +844,33 @@ document.addEventListener("DOMContentLoaded", () => {
       (item.status !== "published" || can("publish")) &&
       (item.status !== "archived" || can("archive"));
     if (editable) actions.appendChild(editButton);
+    if (item.status === "published") {
+      if (Date.parse(item.details.date) > Date.now())
+        meta.textContent =
+          "Programmé · " +
+          new Date(item.details.date).toLocaleString("fr", {
+            timeZone: "Africa/Kinshasa",
+          });
+      else actions.append(publicLink(item));
+    }
+    if (editable && item.status !== "archived") {
+      actions.append(
+        click(item.details.pinned ? "Désépingler" : "Épingler", async () => {
+          const { status, category, media, translations, details } = item;
+          await request(endpoint + "/" + item.id, "PUT", {
+            status,
+            category,
+            media,
+            translations,
+            details: { ...details, pinned: !details.pinned },
+          });
+          await refresh();
+        }),
+      );
+    }
+    if (item.details.notify)
+      card.append(element("p", "Notification demandée · vérifier les envois"));
+
     function transition(status, label) {
       const button = document.createElement("button");
       button.textContent = label;
@@ -423,6 +880,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           await request(endpoint + "/" + item.id, "PUT", {
             status,
+            details: item.details,
             category,
             translations,
             media,
@@ -529,7 +987,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderAll() {
     $("#total-count").textContent = publications.length;
     $("#published-count").textContent = publications.filter(
-      (item) => item.status === "published",
+      (item) =>
+        item.status === "published" &&
+        !(Date.parse(item.details.date) > Date.now()),
     ).length;
     $("#draft-count").textContent = publications.filter(
       (item) => item.status === "draft",
