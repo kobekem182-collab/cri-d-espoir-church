@@ -5,7 +5,13 @@ const { verify } = require("./password");
 const { production } = require("./config");
 const { ADMIN_NAME: name, ADMIN_PASSWORD_HASH: hash } = process.env;
 if (name || hash) {
-  if (!name || name.length > 100 || !/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(hash))
+  if (
+    !name ||
+    name.length > 100 ||
+    !/^(?:argon2id:[a-f0-9]{32}:[a-f0-9]{64}|[a-f0-9]{32}:[a-f0-9]{128})$/.test(
+      hash,
+    )
+  )
     throw Error("Configuration administrateur incomplète");
   transaction(() => {
     if (!db.prepare("SELECT 1 FROM administrators LIMIT 1").get()) {
@@ -34,7 +40,7 @@ function session(req, res, next) {
     req.digest = digest(token.slice(cookie.length + 1));
     req.admin = db
       .prepare(
-        `SELECT a.id,a.name,a.role,s.connection_id FROM administrators a JOIN sessions s ON a.id=s.admin
+        `SELECT a.id,a.name,a.display_name,a.role,s.connection_id FROM administrators a JOIN sessions s ON a.id=s.admin
       WHERE s.digest=? AND s.expires>unixepoch() AND a.active=1`,
       )
       .get(req.digest);
@@ -97,6 +103,15 @@ async function login(req, res) {
     ).run(user?.id ?? null, user?.name ?? null, user?.role ?? null);
     log(user?.id ?? null, "denied", null, "auth", "failed");
     return res.sendStatus(401);
+  }
+  if (!user.password_hash.startsWith("argon2id:")) {
+    const replacement = await require("./password").hash(input.password);
+    const changed = db
+      .prepare(
+        "UPDATE administrators SET password_hash=? WHERE id=? AND password_hash=? AND active=1 AND mfa_required=0 AND role=?",
+      )
+      .run(replacement, user.id, user.password_hash, user.role);
+    if (!changed.changes) return res.sendStatus(401);
   }
   const token = randomBytes(32).toString("hex");
   transaction(() => {

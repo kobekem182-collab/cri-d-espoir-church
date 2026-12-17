@@ -97,6 +97,11 @@ router.get("/photos/:id", (req, res) => {
     !slides().some((s) => s.photo === src) &&
     !db
       .prepare(
+        "SELECT 1 FROM programs,json_each(body,'$.photos') WHERE status='published' AND value=?",
+      )
+      .get(src) &&
+    !db
+      .prepare(
         "SELECT 1 FROM publications,json_each(details,'$.photos') WHERE " +
           visible +
           " AND value=?",

@@ -57,6 +57,7 @@ function purge() {
     DELETE FROM connections WHERE started < datetime('now','-400 days');
     DELETE FROM public_visits WHERE created_at < datetime('now','-90 days');
     DELETE FROM requests WHERE created_at < datetime('now','-90 days');
+    DELETE FROM inbox WHERE updated_at < datetime('now','-90 days') AND state IN ('resolved','refused','accepted');
     DELETE FROM audit WHERE created_at < datetime('now','-400 days');
     DELETE FROM push_subscriptions WHERE updated_at < datetime('now','-365 days')`);
 }

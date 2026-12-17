@@ -53,6 +53,7 @@ test("API, séparation des accès et restauration", async (t) => {
   assert.equal((await call("/health")).database, "ok");
   const path = "/admin/publications";
   await call(path, 401);
+  await call("/admin/inbox/appointments", 401);
   await call("/admin/photos", 401, {});
   await call("/admin/slides", 401, [], "PUT");
   await call(
@@ -199,6 +200,129 @@ test("API, séparation des accès et restauration", async (t) => {
   };
   await call("/admin/pages/home/fr", 204, page, "PUT");
   assert.deepEqual((await call("/pages/home")).fr, page);
+  const { occurrence } = require("../backend/community");
+  for (const [frequency, date] of [
+    ["weekly", "2028-02-07"],
+    ["monthly", "2028-02-29"],
+    ["quarterly", "2028-04-30"],
+    ["annual", "2029-01-31"],
+  ]) {
+    const slot = occurrence(
+      { day: "2028-01-31", start: "10:00", end: "12:00", frequency },
+      Date.parse("2028-02-01T11:00:00Z"),
+    );
+    assert.equal(slot.date, date);
+  }
+  for (const [hour, phase] of [
+    ["08", "upcoming"],
+    ["09", "current"],
+    ["11", "past"],
+  ]) {
+    assert.equal(
+      occurrence(
+        { day: "2028-01-31", start: "10:00", end: "12:00", frequency: "once" },
+        Date.parse("2028-01-31T" + hour + ":00:00Z"),
+      ).phase,
+      phase,
+    );
+  }
+  const oldHash = require("node:crypto").scryptSync(
+    password,
+    "a".repeat(32),
+    64,
+    { N: 65536, maxmem: 96 * 1024 * 1024 },
+  );
+  assert.ok(
+    await require("../backend/password").verify(
+      password,
+      "a".repeat(32) + ":" + oldHash.toString("hex"),
+    ),
+  );
+  assert.match(process.env.ADMIN_PASSWORD_HASH, /^argon2id:/);
+  const authDb = require("../backend/database").db;
+  authDb
+    .prepare("UPDATE administrators SET password_hash=? WHERE name='test'")
+    .run("a".repeat(32) + ":" + oldHash.toString("hex"));
+  await call("/auth/login", 200, { name: "test", password });
+  assert.match(
+    authDb
+      .prepare("SELECT password_hash FROM administrators WHERE name='test'")
+      .get().password_hash,
+    /^argon2id:/,
+  );
+  await call("/admin/profile", 204, { name: "Équipe locale" }, "PUT");
+  assert.equal((await call("/auth/me")).display_name, "Équipe locale");
+  assert.equal((await call("/auth/me")).name, "test");
+  const programs = "/admin/programs";
+  assert.equal((await call("/programs")).length, 6);
+  const body = {
+    title: "Test",
+    description: "Local",
+    frequency: "monthly",
+    day: "",
+    start: "",
+    end: "",
+    place: "",
+    speakers: "",
+    zoom: "",
+    photos: [],
+    registration: true,
+    reminder: 0,
+    status: "draft",
+  };
+  await call(programs, 400, { ...body, zoom: "https://zoom.us.invalid/test" });
+  await call(programs, 400, { ...body, start: "10:00" });
+  const program = (await call(programs, 201, body)).id;
+  const endpoint = programs + "/" + program;
+  const visitor = { name: "Test", email: "test@example.org" };
+  await call("/inbox/programs", 404, { ...visitor, program });
+  await call(
+    endpoint,
+    200,
+    { ...body, status: "published", zoom: "https://zoom.us/j/123" },
+    "PUT",
+  );
+  assert.equal((await call("/programs")).length, 7);
+  await call("/inbox/programs", 201, { ...visitor, program });
+  assert.equal((await call("/admin/inbox/programs"))[0].body.title, "Test");
+  await call(endpoint, 409, undefined, "DELETE");
+  await call(endpoint, 200, { ...body, status: "archived" }, "PUT");
+  assert.equal((await call("/programs")).length, 6);
+  await call(endpoint, 204, undefined, "DELETE");
+  const appointment = {
+    ...visitor,
+    subject: "Test",
+    message: "Message",
+    requestType: "appointment",
+    preferredDate: "2099-12-01",
+    preferredTime: "10:00",
+    phone: "",
+  };
+  await call("/inbox/appointments", 201, appointment);
+  const route =
+    "/admin/inbox/appointments/" +
+    (await call("/admin/inbox/appointments"))[0].id;
+  for (const state of ["accepted", "rescheduled", "refused"]) {
+    await call(route, 204, { state, replacement: "2099-12-02T11:00" }, "PATCH");
+    assert.equal((await call("/admin/inbox/appointments"))[0].state, state);
+  }
+  await call(
+    "/admin/locations/AO",
+    204,
+    { confirmed: true, note: "Test" },
+    "PUT",
+  );
+  assert.equal(
+    (await call("/locations")).find((r) => r.code === "AO").confirmed,
+    1,
+  );
+  const hours = {
+    ...page,
+    copy: { identityParagraph1: "Église" },
+    schedule: ["A", "B", "C", "D", "E", "F"],
+  };
+  await call("/admin/pages/a-propos/en", 204, hours, "PUT");
+  assert.deepEqual((await call("/pages/a-propos")).fr.schedule, hours.schedule);
   const newRole = await call("/roles", 200, {
     label: "Relecture",
     permissions: ["read"],
@@ -241,6 +365,14 @@ test("API, séparation des accès et restauration", async (t) => {
   await call("/admin/pages/home/fr", 403, page, "PUT");
   await call("/administrators", 403);
   await call("/admin/requests", 403);
+  for (const key of [
+    "programs",
+    "inbox/mailbox",
+    "inbox/appointments",
+    "inbox/programs",
+  ])
+    await call("/admin/" + key, 403);
+  await call("/admin/locations/JP", 403, { confirmed: true, note: "" }, "PUT");
   await call("/audit/export", 403);
   const second = cookie;
   cookie = first;
