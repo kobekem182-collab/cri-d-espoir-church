@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     fr: {
       pageTitle: "Cri d'Espoir Church | Délivrer, Former, Envoyer",
       navHome: "Accueil",
+      attendanceLink: "Présences",
       navAbout: "À propos",
       navPastor: "Notre Pasteur",
       navMedia: "Médias",
@@ -85,6 +86,7 @@ document.addEventListener("DOMContentLoaded", function () {
     en: {
       pageTitle: "Cri d'Espoir Church | Deliver, Train, Send",
       navHome: "Home",
+      attendanceLink: "Attendance",
       navAbout: "About Us",
       navPastor: "Our Pastor",
       navMedia: "Media",
@@ -157,6 +159,7 @@ document.addEventListener("DOMContentLoaded", function () {
     zh: {
       pageTitle: "Cri d'Espoir Church | 释放、装备、差派",
       navHome: "首页",
+      attendanceLink: "出席",
       navAbout: "关于我们",
       navPastor: "我们的牧师",
       navMedia: "媒体",
@@ -223,6 +226,7 @@ document.addEventListener("DOMContentLoaded", function () {
     hi: {
       pageTitle: "Cri d'Espoir Church | मुक्ति, प्रशिक्षण, प्रेषण",
       navHome: "होम",
+      attendanceLink: "उपस्थिति",
       navAbout: "हमारे बारे में",
       navPastor: "हमारे पास्टर",
       navMedia: "मीडिया",

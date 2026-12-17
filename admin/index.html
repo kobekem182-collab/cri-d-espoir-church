@@ -7,46 +7,32 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <section id="login-screen" class="login-screen">
-      <div class="login-card">
-        <img class="church-logo" src="../icons/192.png" alt="" />
-        <p class="eyebrow">ESPACE PRIVÉ</p>
-        <h1>Cri d'Espoir Church</h1>
-        <p class="muted">Administration de l'Église</p>
-
-        <form id="login-form">
-          <label for="admin-name">Nom complet</label>
-          <input id="admin-name" required placeholder="Votre nom" />
-
-          <label for="admin-password">Mot de passe</label>
-          <input
-            id="admin-password"
-            type="password"
-            required
-            placeholder="Votre mot de passe"
-          />
-
-          <p id="login-error" class="error-message"></p>
-          <button class="gold-button" type="submit">Se connecter</button>
-        </form>
-        <a href="../index.html" class="back-to-site"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z" /></svg
-          >Retour à l’accueil</a
-        >
-        <p class="security-note">Accès réservé aux responsables autorisés.</p>
-      </div>
-    </section>
-
     <div id="admin-app" hidden>
       <header class="topbar">
         <div class="brand">
           <img class="brand-mark" src="../icons/192.png" alt="" />
           <div>
             <h2>Cri d'Espoir Church</h2>
-            <p>Administration privée</p>
+            <p id="profile">Administration privée</p>
           </div>
         </div>
+        <button id="collapse" aria-label="Réduire le menu" aria-expanded="true">
+          ☰
+        </button>
+        <div class="finder">
+          <input
+            id="search"
+            type="search"
+            placeholder="Rechercher…"
+            aria-label="Recherche générale"
+          />
+          <div id="matches" hidden></div>
+        </div>
+        <button id="bell" aria-label="Notifications" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 2V1" />
+          </svg>
+        </button>
         <a href="../index.html" class="back-to-site"
           ><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z" /></svg
@@ -155,9 +141,11 @@
         </aside>
 
         <main class="main-content">
+          <p id="feedback" role="status" hidden></p>
           <section id="section-dashboard" class="content-section">
             <p class="eyebrow">VUE GÉNÉRALE</p>
             <h1>Tableau de bord</h1>
+            <div id="recent" hidden></div>
             <div id="shift-overview" hidden>
               <div class="hero-line">
                 <div>
@@ -216,6 +204,8 @@
 
               <label for="pub-category">Rubrique</label>
               <select id="pub-category" required>
+                <option value="announcements">Communiqués</option>
+                <option value="music">Musique</option>
                 <option value="library">Bibliothèque</option>
                 <option value="podcasts">Podcasts et audio</option>
                 <option value="videos">Vidéos et TV/Direct</option>
@@ -263,9 +253,9 @@
               <div class="translation-panel" data-panel="fr">
                 <h3>Français</h3>
                 <label for="title-fr">Titre en français</label>
-                <input id="title-fr" required />
+                <input id="title-fr" />
                 <label for="body-fr">Description en français</label>
-                <textarea id="body-fr" rows="5" required></textarea>
+                <textarea id="body-fr" rows="5"></textarea>
               </div>
 
               <div class="translation-panel" data-panel="en" hidden>
@@ -336,6 +326,19 @@
             <p class="muted">
               Consultez, modifiez ou archivez vos publications.
             </p>
+            <div class="filters">
+              <label>Recherche<input id="pub-search" type="search" /></label
+              ><label
+                >Statut<select id="pub-filter">
+                  <option value="">Tous</option>
+                  <option value="draft">Brouillon</option>
+                  <option value="review">À vérifier</option>
+                  <option value="published">Publié</option>
+                  <option value="archived">Archivé</option>
+                </select></label
+              >
+            </div>
+            <div id="pub-pager" class="hero-line"></div>
             <div id="publication-list" class="publication-list"></div>
           </section>
 
@@ -383,20 +386,15 @@
             <div class="category-list" data-category-list="news"></div>
           </section>
 
-          <section id="section-members" class="content-section" hidden>
-            <h1>Membres et inscriptions</h1>
-            <p>
-              La validation des demandes sera connectée à la base de données.
-            </p>
-          </section>
-
           <section id="section-attendance" class="content-section" hidden>
             <p class="eyebrow">Équipes · Kinshasa</p>
             <div class="hero-line">
               <h1>Présences</h1>
-              <button class="gold-button" id="checkin">
-                ＋ Nouvelle arrivée
-              </button>
+              <a
+                class="back-to-site"
+                href="../pages/inscription.html#attendanceSection"
+                >Pointage public ↗</a
+              >
             </div>
             <div class="filters">
               <label
@@ -421,44 +419,7 @@
               <h2>Registre des présences</h2>
               <span id="summary"></span>
             </div>
-            <div id="records"></div>
-            <dialog id="point" aria-labelledby="point-title">
-              <form id="point-form">
-                <p class="eyebrow">Heure de Kinshasa</p>
-                <h2 id="point-title">Nouvelle arrivée</h2>
-                <label
-                  >Nom complet<input
-                    required
-                    maxlength="90"
-                    minlength="2"
-                    id="person"
-                    autocomplete="off"
-                /></label>
-                <label
-                  >Grade ou équipe<input
-                    list="grades"
-                    required
-                    minlength="2"
-                    maxlength="90"
-                    id="grade"
-                    placeholder="Choisir ou saisir un grade"
-                /></label>
-                <datalist id="grades"></datalist>
-                <label
-                  >Arrivée<input type="datetime-local" required id="arrival"
-                /></label>
-                <label id="out-label"
-                  >Sortie (facultatif)<input
-                    type="datetime-local"
-                    id="departure"
-                /></label>
-                <p id="problem" class="error-message" role="alert"></p>
-                <div class="form-actions">
-                  <button type="button" id="cancel-point">Annuler</button
-                  ><button class="gold-button">Enregistrer</button>
-                </div>
-              </form>
-            </dialog>
+            <div id="records" aria-live="polite"></div>
           </section>
 
           <section id="section-departments" class="content-section" hidden>
@@ -524,6 +485,7 @@
     </div>
 
     <script src="attendance.js"></script>
+    <script src="control.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

@@ -151,3 +151,6 @@ body:has(.is-offline) {
   color: #73501b;
   text-decoration: underline;
 }
+.church-extra:not(:empty){padding:20px 6%;background:#faf7ef;color:#081c36;overflow-wrap:anywhere;text-align:center}
+.church-extra img{display:block;max-height:420px;max-width:100%;object-fit:contain;margin:0 auto 18px}
+.church-extra a{color:#73501b;text-decoration:underline}

@@ -1,0 +1,128 @@
+(() => {
+  const key = location.pathname.split("/").pop().split(".")[0] || "index";
+  const page = key === "index" ? "home" : key;
+  const head = document.querySelector(
+    page === "medias"
+      ? ".media-hero h1"
+      : page === "dons"
+        ? "#intro-title"
+        : "h1",
+  );
+  if (!head) return;
+  const description =
+    page === "home"
+      ? document.querySelector(".hero-description")
+      : head.parentElement.querySelector("h1 ~ p");
+  const phones = [...document.querySelectorAll(".floating-contact-item")].map(
+    (row, i) => {
+      const links = [...row.querySelectorAll("a")];
+      const labels = [
+        row.querySelector("strong"),
+        document.querySelectorAll(".contact-number-card p")[i],
+      ];
+      const original = labels[0].textContent,
+        hrefs = links.map((a) => a.href);
+      return (value) => {
+        for (const label of labels) label.textContent = value || original;
+        const urls = value
+          ? ["https://wa.me/" + value.slice(1), "sms:" + value, "tel:" + value]
+          : hrefs;
+        links.forEach((link, index) => (link.href = urls[index]));
+      };
+    },
+  );
+  const heroPhoto = document.querySelector(".hero-slide");
+  const originalPhoto = heroPhoto?.style.backgroundImage;
+  const items = [
+    head,
+    description,
+    ...document.querySelectorAll(
+      ".about-schedule-table tbody tr td:last-child",
+    ),
+  ];
+  const originals = new Map();
+  const extra = document.createElement("div");
+  extra.className = "church-extra";
+  const anchor =
+    (page === "home" && document.querySelector("#church-feed")) ||
+    document.querySelector("main") ||
+    document.body;
+  if (anchor.id === "church-feed") anchor.before(extra);
+  else anchor.prepend(extra);
+  let content = {},
+    sequence = 0;
+  function render() {
+    const lang = document.documentElement.lang;
+    const values = content[lang] || {};
+    const changes = [
+      values.title,
+      values.description,
+      ...(values.schedule || []),
+    ];
+    items.forEach((el, i) => {
+      if (!el) return;
+      const old = originals.get(el);
+      if (old && el.textContent === old.value) el.replaceChildren(...old.nodes);
+      originals.delete(el);
+      if (!changes[i]) return;
+      originals.set(el, { nodes: [...el.childNodes], value: changes[i] });
+      el.textContent = changes[i];
+    });
+    extra.replaceChildren();
+    phones.forEach((update, i) => update(values.phones?.[i]));
+    if (heroPhoto)
+      heroPhoto.style.backgroundImage = values.photo
+        ? 'url("' + new URL(values.photo).href + '")'
+        : originalPhoto;
+    if (values.photo && !heroPhoto) {
+      const img = document.createElement("img");
+      img.src = values.photo;
+      img.alt = values.title || head.textContent;
+      img.referrerPolicy = "no-referrer";
+      extra.append(img);
+    }
+    if (values.contact) {
+      const p = document.createElement("p");
+      p.textContent = values.contact;
+      extra.append(p);
+    }
+    if (values.video) {
+      const a = document.createElement("a");
+      a.href = values.video;
+      a.rel = "noopener noreferrer";
+      a.target = "_blank";
+      a.textContent =
+        {
+          fr: "Voir la vidéo",
+          en: "Watch video",
+          zh: "观看视频",
+          hi: "वीडियो देखें",
+        }[lang] || "Vidéo";
+      extra.append(a);
+    }
+  }
+  async function load() {
+    const version = ++sequence;
+    try {
+      const response = await fetch("/api/v1/pages/" + page, {
+        credentials: "omit",
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (version === sequence) {
+        content = result;
+        render();
+      }
+    } catch {
+      /* Contenu HTML conservé hors connexion. */
+    }
+  }
+  new MutationObserver(render).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"],
+  });
+  window.addEventListener("online", load);
+  window.addEventListener("page-update", load);
+  load();
+})();

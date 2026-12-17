@@ -4,10 +4,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-  const loginScreen = $("#login-screen");
+  let me;
+  const can = (p) => me?.permissions.includes(p);
   const adminApp = $("#admin-app");
-  const loginForm = $("#login-form");
-  const loginError = $("#login-error");
   const logoutButton = $("#logout-button");
 
   const publicationForm = $("#publication-form");
@@ -20,6 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const LANGUAGES = ["fr", "en", "zh", "hi"];
 
   const CATEGORY_NAMES = {
+    announcements: "Communiqués",
+    music: "Musique",
     library: "Bibliothèque",
     podcasts: "Podcasts et audio",
     videos: "Vidéos et TV/Direct",
@@ -29,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pastor: "Pasteur et enseignements",
     testimonies: "Témoignages",
     departments: "Départements",
-    home: "Accueil du site"
+    home: "Accueil du site",
   };
 
   let publications = [];
@@ -38,16 +39,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function request(path, method = "GET", body) {
     const response = await fetch("/api/v1" + path, {
-      method, cache: "no-store",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify(body)
+      method,
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
     if (response.status === 401 && !adminApp.hidden) location.reload();
-    if (!response.ok) throw Error((await response.json().catch(() => null))?.error || String(response.status));
+    if (!response.ok)
+      throw Error(
+        (await response.json().catch(() => null))?.error ||
+          String(response.status),
+      );
     return response.status === 204 ? null : response.json();
   }
 
   async function refresh() {
+    if (!can("read")) return;
     const current = ++version;
     const items = [];
     let page = 1;
@@ -62,26 +69,42 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#sync").textContent = "Publications synchronisées avec le serveur";
   }
 
-  async function openDashboard() {
+  async function openDashboard(account) {
+    me = account;
+    startControl({
+      request,
+      me,
+      showSection,
+      getItems: () => publications,
+      editPublication,
+    });
     await refresh();
-    loginForm.reset();
-    loginScreen.hidden = true;
+
     adminApp.hidden = false;
     showSection("dashboard");
-    startAttendance(request,showSection);
+    if (can("attendance")) startAttendance(request, showSection);
+    if (!can("read")) return;
     const events = new EventSource("/api/v1/events");
-    events.onmessage = event => { if(JSON.parse(event.data).topic==="stats") events.onopen(); };
-    events.onopen = () => refresh().catch(() => {
-      $("#sync").textContent = "Synchronisation interrompue";
-    });
-    events.onerror = () => { $("#sync").textContent = "Reconnexion en cours…"; };
+    events.onmessage = (event) => {
+      if (JSON.parse(event.data).topic === "stats") events.onopen();
+    };
+    events.onopen = () =>
+      refresh().catch(() => {
+        $("#sync").textContent = "Synchronisation interrompue";
+      });
+    events.onerror = () => {
+      $("#sync").textContent = "Reconnexion en cours…";
+    };
     try {
+      if (!can("create")) return;
       const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       if (!Array.isArray(legacy)) return;
       for (const item of legacy) {
         const button = document.createElement("button");
         button.className = "secondary-button";
-        button.textContent = "Reprendre le brouillon local · " + (item.translations?.fr?.title || "Sans titre");
+        button.textContent =
+          "Reprendre le brouillon local · " +
+          (item.translations?.fr?.title || "Sans titre");
         button.onclick = () => {
           resetEditor();
           fillTranslations(item.translations);
@@ -92,40 +115,39 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         $("#legacy").append(button);
       }
-    } catch { /* Le stockage local peut être désactivé. */ }
+    } catch {
+      /* Le stockage local peut être désactivé. */
+    }
   }
 
-  loginForm.addEventListener("submit", async event => {
-    event.preventDefault();
-    try {
-      await request("/auth/login", "POST", {name:$("#admin-name").value.trim(),password:$("#admin-password").value});
-      await openDashboard();
-    } catch {
-      $("#admin-password").value = "";
-      loginError.textContent = "Connexion impossible. Vérifiez vos accès ou réessayez plus tard.";
-    }
+  request("/auth/me")
+    .then(openDashboard)
+    .catch(() => {
+      document.body.textContent = "Session indisponible. Rechargez la page.";
+    });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) location.reload();
   });
-  request("/auth/me").then(openDashboard).catch(() => {});
   logoutButton.onclick = async () => {
     try {
       await request("/auth/logout", "POST", {});
       location.reload();
-    } catch { alert("Déconnexion non confirmée. Réessayez."); }
+    } catch {
+      alert("Déconnexion non confirmée. Réessayez.");
+    }
   };
   function showSection(sectionName) {
+    $("#feedback").hidden = true;
     $("#side").classList.remove("open");
-    $("#menu").setAttribute("aria-expanded","false");
-    window.scrollTo(0,0);
-    document.dispatchEvent(new CustomEvent("section",{detail:sectionName}));
+    $("#menu").setAttribute("aria-expanded", "false");
+    window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent("section", { detail: sectionName }));
     $$(".content-section").forEach((section) => {
       section.hidden = section.id !== `section-${sectionName}`;
     });
 
     $$(".nav-item").forEach((button) => {
-      button.classList.toggle(
-        "active",
-        button.dataset.section === sectionName
-      );
+      button.classList.toggle("active", button.dataset.section === sectionName);
     });
 
     if (sectionName === "publications") renderPublications();
@@ -142,7 +164,10 @@ document.addEventListener("DOMContentLoaded", () => {
     button.addEventListener("click", () => {
       resetEditor();
       $("#pub-category").value =
-        button.dataset.category || $("#pub-category").value;
+        button.dataset.category ||
+        button.closest("section")?.querySelector("[data-category-list]")
+          ?.dataset.categoryList ||
+        $("#pub-category").value;
       showSection("publishing");
     });
   });
@@ -168,7 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
     LANGUAGES.forEach((language) => {
       translations[language] = {
         title: $(`#title-${language}`).value.trim(),
-        body: $(`#body-${language}`).value.trim()
+        body: $(`#body-${language}`).value.trim(),
       };
     });
 
@@ -185,8 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function translationsComplete(translations) {
     return LANGUAGES.every((language) => {
-      return translations[language].title &&
-        translations[language].body;
+      return translations[language].title && translations[language].body;
     });
   }
 
@@ -197,28 +221,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const status = $("#pub-status").value;
     const translations = readTranslations();
 
-    if (status === "published" &&
-        !translationsComplete(translations)) {
+    if (status === "published" && !translationsComplete(translations)) {
       publicationMessage.textContent =
         "Pour publier, remplissez le titre et la description dans les quatre langues.";
       publicationMessage.style.color = "#ff8891";
       return;
     }
 
+    if (
+      ["published", "archived"].includes(status) &&
+      !confirm("Confirmer le statut « " + statusLabel(status) + " » ?")
+    )
+      return;
     const submit = publicationForm.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
       await request(endpoint + (id ? "/" + id : ""), id ? "PUT" : "POST", {
         category: $("#pub-category").value,
-        status, translations, media: $("#pub-media").value.trim()
+        status,
+        translations,
+        media: $("#pub-media").value.trim(),
       });
     } catch {
-      publicationMessage.textContent = "Enregistrement non confirmé. Vérifiez la liste et les champs.";
+      publicationMessage.textContent =
+        "Enregistrement non confirmé. Vérifiez la liste et les champs.";
       return;
     } finally {
       submit.disabled = false;
     }
-    await refresh().catch(() => { $("#sync").textContent = "Actualisation nécessaire"; });
+    await refresh().catch(() => {
+      $("#sync").textContent = "Actualisation nécessaire";
+    });
 
     publicationMessage.textContent = "Publication enregistrée.";
     publicationMessage.style.color = "#89dcb4";
@@ -277,9 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function editPublication(id) {
-    const item = publications.find((publication) =>
-      publication.id === id
-    );
+    const item = publications.find((publication) => publication.id === id);
 
     if (!item) return;
 
@@ -304,16 +335,20 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       await request(endpoint + "/" + id, "DELETE");
       await refresh();
-    } catch { alert("Vérifiez la suppression en actualisant la page."); }
+    } catch {
+      alert("Vérifiez la suppression en actualisant la page.");
+    }
   }
 
   function statusLabel(status) {
-    return {
-      draft: "Brouillon",
-      review: "À vérifier",
-      published: "Publié",
-      archived: "Archivé"
-    }[status] || status;
+    return (
+      {
+        draft: "Brouillon",
+        review: "À vérifier",
+        published: "Publié",
+        archived: "Archivé",
+      }[status] || status
+    );
   }
 
   function isSafeHttpUrl(value) {
@@ -348,12 +383,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const languages = document.createElement("p");
     languages.className = "publication-meta";
-    languages.textContent = "Langues : " + LANGUAGES.map((language) => {
-      const translation = item.translations?.[language];
-      return translation?.title && translation?.body
-        ? language.toUpperCase() + " ✓"
-        : language.toUpperCase() + " —";
-    }).join(" · ");
+    languages.textContent =
+      "Langues : " +
+      LANGUAGES.map((language) => {
+        const translation = item.translations?.[language];
+        return translation?.title && translation?.body
+          ? language.toUpperCase() + " ✓"
+          : language.toUpperCase() + " —";
+      }).join(" · ");
     card.appendChild(languages);
 
     if (item.media && isSafeHttpUrl(item.media)) {
@@ -372,25 +409,87 @@ document.addEventListener("DOMContentLoaded", () => {
     editButton.type = "button";
     editButton.textContent = "Modifier";
     editButton.addEventListener("click", () => editPublication(item.id));
-    actions.appendChild(editButton);
+    const editable =
+      can("edit") &&
+      (item.status !== "published" || can("publish")) &&
+      (item.status !== "archived" || can("archive"));
+    if (editable) actions.appendChild(editButton);
+    function transition(status, label) {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.onclick = async () => {
+        if (!confirm(label + " cette publication ?")) return;
+        const { category, translations, media } = item;
+        try {
+          await request(endpoint + "/" + item.id, "PUT", {
+            status,
+            category,
+            translations,
+            media,
+          });
+          await refresh();
+        } catch {
+          alert(
+            "Modification refusée. Vérifiez les traductions et vos droits.",
+          );
+        }
+      };
+      actions.append(button);
+    }
+    if (editable && item.status === "archived")
+      transition("draft", "Restaurer");
+    if (editable && item.status !== "archived" && can("archive"))
+      transition("archived", "Archiver");
+    if (editable && ["draft", "review"].includes(item.status) && can("publish"))
+      transition("published", "Publier");
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
     deleteButton.textContent = "Supprimer";
-    deleteButton.addEventListener("click", () =>
-      deletePublication(item.id)
-    );
-    actions.appendChild(deleteButton);
+    deleteButton.addEventListener("click", () => deletePublication(item.id));
+    if (can("delete") && (item.status !== "published" || can("publish")))
+      actions.appendChild(deleteButton);
 
     card.appendChild(actions);
     return card;
   }
 
+  let pageIndex = 0;
+  for (const field of [$("#pub-search"), $("#pub-filter")])
+    field.oninput = () => {
+      pageIndex = 0;
+      renderPublications();
+    };
   function renderPublications() {
     publicationList.replaceChildren();
 
-    if (!publications.length) {
+    const state = $("#pub-filter").value;
+    const term = $("#pub-search").value.toLowerCase();
+    const results = publications.filter(
+      (p) =>
+        (!state || p.status === state) &&
+        JSON.stringify(p.translations).toLowerCase().includes(term),
+    );
+    pageIndex = Math.min(
+      pageIndex,
+      Math.max(0, Math.ceil(results.length / 10) - 1),
+    );
+    const pager = $("#pub-pager");
+    pager.replaceChildren();
+    if (results.length > 10)
+      for (const delta of [-1, 1]) {
+        const button = document.createElement("button");
+        button.textContent = delta > 0 ? "Suivant →" : "← Précédent";
+        button.disabled =
+          delta > 0 ? (pageIndex + 1) * 10 >= results.length : !pageIndex;
+        button.onclick = () => {
+          pageIndex += delta;
+          renderPublications();
+        };
+        pager.append(button);
+      }
+    if (!results.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "Aucune publication enregistrée pour le moment.";
@@ -398,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    publications.forEach((item) => {
+    results.slice(pageIndex * 10, pageIndex * 10 + 10).forEach((item) => {
       publicationList.appendChild(createPublicationCard(item));
     });
   }
@@ -409,8 +508,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     list.replaceChildren();
 
-    const items = publications.filter((item) =>
-      item.category === category && item.status === "published"
+    const items = publications.filter(
+      (item) => item.category === category && item.status === "published",
     );
 
     if (!items.length) {
@@ -429,10 +528,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderAll() {
     $("#total-count").textContent = publications.length;
-    $("#published-count").textContent =
-      publications.filter((item) => item.status === "published").length;
-    $("#draft-count").textContent =
-      publications.filter((item) => item.status === "draft").length;
+    $("#published-count").textContent = publications.filter(
+      (item) => item.status === "published",
+    ).length;
+    $("#draft-count").textContent = publications.filter(
+      (item) => item.status === "draft",
+    ).length;
 
     renderPublications();
 

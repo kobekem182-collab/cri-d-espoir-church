@@ -1832,3 +1832,24 @@ body.registration-page {
         page-break-inside: avoid;
     }
 }
+#attendanceForm [hidden]{display:none!important}
+#attendanceSection{scroll-margin-top:90px}
+.point-choice{display:flex;gap:12px;border:0;margin:15px 0 24px}
+.point-choice label{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-height:48px;background:#f6f5ef;border:1px solid #ddd;border-radius:12px;cursor:pointer}
+.point-choice label:has(:checked){background:#081c36;color:white}
+.point-choice input{width:16px;height:16px;accent-color:#f6c65e}
+#attendanceForm .form-message{overflow-wrap:anywhere;font-weight:600}
+#attendanceSection{scroll-margin-top:12px}
+#attendanceSection .registration-form-heading{margin-bottom:12px;padding-bottom:10px}
+#attendanceSection .registration-form{gap:14px}
+#attendanceSection .registration-notice{margin:0;padding:12px;font-size:14px;line-height:1.45}
+#attendanceSection .point-choice{margin:0;padding:0}
+#attendanceSection .point-choice legend{margin-bottom:8px}
+#attendanceSection .registration-form-grid{gap:12px}
+#attendanceSection .registration-form-actions{padding-top:0;margin:0}
+#attendanceSection .registration-form-group{gap:4px}
+@media(max-width:600px){
+ #attendanceSection{padding:18px 16px}
+ #attendanceSection .registration-form-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #attendanceSection .registration-form-actions button{padding-inline:6px}
+}

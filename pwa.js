@@ -103,8 +103,24 @@
     <div><strong></strong><span class="app-saved"></span></div>
     <div><strong></strong><button class="app-push" disabled></button></div>
     <p role="status" class="app-error"></p>`;
-  const feed = document.querySelector("#church-feed");
-  if (feed) feed.before(bar);
+  let feed = document.querySelector("#church-feed");
+  const pageCategories = {
+    "notre-pasteur": ["pastor"],
+    jeunesse: ["youth"],
+    bibliotheque: ["library"],
+    medias: ["podcasts", "videos"],
+    "a-propos": ["events"],
+  }[location.pathname.split("/").pop().split(".")[0]];
+  if (!feed && pageCategories && document.querySelector("main")) {
+    feed = document.createElement("div");
+    feed.id = "church-feed";
+    feed.hidden = true;
+    const main = document.querySelector("main");
+    const hero = main.querySelector("section,header");
+    if (hero) hero.after(feed);
+    else main.append(feed);
+  }
+  if (feed && !pageCategories) feed.before(bar);
   else (document.querySelector("main") || document.body).append(bar);
   document.body.append(dialog);
   const select = (selector) => dialog.querySelector(selector);
@@ -215,7 +231,20 @@
   async function sync() {
     if (navigator.onLine) {
       try {
-        if (feed) articles = (await api("publications?limit=6")).items;
+        if (feed)
+          articles = pageCategories
+            ? (
+                await Promise.all(
+                  pageCategories.map(
+                    async (cat) =>
+                      (await api("publications?limit=6&category=" + cat)).items,
+                  ),
+                )
+              )
+                .flat()
+                .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+                .slice(0, 6)
+            : (await api("publications?limit=6")).items;
         const config = await api("push/key");
         reachable = true;
         if (registration?.pushManager && "Notification" in window) {
@@ -268,10 +297,12 @@
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) sync();
   });
-  if (feed && "EventSource" in window) {
+  if ("EventSource" in window) {
     const stream = new EventSource("/api/v1/events");
     stream.onmessage = (event) => {
       if (JSON.parse(event.data).topic === "publications") sync();
+      if (JSON.parse(event.data).topic === "pages")
+        window.dispatchEvent(new Event("page-update"));
     };
     stream.onopen = () => {
       if (!reachable) sync();

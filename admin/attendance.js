@@ -1,10 +1,5 @@
 async function startAttendance(request, showSection) {
   const $ = (id) => document.getElementById(id);
-  $("menu").onclick = () =>
-    $("menu").setAttribute(
-      "aria-expanded",
-      String($("side").classList.toggle("open")),
-    );
   const tab = document.querySelector('[data-section="attendance"]');
   const path = "/admin/attendance";
   const groups = [
@@ -19,12 +14,10 @@ async function startAttendance(request, showSection) {
     "Technique",
   ];
   let data,
-    editing,
     serial = 0,
     section = "dashboard";
   const day = $("day"),
-    filter = $("team-filter"),
-    dialog = $("point");
+    filter = $("team-filter");
   const node = (tag, text, style = "") => {
     const el = document.createElement(tag);
     el.textContent = text;
@@ -57,7 +50,7 @@ async function startAttendance(request, showSection) {
       "Arrivée",
       "Sortie",
       "Statut",
-      "",
+      "Profil",
     ])
       head.append(node("span", title));
     box.append(head);
@@ -79,11 +72,17 @@ async function startAttendance(request, showSection) {
         ),
         node("span", end ? "Sorti" : "Sur place", end ? "pill" : "pill on"),
       );
-      if (!end) {
-        const button = node("button", "Sortie →");
-        button.onclick = () => open(r);
-        line.append(button);
-      }
+      line.append(
+        node(
+          "span",
+          {
+            staff: "Équipe",
+            visitor: "Visiteur",
+            oldMember: "Ancien membre",
+            newMember: "Nouveau membre",
+          }[r.kind],
+        ),
+      );
       box.append(line);
     }
   }
@@ -102,7 +101,6 @@ async function startAttendance(request, showSection) {
       if (current !== serial) return;
       data = result;
       const teams = [...new Set([...groups, ...data.grades])];
-      $("grades").replaceChildren(...teams.map((t) => new Option(t, t)));
       const old = filter.value;
       filter.replaceChildren(
         new Option("Tous les grades", ""),
@@ -150,65 +148,6 @@ async function startAttendance(request, showSection) {
       $("summary").textContent = "";
     }
   }
-  function open(row) {
-    editing = row;
-    $("point-form").reset();
-    $("problem").textContent = "";
-    $("point-title").textContent = row
-      ? "Enregistrer la sortie"
-      : "Nouvelle arrivée";
-    for (const key of ["person", "grade", "arrival"]) {
-      $(key).readOnly = !!row;
-      $(key).value = row?.[key] || "";
-    }
-    const now = new Intl.DateTimeFormat("sv-SE", {
-      timeZone: "Africa/Kinshasa",
-      dateStyle: "short",
-      timeStyle: "short",
-    })
-      .format(new Date())
-      .replace(" ", "T");
-    if (!row) $("grade").value = filter.value;
-    if (!row)
-      $("arrival").value = (day.value || now.slice(0, 10)) + now.slice(10);
-    $("departure").value = row ? now : "";
-    $("departure").required = !!row;
-    $("out-label").firstChild.textContent = row
-      ? "Sortie"
-      : "Sortie (facultatif)";
-    dialog.showModal();
-    $(row ? "departure" : "person").focus();
-  }
-  $("checkin").onclick = () => open(null);
-  $("cancel-point").onclick = () => dialog.close();
-  $("point-form").onsubmit = async (event) => {
-    event.preventDefault();
-    const button = event.submitter;
-    button.disabled = true;
-    try {
-      const departure = $("departure").value || undefined;
-      if (editing)
-        await request(path + "/" + editing.id, "PATCH", { departure });
-      else
-        await request(path, "POST", {
-          person: $("person").value,
-          grade: $("grade").value,
-          arrival: $("arrival").value,
-          departure,
-        });
-      day.value = $("arrival").value.slice(0, 10);
-      filter.value = $("state").value = $("find").value = "";
-      dialog.close();
-      await load();
-    } catch (e) {
-      $("problem").textContent =
-        e.message.length > 4
-          ? e.message
-          : "Pointage non confirmé. Vérifiez les données.";
-    } finally {
-      button.disabled = false;
-    }
-  };
   $("open-shifts").onclick = () => {
     day.value = "";
     filter.value = $("state").value = $("find").value = "";
@@ -225,11 +164,7 @@ async function startAttendance(request, showSection) {
     if (section === "attendance" || section === "dashboard") load();
   });
   setInterval(() => {
-    if (
-      !document.hidden &&
-      !dialog.open &&
-      ["dashboard", "attendance"].includes(section)
-    )
+    if (!document.hidden && ["dashboard", "attendance"].includes(section))
       load();
   }, 30000);
   await load();
