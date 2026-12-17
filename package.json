@@ -1,0 +1,37 @@
+{
+  "name": "church",
+  "version": "1.0.0",
+  "description": "site officiel du centre missionnaire cri d'espoir church",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "backup": "node --env-file-if-exists=.env backend/backup.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kobekem182-collab/cri-d-espoir-church.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/kobekem182-collab/cri-d-espoir-church/issues"
+  },
+  "homepage": "https://github.com/kobekem182-collab/cri-d-espoir-church#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=24.14"
+  },
+  "private": true
+}
