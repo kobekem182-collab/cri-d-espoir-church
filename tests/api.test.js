@@ -63,6 +63,8 @@ test("API, séparation des accès et restauration", async (t) => {
     "POST",
     "https://invalid.example",
   );
+  for (const route of ["studio", "television", "moderation"])
+    await call("/admin/" + route, 401);
   await call("/auth/login", 401, { name: "test", password: "wrong" });
   await call("/auth/login", 200, { name: "test", password });
   for (const route of [
@@ -131,6 +133,16 @@ test("API, séparation des accès et restauration", async (t) => {
   await call(url, 200, scheduled, "PUT");
   await call(action + "/comments", 204, { body: "test" });
   assert.equal((await call("/publications")).items[0].commentCount, 0);
+  const comment = (await call("/admin/moderation"))[0];
+  const moderate = (state) =>
+    call("/admin/moderation/" + comment.id, 204, { state }, "PATCH");
+  await moderate("published");
+  assert.equal((await call(action + "/comments"))[0].body, "test");
+  await call("/comments/" + comment.id + "/report", 204, {});
+  assert.equal((await call("/admin/moderation"))[0].flagged, 1);
+  await moderate("hidden");
+  assert.deepEqual(await call(action + "/comments"), []);
+  await moderate("deleted");
   const device = randomUUID();
   for (const saved of [true, false])
     assert.deepEqual(await call(action + "/favorite", 200, { device, saved }), {
