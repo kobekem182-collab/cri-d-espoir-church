@@ -8,3 +8,7 @@ Depuis la racine, utiliser Node.js 24.14 ou plus récent, puis `npm ci` et `npm 
 [Exploitation, API, sauvegardes et captures](docs/bloc-02/README.md) · [Audit initial](docs/bloc-01/README.md)
 
 [Administration noire et or et registre des présences](docs/administration/README.md)
+
+## V2 — Bloc 03
+
+[Administration, comptes, historique et pointage public](docs/bloc-03/README.md). Cette version remplace les instructions antérieures pour l’amorçage, la conservation des journaux et la saisie des présences.
