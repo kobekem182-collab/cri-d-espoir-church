@@ -94,6 +94,11 @@ router.get("/photos/:id", (req, res) => {
   )
     return res.sendStatus(404);
   if (
+    !db
+      .prepare(
+        "SELECT 1 FROM broadcasts WHERE (visibility='published' OR phase='live' AND kind='radio') AND json_extract(meta,'$.cover')=?",
+      )
+      .get(src) &&
     !slides().some((s) => s.photo === src) &&
     !db
       .prepare(

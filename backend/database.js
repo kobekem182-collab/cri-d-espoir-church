@@ -38,10 +38,12 @@ function log(
   result = "ok",
 ) {
   const who = admin
-    ? db.prepare("SELECT name,role FROM administrators WHERE id=?").get(admin)
+    ? db
+        .prepare("SELECT name,role,display_name FROM administrators WHERE id=?")
+        .get(admin)
     : null;
   db.prepare(
-    "INSERT INTO audit(admin,actor,role,module,action,target,result) VALUES(?,?,?,?,?,?,?)",
+    "INSERT INTO audit(admin,actor,role,module,action,target,result,display_name) VALUES(?,?,?,?,?,?,?,?)",
   ).run(
     admin,
     who?.name ?? null,
@@ -50,6 +52,7 @@ function log(
     action,
     target,
     result,
+    who?.display_name ?? who?.name ?? null,
   );
 }
 function purge() {

@@ -39,7 +39,7 @@ function read(req, exporting) {
   const f = filters.parse(req.query);
   const { start, end, lo, hi } = period(f);
   const args = [lo, hi, f.actor, f.role, f.module, f.action];
-  const where = ` FROM audit WHERE created_at>=? AND created_at<? AND instr(lower(coalesce(actor,'')),lower(?)) AND instr(lower(coalesce(role,'')),lower(?)) AND instr(lower(module),lower(?)) AND instr(lower(action),lower(?))`;
+  const where = ` FROM audit WHERE created_at>=? AND created_at<? AND instr(lower(coalesce(actor,'')||' '||coalesce(display_name,'')),lower(?)) AND instr(lower(coalesce(role,'')),lower(?)) AND instr(lower(module),lower(?)) AND instr(lower(action),lower(?))`;
   const items = db
     .prepare(
       "SELECT *" +
@@ -80,9 +80,9 @@ router.get("/connections", (req, res) => {
   res.json(
     db
       .prepare(
-        `SELECT id,actor,admin,role,started,last_seen,coalesce(ended,CASE WHEN expires<=unixepoch() THEN datetime(expires,'unixepoch') END) ended,
+        `SELECT id,actor,display_name,admin,role,started,last_seen,coalesce(ended,CASE WHEN expires<=unixepoch() THEN datetime(expires,'unixepoch') END) ended,
  CASE WHEN status='active' AND expires<=unixepoch() THEN 'expired' ELSE status END status FROM connections
- WHERE (?=0 OR (started>=? AND started<?)) AND instr(lower(coalesce(actor,'')),lower(?)) AND instr(lower(coalesce(role,'')),lower(?)) ORDER BY id DESC LIMIT 15 OFFSET ?`,
+ WHERE (?=0 OR (started>=? AND started<?)) AND instr(lower(coalesce(actor,'')||' '||coalesce(display_name,'')),lower(?)) AND instr(lower(coalesce(role,'')),lower(?)) ORDER BY id DESC LIMIT 15 OFFSET ?`,
       )
       .all(Number(limited), lo, hi, actor, role, (page - 1) * 15),
   );
@@ -103,6 +103,7 @@ router.get("/export", allow("export"), (req, res) => {
       "ID",
       "Kinshasa",
       "Compte",
+      "Affichage",
       "Nom",
       "Rôle",
       "Module",
@@ -116,6 +117,7 @@ router.get("/export", allow("export"), (req, res) => {
         .toISOString()
         .slice(0, 19),
       i.admin,
+      i.display_name,
       i.actor,
       i.role,
       i.module,

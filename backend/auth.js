@@ -119,9 +119,9 @@ async function login(req, res) {
       db.prepare("DELETE FROM sessions WHERE digest=?").run(req.digest);
     const c = db
       .prepare(
-        "INSERT INTO connections(admin,actor,role,status,expires) VALUES(?,?,?,'active',unixepoch()+28800)",
+        "INSERT INTO connections(admin,actor,role,status,expires,display_name) VALUES(?,?,?,'active',unixepoch()+28800,?)",
       )
-      .run(user.id, user.name, user.role);
+      .run(user.id, user.name, user.role, user.display_name || user.name);
     db.prepare(
       "INSERT INTO sessions(digest,admin,expires,connection_id) VALUES(?,?,unixepoch()+28800,?)",
     ).run(digest(token), user.id, c.lastInsertRowid);

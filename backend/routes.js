@@ -92,6 +92,8 @@ api.use(require("./reception"));
 api.use(require("./pages"));
 api.use(require("./front").router);
 api.use(require("./community").router);
+api.use(require("./media"));
+api.use(require("./moderation"));
 api.use("/admin", allow());
 api.get("/admin/stats", allow("read"), pub.stats);
 api.use("/admin/publications", allow("read"));

@@ -55,6 +55,7 @@ const publication = z
           .min(1)
           .max(8)
           .optional(),
+        format: z.string().trim().max(64).optional(),
         comments: z.boolean().default(false),
         pinned: z.boolean().default(false),
         notify: z.boolean().default(false),
