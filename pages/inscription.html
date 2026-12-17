@@ -14,6 +14,13 @@
 
     <script src="../app.js" defer></script>
 <script src="inscription.js" defer></script>
+  <link rel="stylesheet" href="../design.css">
+  <link rel="icon" href="../images/logo.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/180.png">
+  <link rel="stylesheet" href="../pwa.css">
+  <script defer src="../pwa.js"></script>
+  <script defer src="content.js"></script>
 </head>
 
 <body class="registration-page">
@@ -30,8 +37,7 @@
                href="../index.html"
                aria-label="Retour à l'accueil">
 
-                <span class="registration-brand-mark"
-                      aria-hidden="true">CE</span>
+                <img class="church-logo" src="../images/logo.png" alt="">
 
                 <span class="registration-brand-text">
                     <strong data-i18n="churchName">
@@ -80,7 +86,7 @@
                     Notre Pasteur
                 </a>
 
-                <a href="genese/index.html"
+                <a aria-disabled="true"
                    data-i18n="navGenesis">
                     GENÈSE
                 </a>
@@ -199,15 +205,6 @@
 
             <div class="registration-categories-grid">
 
-                <!-- Les six cartes seront ajoutées au Bloc 2. -->
-
-            </div>
-
-        </section>
-
-        <!-- Les formulaires seront ajoutés dans les blocs suivants. --><!-- =========================================
-     1. ANCIEN MEMBRE
-========================================== -->
 
 <article class="registration-category-card">
 
@@ -359,102 +356,7 @@
      5. FORMULAIRE DE PRÉSENCES
 ========================================== -->
 
-<section class="registration-form-section"
-         id="attendanceSection"
-         hidden
-         aria-labelledby="attendanceHeading">
 
-    <div class="registration-form-heading">
-
-        <p class="registration-eyebrow">
-            SUIVI DES PRÉSENCES
-        </p>
-
-        <h2 id="attendanceHeading" data-i18n="attendanceTitle">
-            Présences
-        </h2>
-
-        <p data-i18n="attendanceDescription">
-            Enregistrez votre arrivée ou votre départ lors des activités de l'église.
-        </p>
-
-    </div>
-
-    <form class="registration-form" id="attendanceForm">
-
-        <div class="form-grid">
-
-            <div class="form-group full-width">
-
-                <label for="attendanceQrCode" data-i18n="qrTokenLabel">
-                    Code de présence
-                </label>
-
-                <input type="text"
-                       id="attendanceQrCode"
-                       name="qrToken"
-                       autocomplete="off"
-                       data-i18n-placeholder="qrTokenPlaceholder"
-                       placeholder="Saisir votre code de présence">
-
-            </div>
-
-            <fieldset class="form-group full-width">
-
-                <legend data-i18n="attendanceActionLabel">
-                    Type d'enregistrement
-                </legend>
-
-                <label class="registration-radio">
-                    <input type="radio"
-                           name="attendanceAction"
-                           value="arrival"
-                           required>
-                    <span data-i18n="arrival">Arrivée</span>
-                </label>
-
-                <label class="registration-radio">
-                    <input type="radio"
-                           name="attendanceAction"
-                           value="departure">
-                    <span data-i18n="departure">Départ</span>
-                </label>
-
-            </fieldset>
-
-        </div>
-
-        <p class="registration-notice"
-           data-i18n="attendanceSecurityNotice">
-            La vérification réelle du code et l'enregistrement officiel
-            nécessitent une connexion à un serveur sécurisé.
-        </p>
-
-        <div class="form-message"
-             role="status"
-             aria-live="polite"
-             hidden></div>
-
-        <div class="registration-form-actions">
-
-            <button type="submit"
-                    class="registration-submit"
-                    data-i18n="submitAttendance">
-                Préparer l'enregistrement
-            </button>
-
-            <button type="button"
-                    class="registration-cancel"
-                    data-close-form
-                    data-i18n="cancel">
-                Fermer
-            </button>
-
-        </div>
-
-    </form>
-
-</section>
 
 
 <!-- =========================================
@@ -493,7 +395,73 @@
              ZONE DES FORMULAIRES
         ========================================== -->
 
-        <div class="registration-forms" id="registrationForms">
+        <div class="registration-forms" id="registrationForms"><section class="registration-form-section"
+         id="attendanceSection"
+         hidden
+         aria-labelledby="attendanceHeading">
+
+    <div class="registration-form-heading">
+
+        <p class="registration-eyebrow">
+            SUIVI DES PRÉSENCES
+        </p>
+
+        <h2 id="attendanceHeading" data-i18n="attendanceTitle">
+            Présences
+        </h2>
+
+        <p data-i18n="attendanceDescription">
+            Enregistrez votre arrivée ou votre départ lors des activités de l'église.
+        </p>
+
+    </div>
+
+    <form method="post" class="registration-form" id="attendanceForm" autocomplete="off">
+
+        <fieldset class="point-choice">
+            <legend data-i18n="attendanceActionLabel">Pointage</legend>
+            <label><input type="radio" name="attendanceAction" value="arrival" checked><span data-i18n="arrival">Arrivée</span></label>
+            <label><input type="radio" name="attendanceAction" value="departure"><span data-i18n="departure">Départ</span></label>
+        </fieldset>
+        <div id="entry-fields" class="registration-form-grid">
+            <div class="registration-form-group full-width"><label for="att-name" data-i18n="attName">Nom complet</label><input id="att-name" name="person" minlength="2" maxlength="100" required></div>
+            <div class="registration-form-group"><label for="att-kind" data-i18n="attKind">Profil</label><select id="att-kind" name="kind" required>
+              <option value="oldMember" data-i18n="oldMemberTitle">Ancien membre</option>
+              <option value="newMember" data-i18n="newMemberTitle">Nouveau membre</option>
+              <option value="visitor" data-i18n="visitorTitle">Visiteur</option>
+            </select></div>
+            <div class="registration-form-group"><label for="att-grade" data-i18n="attGrade">Grade ou équipe (facultatif)</label>
+             <input id="att-grade" list="grades" name="grade" maxlength="100" minlength="2" placeholder="Protocole, Ouvriers…">
+             <datalist id="grades"><option value="Protocole"></option><option value="Ouvriers"></option><option value="Chorale"></option><option value="Accueil"></option><option value="Intercession"></option><option value="Technique"></option><option value="Jeunesse"></option><option value="Médias"></option><option value="Évangélisation"></option></datalist>
+            </div>
+        </div>
+        <div class="registration-form-group" id="exit-fields" hidden><label for="exit-code" data-i18n="attCode">Code de sortie</label><input name="code" id="exit-code" autocomplete="off" maxlength="12" minlength="12" disabled></div>
+        <p class="registration-notice" data-i18n="attInfo"></p>
+        <div class="form-message"
+             role="status"
+             aria-live="polite"
+             hidden></div>
+
+        <div class="registration-form-actions">
+
+            <button type="submit"
+                    class="registration-submit-button"
+                    data-i18n="attSubmit">
+                Enregistrer
+            </button>
+
+            <button type="button"
+                    class="registration-close-button"
+                    data-close-form
+                    data-i18n="cancel">
+                Fermer
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
 
             <!-- =====================================
                  1. FORMULAIRE ANCIEN MEMBRE
@@ -515,11 +483,11 @@
                     </p>
                 </div>
 
-                <form class="registration-form" id="oldMemberForm">
+                <form method="post" class="registration-form" id="oldMemberForm">
 
-                    <div class="form-grid">
+                    <div class="registration-form-grid">
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="oldMemberNumber" data-i18n="memberNumberLabel">
                                 Numéro de membre
                             </label>
@@ -528,7 +496,7 @@
                                    autocomplete="off">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="oldMemberFullName" data-i18n="fullNameLabel">
                                 Nom complet
                             </label>
@@ -537,7 +505,7 @@
                                    autocomplete="name">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="oldMemberPhone" data-i18n="phoneLabel">
                                 Téléphone
                             </label>
@@ -546,7 +514,7 @@
                                    autocomplete="tel">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="oldMemberEmail" data-i18n="emailLabel">
                                 Adresse e-mail
                             </label>
@@ -554,7 +522,7 @@
                                    name="email" autocomplete="email">
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="oldMemberAddress" data-i18n="addressLabel">
                                 Adresse actuelle
                             </label>
@@ -563,7 +531,7 @@
                                    autocomplete="street-address">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="oldMemberJoinDate" data-i18n="joinDateLabel">
                                 Date d'adhésion, si connue
                             </label>
@@ -571,7 +539,7 @@
                                    name="joinDate">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="oldMemberDepartment" data-i18n="currentDepartmentLabel">
                                 Département actuel
                             </label>
@@ -591,7 +559,7 @@
                             </select>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="oldMemberFunction" data-i18n="functionLabel">
                                 Fonction, le cas échéant
                             </label>
@@ -599,7 +567,7 @@
                                    name="function">
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="oldMemberFamily" data-i18n="familyDetailsLabel">
                                 Informations familiales utiles
                             </label>
@@ -621,11 +589,11 @@
                     <div class="form-message" role="status" aria-live="polite" hidden></div>
 
                     <div class="registration-form-actions">
-                        <button type="submit" class="registration-submit"
+                        <button type="submit" class="registration-submit-button"
                                 data-i18n="submitUpdate">
                             Soumettre la mise à jour
                         </button>
-                        <button type="button" class="registration-cancel"
+                        <button type="button" class="registration-close-button"
                                 data-close-form data-i18n="cancel">
                             Fermer
                         </button>
@@ -656,11 +624,11 @@
                     </p>
                 </div>
 
-                <form class="registration-form" id="newMemberForm">
+                <form method="post" class="registration-form" id="newMemberForm">
 
-                    <div class="form-grid">
+                    <div class="registration-form-grid">
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="newMemberFullName" data-i18n="fullNameLabel">
                                 Nom complet
                             </label>
@@ -668,7 +636,7 @@
                                    name="fullName" required autocomplete="name">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="newMemberBirthDate" data-i18n="birthDateLabel">
                                 Date de naissance
                             </label>
@@ -676,7 +644,7 @@
                                    name="birthDate" required>
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="newMemberPhone" data-i18n="phoneLabel">
                                 Téléphone
                             </label>
@@ -684,7 +652,7 @@
                                    name="phone" required autocomplete="tel">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="newMemberEmail" data-i18n="emailLabel">
                                 Adresse e-mail
                             </label>
@@ -692,7 +660,7 @@
                                    name="email" autocomplete="email">
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="newMemberAddress" data-i18n="addressLabel">
                                 Adresse
                             </label>
@@ -701,7 +669,7 @@
                                    autocomplete="street-address">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="newMemberVisitDate" data-i18n="firstVisitDateLabel">
                                 Date de première visite
                             </label>
@@ -709,7 +677,7 @@
                                    name="firstVisitDate" required>
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="newMemberInvitedBy" data-i18n="invitedByLabel">
                                 Invité(e) par
                             </label>
@@ -717,7 +685,7 @@
                                    name="invitedBy">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="newMemberDepartment" data-i18n="desiredDepartmentLabel">
                                 Département souhaité
                             </label>
@@ -735,7 +703,7 @@
                             </select>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="newMemberMotivation" data-i18n="motivationLabel">
                                 Pourquoi souhaitez-vous devenir membre ?
                             </label>
@@ -743,7 +711,7 @@
                                       name="motivation" rows="4" required></textarea>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="newMemberFamily" data-i18n="familyDetailsLabel">
                                 Informations familiales utiles
                             </label>
@@ -763,11 +731,11 @@
                     <div class="form-message" role="status" aria-live="polite" hidden></div>
 
                     <div class="registration-form-actions">
-                        <button type="submit" class="registration-submit"
+                        <button type="submit" class="registration-submit-button"
                                 data-i18n="submitMembership">
                             Soumettre ma demande
                         </button>
-                        <button type="button" class="registration-cancel"
+                        <button type="button" class="registration-close-button"
                                 data-close-form data-i18n="cancel">
                             Fermer
                         </button>
@@ -793,11 +761,11 @@
                     </h2>
                 </div>
 
-                <form class="registration-form" id="visitorForm">
+                <form method="post" class="registration-form" id="visitorForm">
 
-                    <div class="form-grid">
+                    <div class="registration-form-grid">
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="visitorFullName" data-i18n="fullNameLabel">
                                 Nom complet
                             </label>
@@ -805,7 +773,7 @@
                                    name="fullName" required autocomplete="name">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="visitorPhone" data-i18n="phoneOptionalLabel">
                                 Téléphone (facultatif)
                             </label>
@@ -813,7 +781,7 @@
                                    name="phone" autocomplete="tel">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="visitorLocation" data-i18n="locationOptionalLabel">
                                 Commune ou quartier (facultatif)
                             </label>
@@ -821,7 +789,7 @@
                                    name="location">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="visitorVisitType" data-i18n="visitTypeLabel">
                                 Type de visite
                             </label>
@@ -832,7 +800,7 @@
                             </select>
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="visitorInvitedBy" data-i18n="invitedByLabel">
                                 Invité(e) par
                             </label>
@@ -840,7 +808,7 @@
                                    name="invitedBy">
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="visitorFollowUp" data-i18n="followUpLabel">
                                 Souhaitez-vous être recontacté(e) ?
                             </label>
@@ -851,7 +819,7 @@
                             </select>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="visitorCompanions" data-i18n="companionsLabel">
                                 Personnes qui vous accompagnent (facultatif)
                             </label>
@@ -864,11 +832,11 @@
                     <div class="form-message" role="status" aria-live="polite" hidden></div>
 
                     <div class="registration-form-actions">
-                        <button type="submit" class="registration-submit"
+                        <button type="submit" class="registration-submit-button"
                                 data-i18n="submitVisit">
                             Enregistrer ma visite
                         </button>
-                        <button type="button" class="registration-cancel"
+                        <button type="button" class="registration-close-button"
                                 data-close-form data-i18n="cancel">
                             Fermer
                         </button>
@@ -898,11 +866,11 @@
                     </p>
                 </div>
 
-                <form class="registration-form" id="eventForm">
+                <form method="post" class="registration-form" id="eventForm">
 
-                    <div class="form-grid">
+                    <div class="registration-form-grid">
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="eventId" data-i18n="chooseEventLabel">
                                 Choisir un événement
                             </label>
@@ -912,7 +880,7 @@
                             </select>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="attendanceQrInput" data-i18n="qrTokenLabel">
                                 Code de présence fourni par le système
                             </label>
@@ -922,7 +890,7 @@
                                    placeholder="Le contrôle sera activé après connexion au serveur.">
                         </div>
 
-                        <fieldset class="form-group full-width">
+                        <fieldset class="registration-form-group full-width">
                             <legend data-i18n="attendanceActionLabel">
                                 Type d'enregistrement
                             </legend>
@@ -952,11 +920,11 @@
                     <div class="form-message" role="status" aria-live="polite" hidden></div>
 
                     <div class="registration-form-actions">
-                        <button type="submit" class="registration-submit"
+                        <button type="submit" class="registration-submit-button"
                                 data-i18n="submitAttendance">
                             Préparer l'enregistrement
                         </button>
-                        <button type="button" class="registration-cancel"
+                        <button type="button" class="registration-close-button"
                                 data-close-form data-i18n="cancel">
                             Fermer
                         </button>
@@ -986,11 +954,11 @@
                     </p>
                 </div>
 
-                <form class="registration-form" id="departmentForm">
+                <form method="post" class="registration-form" id="departmentForm">
 
-                    <div class="form-grid">
+                    <div class="registration-form-grid">
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="departmentMemberNumber" data-i18n="memberNumberLabel">
                                 Numéro de membre
                             </label>
@@ -998,7 +966,7 @@
                                    name="memberNumber" required>
                         </div>
 
-                        <div class="form-group">
+                        <div class="registration-form-group">
                             <label for="departmentFullName" data-i18n="fullNameLabel">
                                 Nom complet
                             </label>
@@ -1006,7 +974,7 @@
                                    name="fullName" required>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="departmentChoice" data-i18n="departmentChoiceLabel">
                                 Département souhaité
                             </label>
@@ -1025,7 +993,7 @@
                             </select>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="departmentSkills" data-i18n="skillsLabel">
                                 Compétences
                             </label>
@@ -1033,7 +1001,7 @@
                                       rows="3" required></textarea>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="departmentExperience" data-i18n="experienceLabel">
                                 Expérience antérieure
                             </label>
@@ -1041,7 +1009,7 @@
                                       name="experience" rows="3"></textarea>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="departmentAvailability" data-i18n="availabilityLabel">
                                 Disponibilités
                             </label>
@@ -1049,7 +1017,7 @@
                                       name="availability" rows="3" required></textarea>
                         </div>
 
-                        <div class="form-group full-width">
+                        <div class="registration-form-group full-width">
                             <label for="departmentMotivation" data-i18n="motivationLabel">
                                 Motivation
                             </label>
@@ -1069,11 +1037,11 @@
                     <div class="form-message" role="status" aria-live="polite" hidden></div>
 
                     <div class="registration-form-actions">
-                        <button type="submit" class="registration-submit"
+                        <button type="submit" class="registration-submit-button"
                                 data-i18n="submitDepartment">
                             Soumettre ma demande
                         </button>
-                        <button type="button" class="registration-cancel"
+                        <button type="button" class="registration-close-button"
                                 data-close-form data-i18n="cancel">
                             Fermer
                         </button>

@@ -1,0 +1,8 @@
+.git
+.env*
+data
+*.sqlite*
+*.backup
+node_modules
+docs
+__pycache__

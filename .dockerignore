@@ -1,0 +1,17 @@
+*
+!package*.json
+!server.js
+!backend/
+!backend/**
+!admin/
+!admin/**
+!pages/
+!pages/**
+!images/
+!images/**
+!icons/
+!icons/**
+!*.js
+!*.css
+!*.html
+!manifest.webmanifest

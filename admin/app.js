@@ -4,10 +4,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-  const loginScreen = $("#login-screen");
+  let me;
+  const can = (p) => me?.permissions.includes(p);
   const adminApp = $("#admin-app");
-  const loginForm = $("#login-form");
-  const loginError = $("#login-error");
   const logoutButton = $("#logout-button");
 
   const publicationForm = $("#publication-form");
@@ -20,6 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const LANGUAGES = ["fr", "en", "zh", "hi"];
 
   const CATEGORY_NAMES = {
+    announcements: "Communiqués",
+    music: "Musique",
     library: "Bibliothèque",
     podcasts: "Podcasts et audio",
     videos: "Vidéos et TV/Direct",
@@ -29,76 +30,515 @@ document.addEventListener("DOMContentLoaded", () => {
     pastor: "Pasteur et enseignements",
     testimonies: "Témoignages",
     departments: "Départements",
-    home: "Accueil du site"
+    home: "Accueil du site",
   };
 
-  let publications = loadPublications();
+  let publications = [];
+  let version = 0;
+  const endpoint = "/admin/publications";
 
-  function loadPublications() {
+  async function request(path, method = "GET", body) {
+    const response = await fetch("/api/v1" + path, {
+      method,
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (response.status === 401 && !adminApp.hidden) location.reload();
+    if (!response.ok)
+      throw Error(
+        (await response.json().catch(() => null))?.error ||
+          String(response.status),
+      );
+    return response.status === 204 ? null : response.json();
+  }
+
+  let photos = [];
+  function element(tag, value = "") {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  }
+  function click(label, handler) {
+    const b = element("button", label);
+    b.type = "button";
+    b.className = "secondary-button";
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await handler();
+      } catch {
+        alert(
+          "Opération non confirmée. Vérifiez les champs, la connexion et vos droits.",
+        );
+      } finally {
+        b.disabled = false;
+      }
+    };
+    return b;
+  }
+  async function upload(file) {
+    if (
+      !file ||
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 15000000
+    )
+      throw Error();
+    const image = await createImageBitmap(file);
+    const canvas = element("canvas"),
+      scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+    canvas.width = image.width * scale;
+    canvas.height = image.height * scale;
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    return (
+      await request("/admin/photos", "POST", {
+        jpeg: canvas.toDataURL("image/jpeg", 0.84).split(",")[1],
+      })
+    ).photo;
+  }
+  function thumbs() {
+    $("#thumbs").replaceChildren(
+      ...photos.map((src, i) => {
+        const row = element("div"),
+          img = element("img");
+        img.src = src;
+        row.append(
+          img,
+          click(i ? "Mettre en couverture" : "Couverture · Retirer", () => {
+            photos.splice(i, 1);
+            if (i) photos.unshift(src);
+            thumbs();
+          }),
+        );
+        if (i)
+          row.append(
+            click("Retirer", () => {
+              photos.splice(i, 1);
+              thumbs();
+            }),
+          );
+        return row;
+      }),
+    );
+  }
+  $("#pictures").onchange = async (e) => {
+    const field = e.target;
+    publicationForm.inert = true;
+    publicationMessage.textContent = "Transfert…";
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const data = stored ? JSON.parse(stored) : [];
-      return Array.isArray(data) ? data : [];
-    } catch (error) {
-      console.error("Lecture du stockage impossible :", error);
-      return [];
+      if (field.files.length + photos.length > 8) throw Error();
+      for (const file of field.files) photos.push(await upload(file));
+      publicationMessage.textContent =
+        "Photos transférées. Enregistrez la publication.";
+    } catch {
+      publicationMessage.textContent =
+        "Transfert incomplet. Maximum 8 photos JPEG, PNG ou WebP de 15 Mo chacune.";
+    } finally {
+      field.value = "";
+      thumbs();
+      publicationForm.inert = false;
+    }
+  };
+  function details() {
+    const when = $("#when").value;
+    return {
+      author: $("#author").value,
+      photos,
+      content: $("#content").value,
+      event: $("#eventDate").value,
+      date: when ? new Date(when + ":00+01:00").toISOString() : "",
+      destinations: $$("#dest input:checked").map((x) => x.value),
+      comments: $("#comments").checked,
+      pinned: $("#pin").checked,
+      notify: $("#notify-post").checked,
+    };
+  }
+  function populate(d = {}) {
+    photos = [...(d.photos || [])];
+    thumbs();
+    $("#author").value = d.author || "";
+    $("#content").value = d.content || "";
+    $("#eventDate").value = d.event || "";
+    $("#when").value = d.date
+      ? new Date(Date.parse(d.date) + 3600000).toISOString().slice(0, 16)
+      : "";
+    for (const [key, id] of [
+      ["pinned", "pin"],
+      ["comments", "comments"],
+      ["notify", "notify-post"],
+    ])
+      $("#" + id).checked = !!d[key];
+    for (const x of $$("#dest input"))
+      x.checked = (d.destinations || ["home"]).includes(x.value);
+  }
+  function setupEditor() {
+    for (const [value, name, scope] of [
+      ["home", "Accueil"],
+      ["news", "Actualités", "news"],
+      ["youth", "Jeunesse", "youth"],
+      ["media", "Médias", "videos"],
+      ["events", "Événements", "events"],
+      ["gallery", "Galerie"],
+      ["pastor", "Pasteur", "pastor"],
+      ["library", "Bibliothèque", "library"],
+    ]) {
+      if (
+        scope &&
+        !me.scopes.includes("*") &&
+        !me.scopes.includes(scope) &&
+        !(value === "media" && me.scopes.includes("podcasts"))
+      )
+        continue;
+      const label = element("label", name),
+        input = element("input");
+      input.type = "checkbox";
+      input.value = value;
+      input.defaultChecked = value === "home";
+      label.prepend(input);
+      $("#dest").append(label);
+    }
+    $("#notify-post").parentElement.hidden = !can("notify");
+    const actions = $("#editor-actions");
+    function submit(status) {
+      $("#pub-status").value = status;
+      publicationForm.requestSubmit();
+    }
+    actions.append(click("Brouillon", () => submit("draft")));
+    if (can("publish"))
+      actions.append(
+        click("Publier maintenant", () => {
+          $("#when").value = "";
+          submit("published");
+        }),
+        click("Programmer", () => {
+          if (!$("#when").value || Date.parse(details().date) <= Date.now())
+            return alert("Choisissez une date future à Kinshasa.");
+          submit("published");
+        }),
+      );
+    for (const button of $$(".shortcuts [data-category]"))
+      button.hidden =
+        !can("create") ||
+        !$('#pub-category option[value="' + button.dataset.category + '"]');
+    if (can("notify"))
+      $(".shortcuts").append(
+        click("Notification", () => showSection("alerts")),
+      );
+    if (
+      can("pages") &&
+      can("publish") &&
+      can("edit") &&
+      me.scopes.some((s) => ["home", "*"].includes(s))
+    )
+      setupSlider().catch(
+        () => ($("#slider-editor").textContent = "Diaporama indisponible"),
+      );
+  }
+  async function setupSlider() {
+    const root = $("#slider-editor"),
+      slides = await request("/slides");
+    root.hidden = false;
+    function draw() {
+      root.replaceChildren(
+        element(
+          "summary",
+          "Diaporama de l’accueil · " + slides.length + " photos",
+        ),
+      );
+      slides.forEach((slide, i) => {
+        const row = element("div"),
+          img = element("img");
+        img.src = slide.photo;
+        row.append(img);
+        const file = element("input");
+        file.type = "file";
+        file.accept = "image/png,image/jpeg,image/webp";
+        file.onchange = async () => {
+          root.inert = true;
+          try {
+            slide.photo = await upload(file.files[0]);
+            draw();
+          } catch {
+            alert("Transfert refusé");
+          } finally {
+            root.inert = false;
+          }
+        };
+        row.append(file);
+        for (const [k, label] of Object.entries({
+          title: "Titre",
+          description: "Description",
+          label: "Bouton",
+          url: "Adresse du bouton (HTTPS ou /pages/…)",
+        })) {
+          const input = element("input");
+          input.value = slide[k];
+          input.placeholder = label;
+          input.ariaLabel = label;
+          input.oninput = () => (slide[k] = input.value);
+          row.append(input);
+        }
+        if (i)
+          row.append(
+            click("↑ Monter", () => {
+              slides.splice(i, 1);
+              slides.splice(i - 1, 0, slide);
+              draw();
+            }),
+          );
+        if (slides.length > 1)
+          row.append(
+            click("Retirer", () => {
+              slides.splice(i, 1);
+              draw();
+            }),
+          );
+        root.append(row);
+      });
+      if (slides.length < 12)
+        root.append(
+          click("Ajouter une photo", () => {
+            slides.push({
+              photo: "/images/eglise-1.jpeg",
+              title: "",
+              description: "",
+              label: "",
+              url: "",
+            });
+            draw();
+          }),
+        );
+      root.append(
+        click("Publier le diaporama", async () => {
+          if (confirm("Mettre en ligne le diaporama ?")) {
+            await request("/admin/slides", "PUT", slides);
+            alert("Diaporama publié.");
+          }
+        }),
+      );
+    }
+    draw();
+  }
+  async function overview() {
+    const [info, health] = await Promise.all([
+      request("/admin/overview"),
+      request("/health"),
+    ]);
+    const metrics = $("#overview");
+    metrics.replaceChildren();
+    function count(label, n) {
+      const box = element("article");
+      box.className = "stat-card";
+      box.append(element("span", label), element("strong", n));
+      metrics.append(box);
+    }
+    if (info.membres != null) {
+      count("Membres enregistrés", info.membres);
+      for (const [kind, name] of [
+        ["newMember", "Demandes · nouveaux"],
+        ["visitor", "Fiches visiteurs"],
+      ])
+        count(name, info.demandes.find((r) => r.kind === kind)?.n || 0);
+    }
+    if (info.notifications != null) count("Notifications", info.notifications);
+    if (can("read")) {
+      const live = publications.filter(
+        (p) =>
+          p.status === "published" &&
+          (!p.details.date || Date.parse(p.details.date) <= Date.now()),
+      );
+      for (const [key, label] of Object.entries({
+        announcements: "Communiqués",
+        events: "Événements",
+        videos: "Vidéos",
+        podcasts: "Podcasts",
+      }))
+        count(label, live.filter((p) => p.category === key).length);
+      count(
+        "Photos publiées",
+        new Set(live.flatMap((p) => p.details.photos || [])).size,
+      );
+      count(
+        "Commentaires publics",
+        live.reduce((n, p) => n + p.commentCount, 0),
+      );
+      const recent = $("#live-posts");
+      recent.replaceChildren(element("h3", "Dernières publications"));
+      for (const p of live
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .slice(0, 4))
+        recent.append(
+          element(
+            "p",
+            Object.values(p.translations).find((e) => e.title)?.title,
+          ),
+        );
+      for (const p of live
+        .filter(
+          (p) =>
+            p.details.event >=
+            new Date(Date.now() + 3600000).toISOString().slice(0, 10),
+        )
+        .sort((a, b) => a.details.event.localeCompare(b.details.event))
+        .slice(0, 4))
+        recent.append(
+          element("p", p.details.event + " · " + p.translations.fr.title),
+        );
+      for (const c of info.comments || [])
+        recent.append(
+          element("p", "Commentaire · " + c.status + " · " + c.body),
+        );
+    }
+    $("#service-line").textContent =
+      "API " +
+      health.server +
+      "   ·   SQLite " +
+      health.database +
+      "   ·   Web Push " +
+      health.webPush;
+  }
+  function publicLink(item) {
+    const a = element("a", "Voir sur le site ↗"),
+      d = item.details.destinations || ["home"];
+    const route =
+      d.includes("home") || d.includes("news")
+        ? "/"
+        : d.includes("events")
+          ? "/"
+          : d.includes("gallery")
+            ? "/#gallery"
+            : "/pages/" +
+              {
+                pastor: "notre-pasteur",
+                media: "medias",
+                youth: "jeunesse",
+                library: "bibliotheque",
+              }[d[0]] +
+              ".html";
+    a.href =
+      route +
+      (route.includes("#")
+        ? ""
+        : "#post-" +
+          item.id +
+          (route === "/" && !d.some((k) => ["home", "news"].includes(k))
+            ? "-event"
+            : ""));
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.className = "back-to-site";
+    return a;
+  }
+  async function refresh() {
+    if (!can("read")) return;
+    const current = ++version;
+    const items = [];
+    let page = 1;
+    while (true) {
+      const result = await request(endpoint + "?limit=100&page=" + page++);
+      if (current !== version) return;
+      items.push(...result.items);
+      if (items.length >= result.total || !result.items.length) break;
+    }
+    publications = items;
+    overview().catch(
+      () => ($("#service-line").textContent = "État indisponible"),
+    );
+    renderAll();
+    $("#sync").textContent = "Publications synchronisées avec le serveur";
+  }
+
+  async function openDashboard(account) {
+    me = account;
+    startControl({
+      request,
+      me,
+      showSection,
+      getItems: () => publications,
+      editPublication,
+    });
+    setupEditor();
+    if (!can("read")) overview().catch(() => {});
+    setInterval(() => {
+      if (!document.hidden && publications.some((p) => p.details.date)) {
+        renderAll();
+        overview().catch(() => {});
+      }
+    }, 60000);
+    await refresh();
+
+    adminApp.hidden = false;
+    showSection("dashboard");
+    if (can("attendance")) startAttendance(request, showSection);
+    if (!can("read") && !can("members")) return;
+    const events = new EventSource("/api/v1/events");
+    events.onmessage = (event) => {
+      if (JSON.parse(event.data).topic === "stats") events.onopen();
+    };
+    events.onopen = () =>
+      (can("read") ? refresh() : overview()).catch(() => {
+        $("#sync").textContent = "Synchronisation interrompue";
+      });
+    events.onerror = () => {
+      $("#sync").textContent = "Reconnexion en cours…";
+    };
+    try {
+      if (!can("create")) return;
+      const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!Array.isArray(legacy)) return;
+      for (const item of legacy) {
+        const button = document.createElement("button");
+        button.className = "secondary-button";
+        button.textContent =
+          "Reprendre le brouillon local · " +
+          (item.translations?.fr?.title || "Sans titre");
+        button.onclick = () => {
+          resetEditor();
+          fillTranslations(item.translations);
+          $("#pub-category").value = item.category;
+          $("#pub-media").value = item.media || "";
+          $("#pub-status").value = "draft";
+          showSection("publishing");
+        };
+        $("#legacy").append(button);
+      }
+    } catch {
+      /* Le stockage local peut être désactivé. */
     }
   }
 
-  function savePublications() {
+  request("/auth/me")
+    .then(openDashboard)
+    .catch(() => {
+      document.body.textContent = "Session indisponible. Rechargez la page.";
+    });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) location.reload();
+  });
+  logoutButton.onclick = async () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(publications));
-      return true;
-    } catch (error) {
-      console.error("Sauvegarde impossible :", error);
-      alert("Impossible d'enregistrer. Vérifiez le stockage du navigateur.");
-      return false;
+      await request("/auth/logout", "POST", {});
+      location.reload();
+    } catch {
+      alert("Déconnexion non confirmée. Réessayez.");
     }
-  }
-
-  // Connexion de démonstration uniquement.
-  // Ne pas utiliser cette méthode pour sécuriser un vrai site public.
-  loginForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const name = $("#admin-name").value.trim();
-    const password = $("#admin-password").value;
-
-    if (name.toLowerCase() === "responsable" &&
-        password === "Demo2026!") {
-      loginError.textContent = "";
-      loginScreen.hidden = true;
-      adminApp.hidden = false;
-      renderAll();
-      showSection("dashboard");
-    } else {
-      loginError.textContent =
-        "Nom ou mot de passe incorrect. Réessayez.";
-    }
-  });
-
-  logoutButton.addEventListener("click", () => {
-    adminApp.hidden = true;
-    loginScreen.hidden = false;
-    loginForm.reset();
-    loginError.textContent = "";
-  });
-
+  };
   function showSection(sectionName) {
+    $("#feedback").hidden = true;
+    $("#side").classList.remove("open");
+    $("#menu").setAttribute("aria-expanded", "false");
+    window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent("section", { detail: sectionName }));
     $$(".content-section").forEach((section) => {
       section.hidden = section.id !== `section-${sectionName}`;
     });
 
     $$(".nav-item").forEach((button) => {
-      button.classList.toggle(
-        "active",
-        button.dataset.section === sectionName
-      );
+      button.classList.toggle("active", button.dataset.section === sectionName);
     });
 
     if (sectionName === "publications") renderPublications();
-    if (sectionName === "members") renderMembers();
-    if (sectionName === "notifications") renderNotifications();
     if (CATEGORY_NAMES[sectionName]) renderCategory(sectionName);
   }
 
@@ -108,24 +548,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  $("[data-go]").forEach((button) => {
+  $$("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
-      const destination = button.dataset.go;
-
-      if (destination && document.getElementById("section-" + destination)) {
-        if (destination === "publishing") {
-          resetEditor();
-          $("#pub-category").value =
-            button.dataset.category || $("#pub-category").value;
-        }
-        showSection(destination);
-        return;
-      }
-
       resetEditor();
       $("#pub-category").value =
-        button.dataset.category || $("#pub-category").value;
+        button.dataset.category ||
+        button.closest("section")?.querySelector("[data-category-list]")
+          ?.dataset.categoryList ||
+        $("#pub-category").value;
       showSection("publishing");
+      const target = {
+        events: "events",
+        youth: "youth",
+        pastor: "pastor",
+        videos: "media",
+        podcasts: "media",
+        library: "library",
+      }[$("#pub-category").value];
+      if (target && $('#dest input[value="' + target + '"]'))
+        $('#dest input[value="' + target + '"]').checked = true;
+      if (button.id === "photo-shortcut") {
+        $("#dest input[value=gallery]").checked = true;
+        $("#pictures").click();
+      }
     });
   });
 
@@ -150,7 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
     LANGUAGES.forEach((language) => {
       translations[language] = {
         title: $(`#title-${language}`).value.trim(),
-        body: $(`#body-${language}`).value.trim()
+        body: $(`#body-${language}`).value.trim(),
       };
     });
 
@@ -166,63 +611,72 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function translationsComplete(translations) {
-    return LANGUAGES.every((language) => {
-      return translations[language].title &&
-        translations[language].body;
+    return LANGUAGES.some((language) => {
+      return translations[language].title && translations[language].body;
     });
   }
 
-  publicationForm.addEventListener("submit", (event) => {
+  publicationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const id = $("#publication-id").value;
     const status = $("#pub-status").value;
     const translations = readTranslations();
 
-    if (status === "published" &&
-        !translationsComplete(translations)) {
+    if (status === "published" && !translationsComplete(translations)) {
       publicationMessage.textContent =
-        "Pour publier, remplissez le titre et la description dans les quatre langues.";
-      publicationMessage.style.color = "#bd3545";
+        "Renseignez le titre et la description dans au moins une langue.";
+      publicationMessage.style.color = "#ff8891";
       return;
     }
 
-    const previous = publications.find((item) => item.id === id);
-
-    const publication = {
-      id: id || (
-        window.crypto?.randomUUID
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-      ),
-      category: $("#pub-category").value,
-      status,
-      media: $("#pub-media").value.trim(),
-      translations,
-      createdAt: previous?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-
-    const oldPublications = [...publications];
-
-    if (id) {
-      publications = publications.map((item) =>
-        item.id === id ? publication : item
+    if (
+      ["published", "archived"].includes(status) &&
+      !confirm("Confirmer le statut « " + statusLabel(status) + " » ?")
+    )
+      return;
+    const submit = publicationForm.querySelector('[type="submit"]');
+    if (!details().destinations.length) {
+      publicationMessage.textContent = "Sélectionnez une destination.";
+      return;
+    }
+    let saved;
+    publicationForm.inert = true;
+    submit.disabled = true;
+    try {
+      saved = await request(
+        endpoint + (id ? "/" + id : ""),
+        id ? "PUT" : "POST",
+        {
+          details: details(),
+          category: $("#pub-category").value,
+          status,
+          translations,
+          media: $("#pub-media").value.trim(),
+        },
       );
-    } else {
-      publications.unshift(publication);
-    }
-
-    if (!savePublications()) {
-      publications = oldPublications;
+    } catch {
+      publicationMessage.textContent =
+        "Enregistrement non confirmé. Vérifiez la liste et les champs.";
       return;
+    } finally {
+      publicationForm.inert = false;
+      submit.disabled = false;
     }
+    await refresh().catch(() => {
+      $("#sync").textContent = "Actualisation nécessaire";
+    });
 
     publicationMessage.textContent = "Publication enregistrée.";
-    publicationMessage.style.color = "#198754";
+    publicationMessage.style.color = "#89dcb4";
 
     renderAll();
     resetEditor(false);
+    if (status === "published") {
+      if (Date.parse(saved.details.date) > Date.now())
+        publicationMessage.textContent = "Publication programmée.";
+      else publicationMessage.append(publicLink(saved));
+    }
   });
 
   $("#preview-button").addEventListener("click", () => {
@@ -246,7 +700,16 @@ document.addEventListener("DOMContentLoaded", () => {
       mediaLink.hidden = true;
     }
 
+    $("#preview-pictures").replaceChildren(
+      element("p", $("#content").value),
+      ...photos.map((src) => {
+        const img = element("img");
+        img.src = src;
+        return img;
+      }),
+    );
     previewPanel.hidden = false;
+    previewPanel.scrollIntoView();
   });
 
   $("#cancel-edit").addEventListener("click", () => {
@@ -255,6 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function resetEditor(clearMessage = true) {
     publicationForm.reset();
+    populate();
     $("#publication-id").value = "";
     editorHeading.textContent = "Créer une publication";
     previewPanel.hidden = true;
@@ -275,9 +739,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function editPublication(id) {
-    const item = publications.find((publication) =>
-      publication.id === id
-    );
+    const item = publications.find((publication) => publication.id === id);
 
     if (!item) return;
 
@@ -286,6 +748,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#pub-status").value = item.status;
     $("#pub-media").value = item.media || "";
 
+    populate(item.details);
     fillTranslations(item.translations);
     editorHeading.textContent = "Modifier la publication";
     publicationMessage.textContent = "";
@@ -294,29 +757,28 @@ document.addEventListener("DOMContentLoaded", () => {
     previewPanel.hidden = true;
   }
 
-  function deletePublication(id) {
+  async function deletePublication(id) {
     if (!confirm("Voulez-vous vraiment supprimer cette publication ?")) {
       return;
     }
 
-    const previous = [...publications];
-    publications = publications.filter((item) => item.id !== id);
-
-    if (!savePublications()) {
-      publications = previous;
-      return;
+    try {
+      await request(endpoint + "/" + id, "DELETE");
+      await refresh();
+    } catch {
+      alert("Vérifiez la suppression en actualisant la page.");
     }
-
-    renderAll();
   }
 
   function statusLabel(status) {
-    return {
-      draft: "Brouillon",
-      review: "À vérifier",
-      published: "Publié",
-      archived: "Archivé"
-    }[status] || status;
+    return (
+      {
+        draft: "Brouillon",
+        review: "À vérifier",
+        published: "Publié",
+        archived: "Archivé",
+      }[status] || status
+    );
   }
 
   function isSafeHttpUrl(value) {
@@ -351,12 +813,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const languages = document.createElement("p");
     languages.className = "publication-meta";
-    languages.textContent = "Langues : " + LANGUAGES.map((language) => {
-      const translation = item.translations?.[language];
-      return translation?.title && translation?.body
-        ? language.toUpperCase() + " ✓"
-        : language.toUpperCase() + " —";
-    }).join(" · ");
+    languages.textContent =
+      "Langues : " +
+      LANGUAGES.map((language) => {
+        const translation = item.translations?.[language];
+        return translation?.title && translation?.body
+          ? language.toUpperCase() + " ✓"
+          : language.toUpperCase() + " —";
+      }).join(" · ");
     card.appendChild(languages);
 
     if (item.media && isSafeHttpUrl(item.media)) {
@@ -375,25 +839,115 @@ document.addEventListener("DOMContentLoaded", () => {
     editButton.type = "button";
     editButton.textContent = "Modifier";
     editButton.addEventListener("click", () => editPublication(item.id));
-    actions.appendChild(editButton);
+    const editable =
+      can("edit") &&
+      (item.status !== "published" || can("publish")) &&
+      (item.status !== "archived" || can("archive"));
+    if (editable) actions.appendChild(editButton);
+    if (item.status === "published") {
+      if (Date.parse(item.details.date) > Date.now())
+        meta.textContent =
+          "Programmé · " +
+          new Date(item.details.date).toLocaleString("fr", {
+            timeZone: "Africa/Kinshasa",
+          });
+      else actions.append(publicLink(item));
+    }
+    if (editable && item.status !== "archived") {
+      actions.append(
+        click(item.details.pinned ? "Désépingler" : "Épingler", async () => {
+          const { status, category, media, translations, details } = item;
+          await request(endpoint + "/" + item.id, "PUT", {
+            status,
+            category,
+            media,
+            translations,
+            details: { ...details, pinned: !details.pinned },
+          });
+          await refresh();
+        }),
+      );
+    }
+    if (item.details.notify)
+      card.append(element("p", "Notification demandée · vérifier les envois"));
+
+    function transition(status, label) {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.onclick = async () => {
+        if (!confirm(label + " cette publication ?")) return;
+        const { category, translations, media } = item;
+        try {
+          await request(endpoint + "/" + item.id, "PUT", {
+            status,
+            details: item.details,
+            category,
+            translations,
+            media,
+          });
+          await refresh();
+        } catch {
+          alert(
+            "Modification refusée. Vérifiez les traductions et vos droits.",
+          );
+        }
+      };
+      actions.append(button);
+    }
+    if (editable && item.status === "archived")
+      transition("draft", "Restaurer");
+    if (editable && item.status !== "archived" && can("archive"))
+      transition("archived", "Archiver");
+    if (editable && ["draft", "review"].includes(item.status) && can("publish"))
+      transition("published", "Publier");
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
     deleteButton.textContent = "Supprimer";
-    deleteButton.addEventListener("click", () =>
-      deletePublication(item.id)
-    );
-    actions.appendChild(deleteButton);
+    deleteButton.addEventListener("click", () => deletePublication(item.id));
+    if (can("delete") && (item.status !== "published" || can("publish")))
+      actions.appendChild(deleteButton);
 
     card.appendChild(actions);
     return card;
   }
 
+  let pageIndex = 0;
+  for (const field of [$("#pub-search"), $("#pub-filter")])
+    field.oninput = () => {
+      pageIndex = 0;
+      renderPublications();
+    };
   function renderPublications() {
     publicationList.replaceChildren();
 
-    if (!publications.length) {
+    const state = $("#pub-filter").value;
+    const term = $("#pub-search").value.toLowerCase();
+    const results = publications.filter(
+      (p) =>
+        (!state || p.status === state) &&
+        JSON.stringify(p.translations).toLowerCase().includes(term),
+    );
+    pageIndex = Math.min(
+      pageIndex,
+      Math.max(0, Math.ceil(results.length / 10) - 1),
+    );
+    const pager = $("#pub-pager");
+    pager.replaceChildren();
+    if (results.length > 10)
+      for (const delta of [-1, 1]) {
+        const button = document.createElement("button");
+        button.textContent = delta > 0 ? "Suivant →" : "← Précédent";
+        button.disabled =
+          delta > 0 ? (pageIndex + 1) * 10 >= results.length : !pageIndex;
+        button.onclick = () => {
+          pageIndex += delta;
+          renderPublications();
+        };
+        pager.append(button);
+      }
+    if (!results.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "Aucune publication enregistrée pour le moment.";
@@ -401,7 +955,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    publications.forEach((item) => {
+    results.slice(pageIndex * 10, pageIndex * 10 + 10).forEach((item) => {
       publicationList.appendChild(createPublicationCard(item));
     });
   }
@@ -412,8 +966,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     list.replaceChildren();
 
-    const items = publications.filter((item) =>
-      item.category === category && item.status === "published"
+    const items = publications.filter(
+      (item) => item.category === category && item.status === "published",
     );
 
     if (!items.length) {
@@ -432,10 +986,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderAll() {
     $("#total-count").textContent = publications.length;
-    $("#published-count").textContent =
-      publications.filter((item) => item.status === "published").length;
-    $("#draft-count").textContent =
-      publications.filter((item) => item.status === "draft").length;
+    $("#published-count").textContent = publications.filter(
+      (item) =>
+        item.status === "published" &&
+        !(Date.parse(item.details.date) > Date.now()),
+    ).length;
+    $("#draft-count").textContent = publications.filter(
+      (item) => item.status === "draft",
+    ).length;
 
     renderPublications();
 
@@ -444,122 +1002,5 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const MEMBERS_KEY = "cri_espoir_members_v1";
-  const NOTIFICATIONS_KEY = "cri_espoir_admin_notifications_v1";
-  let members = loadLocalCollection(MEMBERS_KEY);
-  let adminNotifications = loadLocalCollection(NOTIFICATIONS_KEY);
-
-  function loadLocalCollection(key) {
-    try {
-      const value = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(value) ? value : [];
-    } catch (error) {
-      console.error("Lecture locale impossible :", error);
-      return [];
-    }
-  }
-
-  function saveLocalCollection(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-    catch (error) { alert("Enregistrement impossible dans ce navigateur. Vérifiez l’espace disponible."); return false; }
-  }
-
-  function addAdminNotification(title, message) {
-    adminNotifications.unshift({ id: window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()), title, message, createdAt: new Date().toISOString(), read: false });
-    adminNotifications = adminNotifications.slice(0, 80);
-    saveLocalCollection(NOTIFICATIONS_KEY, adminNotifications);
-    renderNotifications();
-  }
-
-  function renderNotifications() {
-    const list = $("#notification-list");
-    if (!list) return;
-    list.replaceChildren();
-    const unread = adminNotifications.filter(item => !item.read).length;
-    ["#nav-notification-count", "#top-notification-count"].forEach(selector => {
-      const badge = $(selector);
-      if (badge) { badge.textContent = unread; badge.hidden = unread === 0; }
-    });
-    $("#notification-summary").textContent = unread + " non lue(s) · " + adminNotifications.length + " au total";
-    if (!adminNotifications.length) {
-      const empty = document.createElement("div"); empty.className = "empty-state";
-      empty.textContent = "Aucune notification pour le moment."; list.appendChild(empty); return;
-    }
-    adminNotifications.forEach(item => {
-      const row = document.createElement("article"); row.className = "notification-row" + (item.read ? "" : " unread");
-      const main = document.createElement("div"); main.className = "notification-row-main";
-      const title = document.createElement("h3"); title.textContent = item.title;
-      const message = document.createElement("p"); message.textContent = item.message;
-      const time = document.createElement("time"); time.dateTime = item.createdAt; time.textContent = new Date(item.createdAt).toLocaleString("fr-FR");
-      main.append(title, message, time); row.appendChild(main);
-      if (!item.read) {
-        const button = document.createElement("button"); button.className = "secondary-button"; button.type = "button"; button.textContent = "Marquer comme lue";
-        button.addEventListener("click", () => { item.read = true; saveLocalCollection(NOTIFICATIONS_KEY, adminNotifications); renderNotifications(); });
-        row.appendChild(button);
-      }
-      list.appendChild(row);
-    });
-  }
-
-  function renderMembers() {
-    const list = $("#member-list");
-    if (!list) return;
-    list.replaceChildren();
-    const pending = members.filter(member => member.status === "En attente").length;
-    const approved = members.filter(member => member.status === "Approuvé").length;
-    $("#members-total").textContent = members.length;
-    $("#members-pending").textContent = pending;
-    $("#members-approved").textContent = approved;
-    $("#member-list-count").textContent = members.length + (members.length > 1 ? " dossiers" : " dossier");
-    if (!members.length) {
-      const empty = document.createElement("div"); empty.className = "empty-state";
-      empty.textContent = "Aucune demande enregistrée. Les demandes du formulaire public ne sont pas encore synchronisées."; list.appendChild(empty); return;
-    }
-    members.forEach(member => {
-      const row = document.createElement("article"); row.className = "member-row";
-      const main = document.createElement("div"); main.className = "member-row-main";
-      const name = document.createElement("h3"); name.textContent = member.name;
-      const details = document.createElement("p"); details.textContent = [member.kind, member.phone, member.email].filter(Boolean).join(" · ");
-      const status = document.createElement("span"); status.className = "member-status"; status.textContent = member.status;
-      main.append(name, details, status); row.appendChild(main);
-      const actions = document.createElement("div"); actions.className = "member-actions";
-      if (member.status === "En attente") {
-        const approve = document.createElement("button"); approve.type = "button"; approve.className = "approve-member"; approve.textContent = "Approuver";
-        approve.addEventListener("click", () => updateMemberStatus(member.id, "Approuvé"));
-        const reject = document.createElement("button"); reject.type = "button"; reject.className = "reject-member"; reject.textContent = "Refuser";
-        reject.addEventListener("click", () => updateMemberStatus(member.id, "Refusé"));
-        actions.append(approve, reject);
-      }
-      row.appendChild(actions); list.appendChild(row);
-    });
-  }
-
-  function updateMemberStatus(id, status) {
-    const member = members.find(item => item.id === id); if (!member) return;
-    const previous = members.map(item => ({...item}));
-    member.status = status; member.updatedAt = new Date().toISOString();
-    if (!saveLocalCollection(MEMBERS_KEY, members)) { members = previous; return; }
-    addAdminNotification(status === "Approuvé" ? "Membre approuvé" : "Demande refusée", member.name + " : statut mis à jour (« " + status + " »).");
-    renderMembers();
-  }
-
-  $("#member-form").addEventListener("submit", event => {
-    event.preventDefault();
-    const name = $("#member-name").value.trim(); if (!name) return;
-    const member = { id: window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()), name, phone: $("#member-phone").value.trim(), email: $("#member-email").value.trim(), kind: $("#member-kind").value, status: "En attente", createdAt: new Date().toISOString() };
-    members.unshift(member);
-    if (!saveLocalCollection(MEMBERS_KEY, members)) { members.shift(); return; }
-    $("#member-form").reset(); $("#member-message").textContent = "Demande enregistrée dans ce navigateur.";
-    addAdminNotification("Nouvelle demande d’inscription", "Une demande a été ajoutée pour " + member.name + ".");
-    renderMembers();
-  });
-
-  $("#mark-notifications-read").addEventListener("click", () => {
-    adminNotifications = adminNotifications.map(item => ({...item, read: true}));
-    saveLocalCollection(NOTIFICATIONS_KEY, adminNotifications); renderNotifications();
-  });
-
   renderAll();
-  renderMembers();
-  renderNotifications();
 });

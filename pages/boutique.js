@@ -289,37 +289,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const products = {
 
         1: {
-            image: "../images/Boutique-1.jpeg",
+            image: "../images/boutique-1.jpeg",
             titleKey: "product1"
         },
 
         2: {
-            image: "../images/Boutique-2.jpeg",
+            image: "../images/boutique-2.jpeg",
             titleKey: "product2"
         },
 
         3: {
-            image: "../images/Boutique-3.jpeg",
+            image: "../images/boutique-3.jpeg",
             titleKey: "product3"
         },
 
         4: {
-            image: "../images/Boutique-4.jpeg",
+            image: "../images/boutique-4.jpeg",
             titleKey: "product4"
         },
 
         5: {
-            image: "../images/Boutique-5.jpeg",
+            image: "../images/boutique-5.jpeg",
             titleKey: "product5"
         },
 
         6: {
-            image: "../images/Boutique-6.jpeg",
+            image: "../images/boutique-6.jpeg",
             titleKey: "product6"
         },
 
         7: {
-            image: "../images/Boutique-7.jpeg",
+            image: "../images/boutique-7.jpeg",
             titleKey: "product7"
         }
 

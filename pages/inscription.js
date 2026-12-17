@@ -311,7 +311,17 @@ const translations = {
 
         eventValidMessage: "Votre demande de participation est valide. Elle sera enregistrée après la connexion au serveur.",
         attendanceActionError: "Veuillez choisir une action de présence.",
-        attendanceValidMessage: "Votre demande de présence est valide. La vérification sera activée avec le serveur.",
+        attName: "Nom complet",
+        attKind: "Profil",
+        attGrade: "Grade ou équipe (facultatif)",
+        attCode: "Code de sortie",
+        attInfo: "L’heure de Kinshasa est enregistrée par le serveur. Gardez votre code pour le départ. Accès réservé aux responsables habilités pendant 90 jours.",
+        attSubmit: "Enregistrer",
+        attDone: "Enregistrement confirmé",
+        attKeep: "Conservez votre code de sortie",
+        attFail: "Enregistrement non confirmé. Vérifiez les champs, le code et la connexion.",
+        attSent: "Demande reçue pour examen.",
+        attWait: "Envoi en cours…",
 
         footerRights: "Tous droits réservés.",
         backToHome: "Retour à l'accueil"
@@ -446,7 +456,17 @@ const translations = {
 
         eventValidMessage: "Your event registration is valid. It will be saved after server connection.",
         attendanceActionError: "Please choose an attendance action.",
-        attendanceValidMessage: "Your attendance request is valid. Verification will be activated after server connection.",
+        attName: "Full name",
+        attKind: "Profile",
+        attGrade: "Team or grade (optional)",
+        attCode: "Exit code",
+        attInfo: "The server records Kinshasa time. Keep your exit code. Authorized staff can view entries for 90 days.",
+        attSubmit: "Save",
+        attDone: "Recorded",
+        attKeep: "Keep your exit code",
+        attFail: "Not confirmed. Check the form, code and connection.",
+        attSent: "Request received for review.",
+        attWait: "Sending…",
 
         footerRights: "All rights reserved.",
         backToHome: "Back to home"
@@ -580,7 +600,17 @@ const translations = {
 
         eventValidMessage: "您的活动报名信息有效。连接服务器后即可保存。",
         attendanceActionError: "请选择出席操作。",
-        attendanceValidMessage: "您的出席申请有效。连接服务器后将启用验证。",
+        attName: "姓名",
+        attKind: "身份",
+        attGrade: "团队或职务（选填）",
+        attCode: "离场码",
+        attInfo: "使用金沙萨时间。请保存离场码。授权人员可查看记录90天。",
+        attSubmit: "登记",
+        attDone: "已登记",
+        attKeep: "请保存离场码",
+        attFail: "未确认。请检查信息、代码和网络。",
+        attSent: "已收到申请，待审核。",
+        attWait: "发送中…",
 
         footerRights: "版权所有。",
         backToHome: "返回首页"
@@ -715,7 +745,17 @@ const translations = {
 
         eventValidMessage: "आपका कार्यक्रम पंजीकरण सही है। सर्वर से जुड़ने के बाद इसे सहेजा जाएगा।",
         attendanceActionError: "कृपया उपस्थिति की कार्रवाई चुनें।",
-        attendanceValidMessage: "आपका उपस्थिति अनुरोध सही है। सर्वर से जुड़ने के बाद सत्यापन सक्रिय होगा।",
+        attName: "पूरा नाम",
+        attKind: "श्रेणी",
+        attGrade: "टीम या पद (वैकल्पिक)",
+        attCode: "प्रस्थान कोड",
+        attInfo: "समय किंशासा का है। प्रस्थान कोड सुरक्षित रखें। अधिकृत कर्मचारी 90 दिन तक विवरण देख सकते हैं।",
+        attSubmit: "दर्ज करें",
+        attDone: "दर्ज हुआ",
+        attKeep: "प्रस्थान कोड सुरक्षित रखें",
+        attFail: "पुष्टि नहीं हुई। जानकारी, कोड और कनेक्शन जाँचें।",
+        attSent: "आवेदन समीक्षा के लिए प्राप्त हुआ।",
+        attWait: "भेजा जा रहा है…",
 
         footerRights: "सर्वाधिकार सुरक्षित।",
         backToHome: "होम पर वापस जाएँ"
@@ -877,6 +917,8 @@ if (menuToggle && navigation) {
 ------------------------------------------------ */
 
 function closeAllRegistrationForms() {
+    const presence=document.getElementById("attendanceForm");
+    if(presence)clearFormMessage(presence);
 
     Object.values(formSections).forEach(function (section) {
 
@@ -1046,6 +1088,7 @@ function showFormMessage(form, message, type) {
 
     if (!messageBox) return;
 
+    messageBox.hidden=false;
     messageBox.textContent = message;
     messageBox.className = "form-message " + (type || "");
 }
@@ -1298,7 +1341,7 @@ registrationFormElements.forEach(function (form) {
 
 registrationFormElements.forEach(function (form) {
 
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -1313,34 +1356,34 @@ registrationFormElements.forEach(function (form) {
            2. FORMULAIRE DE PRÉSENCE
         ---------------------------------- */
 
-        if (form.id === "attendanceForm") {
-
-            const attendanceAction = form.querySelector(
-                'input[name="attendanceAction"]:checked'
-            );
-
-            if (!attendanceAction) {
-
-                showFormMessage(
-                    form,
-                    getRegistrationText("attendanceActionError"),
-                    "error"
-                );
-
-                return;
-            }
-
-            showFormMessage(
-                form,
-                getRegistrationText("attendanceValidMessage"),
-                "success"
-            );
-
-            registrationStatus.attendance = true;
-
+        if (["attendanceForm","newMemberForm","oldMemberForm","visitorForm"].includes(form.id)) {
+            const fields=Object.fromEntries(new FormData(form));
+            const point=form.id==="attendanceForm";
+            let payload={...fields,kind:form.id.replace("Form","")};
+            if(point) payload=fields.attendanceAction==="arrival"
+              ? {action:"arrival",person:fields.person,kind:fields.kind,grade:fields.grade.trim()||"Sans équipe"}
+              : {action:"departure",code:fields.code};
+            const submit=form.querySelector('[type=submit]');
+            submit.disabled=true;
+            showFormMessage(form,getRegistrationText("attWait"),"info");
+            try {
+                const response=await fetch("/api/v1/"+(point?"attendance":"registrations"),{
+                    method:"POST",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)
+                });
+                if(!response.ok)throw Error();
+                const result=point?await response.json():null;
+                form.reset();
+                if(point) togglePoint();
+                let message=getRegistrationText(point?"attDone":"attSent");
+                if(result)message+=" · "+result.time.replace("T"," ")+" (Kinshasa)";
+                if(result?.code)message+=" — "+getRegistrationText("attKeep")+" · "+result.code;
+                showFormMessage(form,message,"success");
+            }catch{
+                showFormMessage(form,getRegistrationText("attFail"),"error");
+            }finally{submit.disabled=false;}
             return;
         }
-
 
         /* ----------------------------------
            3. FORMULAIRE DES ÉVÉNEMENTS
@@ -1375,60 +1418,6 @@ registrationFormElements.forEach(function (form) {
 
         /* ----------------------------------
            4. ANCIEN MEMBRE
-        ---------------------------------- */
-
-        if (form.id === "oldMemberForm") {
-
-            registrationStatus.oldMember = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitUpdate"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           5. NOUVEAU MEMBRE
-        ---------------------------------- */
-
-        if (form.id === "newMemberForm") {
-
-            registrationStatus.newMember = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitMembership"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           6. VISITEUR
-        ---------------------------------- */
-
-        if (form.id === "visitorForm") {
-
-            registrationStatus.visitor = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitVisit"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           7. INSCRIPTION À UN DÉPARTEMENT
         ---------------------------------- */
 
         if (form.id === "departmentForm") {
@@ -1511,6 +1500,19 @@ memberNumberFields.forEach(function (field) {
    1. VÉRIFICATION DES FORMULAIRES
 ------------------------------------------ */
 
+const attendanceForm=document.getElementById("attendanceForm");
+function togglePoint(){
+ const exit=attendanceForm.elements.attendanceAction.value==="departure";
+ document.getElementById("entry-fields").hidden=exit;
+ document.getElementById("exit-fields").hidden=!exit;
+ document.getElementById("att-name").required=!exit;
+ const code=document.getElementById("exit-code");
+ code.disabled=!exit;
+ code.required=exit;
+}
+attendanceForm.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{clearFormMessage(attendanceForm);togglePoint()});
+togglePoint();
+if(location.hash==="#attendanceSection")openRegistrationForm("attendanceSection");
 const requiredFormIds = [
     "oldMemberForm",
     "newMemberForm",
@@ -1569,6 +1571,7 @@ if (!supportedLanguages.includes(currentLanguage)) {
    4. INITIALISATION DE L'ANNÉE
 ------------------------------------------ */
 
+const yearElement = document.getElementById("currentYear");
 if (yearElement) {
     yearElement.textContent = new Date().getFullYear();
 }

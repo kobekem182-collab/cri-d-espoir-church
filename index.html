@@ -7,9 +7,16 @@
   <meta name="theme-color" content="#101d35">
   <title>Cri d'Espoir Church | Délivrer, Former, Envoyer</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="design.css">
+  <link rel="icon" href="images/logo.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/180.png">
+  <link rel="stylesheet" href="pwa.css">
+  <script defer src="pwa.js"></script>
+  <script defer src="pages/content.js"></script>
 </head>
 
-<body>
+<body class="edition">
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Cri d'Espoir Church - Accueil">
 
@@ -26,35 +33,38 @@
 
     </a>
 
-    <button class="menu-toggle" id="menu-toggle"
+    <button class="menu-toggle" id="menu-toggle" aria-controls="main-nav"
       aria-label="Ouvrir le menu" aria-expanded="false">
       ☰
     </button>
 
    <nav class="main-nav" id="main-nav">
 
-    <a href="pages/dons.html">Faire un don</a>
 
-    <a href="index.html" data-i18n="navHome">Accueil</a>
+
+    <a href="index.html" aria-current="page" data-i18n="navHome">Accueil</a>
     <a href="pages/a-propos.html" data-i18n="navAbout">À propos</a>
     <a href="pages/notre-pasteur.html" data-i18n="navPastor">Notre Pasteur</a>
     <a href="pages/medias.html" data-i18n="navMedia">Médias</a>
     <a href="pages/bibliotheque.html" data-i18n="navLibrary">Bibliothèque</a>
     <a href="pages/jeunesse.html" data-i18n="navYouth">Jeunesse</a>
     <a href="pages/inscription.html" data-i18n="navRegister">Inscription</a>
+    <a href="pages/inscription.html#attendanceSection" data-i18n="attendanceLink">Présences</a>
     <a href="pages/boutique.html" data-i18n="navShop">Boutique</a>
     <a href="pages/contact.html" data-i18n="navContact">Contact</a>
 
-</nav>
+    <a class="give" href="pages/dons.html" data-i18n="navDonate">Dons</a>
+   </nav>
 
+    <button id="updates" aria-label="Notifications" type="button"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 2V1"/></svg></button>
     <div class="language-control">
       <span aria-hidden="true">◎</span>
       <label for="language-select" class="visually-hidden">Langue du site</label>
       <select id="language-select" aria-label="Choisir la langue">
-        <option value="fr">🇫🇷 Français</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="zh">🇨🇳 中文</option>
-        <option value="hi">🇮🇳 हिन्दी</option>
+        <option value="fr">FR</option>
+        <option value="en">EN</option>
+        <option value="zh">ZH</option>
+        <option value="hi">HI</option>
       </select>
     </div>
   </header>
@@ -62,31 +72,21 @@
   <main>
     <section class="hero" aria-label="Présentation de l'église">
       <div class="hero-slides" id="hero-slides">
-        <div class="hero-slide active"
-          style="background-image:url('images/eglise-1.jpeg')"></div>
-        <div class="hero-slide"
-          style="background-image:url('images/eglise-2.jpeg')"></div>
-        <div class="hero-slide"
-          style="background-image:url('images/eglise-3.jpeg')"></div>
-        <div class="hero-slide"
-          style="background-image:url('images/eglise-4.jpeg')"></div>
-        <div class="hero-slide"
-          style="background-image:url('images/eglise-5.jpeg')"></div>
-        <div class="hero-slide"
-          style="background-image:url('images/eglise-6.jpeg')"></div>
+        <div class="hero-slide active" style="background-image:url('images/eglise-3.jpeg')"></div>
+        <div class="hero-slide" style="background-image:url('images/pasteur.jpeg')"></div>
+        <div class="hero-slide" style="background-image:url('images/eglise-2.jpeg')"></div>
       </div>
-
-      <div class="hero-overlay"></div>
+      <div class="arch"></div>
 
       <div class="hero-content">
         <p class="eyebrow" data-i18n="heroEyebrow">
           CENTRE MISSIONNAIRE
         </p>
 
-        <h1 data-i18n="heroTitle">CRI D'ESPOIR CHURCH</h1>
+        <h1 data-i18n="heroTitle">Cri d’Espoir Church</h1>
 
         <p class="hero-motto" data-i18n="heroMotto">
-          Délivrer · Former · Envoyer
+          Délivrer, Former, Envoyer
         </p>
 
         <p class="hero-description" data-i18n="heroDescription">
@@ -103,14 +103,20 @@
       </div>
 
       <div class="slide-controls" aria-label="Commandes du diaporama">
+        <button id="slide-pause" aria-pressed="false" aria-label="Pause">Ⅱ</button>
         <button id="slide-prev" aria-label="Photo précédente">‹</button>
         <div class="slide-dots" id="slide-dots"></div>
         <button id="slide-next" aria-label="Photo suivante">›</button>
       </div>
 
-      <span class="hero-counter" id="hero-counter">01 / 06</span>
+      <span class="hero-counter" id="hero-counter">01 / 03</span>
     </section>
 
+<nav class="pathways">
+<a href="#cultes"><span>◷</span><b data-copy="0">Horaires des cultes</b> ↓</a>
+<a href="pages/inscription.html#attendanceSection"><span>✓</span><b data-i18n="attendanceLink">Présences</b> →</a>
+<a href="#actualites"><span>✧</span><b data-copy="1">Actualités</b> ↓</a></nav>
+<div id="flash" hidden></div>
     <section class="welcome section-wrap">
       <div class="section-heading">
         <span class="section-kicker" data-i18n="welcomeKicker">BIENVENUE</span>
@@ -148,6 +154,9 @@
       </div>
     </section>
 
+<section id="actualites" class="edition-block"><h2 data-copy="2">Communiqués officiels</h2><div id="bulletins"></div><h2 data-copy="3">Publications récentes</h2><div id="church-feed"></div></section>
+<section id="cultes" class="edition-block"><h2 data-copy="0">Horaires des cultes</h2><div id="times"></div><p id="communion"></p></section>
+<section class="edition-block" id="events"><h2 data-copy="4">Prochains événements</h2><div id="event-list"></div></section>
     <section class="pastor-section">
       <div class="pastor-inner">
         <div class="pastor-photo-frame">
@@ -171,6 +180,8 @@
       </div>
     </section>
 
+<section class="edition-block channels"><a href="pages/medias.html">Cri d’Espoir Radio <small data-copy="5">En préparation</small></a><a href="https://youtube.com/@cridespoirchurch">Cri d’Espoir TV <small>YouTube →</small></a><a href="pages/medias.html"><b data-copy="6">Podcasts et rediffusions</b> →</a></section>
+<section class="edition-block" id="gallery"><h2 data-copy="7">Galerie</h2><div id="photos"></div></section>
     <section class="activities section-wrap">
       <div class="section-heading">
         <span class="section-kicker" data-i18n="activitiesKicker">
@@ -197,14 +208,14 @@
           <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
         </a>
 
-        <a class="activity-card" href="pages/jeunesse/index.html"></a>
+        <a class="activity-card" href="pages/jeunesse.html">
           <span class="activity-icon">✦</span>
           <h3 data-i18n="activityYouth">Jeunesse</h3>
           <p data-i18n="activityYouthText">Découvrez les activités des jeunes.</p>
           <span class="card-link" data-i18n="learnMore">En savoir plus →</span>
         </a>
 
-        <a class="activity-card" href="pages/don.html">
+        <a class="activity-card" href="pages/dons.html">
           <span class="activity-icon">♡</span>
           <h3 data-i18n="activityDonate">Soutenir la mission</h3>
           <p data-i18n="activityDonateText">Contribuez à l'œuvre de l'église.</p>
@@ -221,6 +232,7 @@
           Découvrez notre communauté et prenez part à ses activités.
         </p>
       </div>
+      <a class="btn btn-outline" href="pages/inscription.html#attendanceSection" data-i18n="attendanceLink">Présences</a>
       <a class="btn btn-gold" href="pages/inscription.html"
         data-i18n="joinButton">Nous rejoindre</a>
     </section>
@@ -235,16 +247,16 @@
       </span>
     </a>
 
-    <p data-i18n="footerMotto">Délivrer · Former · Envoyer</p>
+    <p data-i18n="footerMotto">Délivrer, Former, Envoyer</p>
 
     <p class="copyright">
       © <span id="current-year"></span> Cri d'Espoir Church.
       <span data-i18n="footerRights">Tous droits réservés.</span>
     </p>
 
-    <!-- COLLE LE LIEN ADMIN ICI -->
+    <div class="contacts"><a href="mailto:cmcridespoir@gmail.com">cmcridespoir@gmail.com</a> · <a href="https://wa.me/243847483721">WhatsApp +243847483721</a> · <a href="tel:+243822424958">+243822424958</a> · <a href="sms:+243822424958">SMS</a></div>
     <div class="admin-access">
-      <a href="admin/index.html">Espace Administration</a>
+      <a href="/admin/">Espace Administration</a>
     </div>
 
 </footer>
