@@ -1,0 +1,143 @@
+/* Socle public V2 — charger après les styles propres à chaque page. */
+:root {
+  --ink: #081c36;
+  --paper: #faf7ef;
+  --accent: #edc477;
+  --heading: Georgia, "Times New Roman", serif;
+  --lift: 0 12px 36px rgb(8 28 54 / 8%);
+  --navy: var(--ink);
+  --cream: var(--paper);
+  --gold: var(--accent);
+  --gold-light: #ffe3a8;
+  --gold-dark: #89601c;
+  --shadow: var(--lift);
+}
+body {
+  font-family: system-ui, sans-serif;
+  background-color: var(--paper);
+  overflow-wrap: break-word;
+}
+body h1, body h2, body h3 {
+  font-family: var(--heading);
+  text-wrap: balance;
+  letter-spacing: -.025em;
+}
+:focus-visible { outline: 3px solid #3482d8; outline-offset: 4px; }
+:target { scroll-margin-top: 6rem; }
+body :is(.church-logo, .brand-logo, .contact-logo img) {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: white;
+  padding: 3px;
+  flex: none;
+}
+body :is(.site-header,.about-header,.contact-header,.pastor-header,.boutique-header,
+.registration-header,.youth-header,.donation-main-header,.media-navbar) {
+  background: var(--ink);
+  border-bottom: 1px solid #edc47755;
+  box-shadow: none;
+}
+.about-header, .contact-header-inner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.about-header { padding: 14px 5%; }
+.contact-logo, .about-brand-text small { color: white; }
+.contact-logo strong { display: block; }
+.about-hero { background-image: url("images/eglise-2.jpeg"); padding-inline: 7%; }
+.about-hero .about-hero-content { width: min(680px,100%); }
+.about-scroll-indicator { position: absolute; bottom: 28px; color: white; }
+.about-hero .about-primary-button { display: inline-block; padding: 14px 20px; margin-top: 20px; background: var(--accent); color: var(--ink); border-radius: 10px; }
+body :is(.mission-card,.activity-card,.registration-category-card,.contact-number-card,
+.product-card,.library-book-card,.pastor-service-card,.donation-category-card,
+.about-activity-card,.media-quick-card,.generation-card,.sport-card,.training-card) {
+  border-radius: 18px;
+  box-shadow: var(--lift);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+body :is(.btn,.media-button,.registration-hero-button,.donation-intro-button,.youth-button) {
+  border-radius: 10px;
+  min-height: 48px;
+  font-weight: 650;
+  box-shadow: none;
+}
+.section-heading .section-kicker { color: var(--gold-dark); }
+
+/* Accueil */
+.site-header { padding: 15px 4%; }
+.main-nav a { font-size: 14px; font-weight: 500; }
+.main-nav [aria-current] { color: var(--accent); }
+.main-nav .give { background: var(--accent); color: var(--ink); padding: 10px 20px; border-radius: 9px; justify-content: center; }
+.main-nav .give:hover, .main-nav .give:focus-visible { color: var(--ink); background: var(--gold-light); }
+.language-control select { border: 1px solid #ffffff52; background: var(--ink); }
+.hero { min-height: clamp(590px,73svh,810px); }
+.hero-overlay {
+  background: linear-gradient(90deg,#04162dfc, #071d38d9 32%, #071d3840 76%, transparent),
+              linear-gradient(0deg,#03132bbd,transparent 42%);
+}
+.hero .hero-content { padding: 66px 0 120px; }
+.hero .eyebrow { display: flex; align-items: center; gap: 15px; }
+.hero .eyebrow::before { content: ""; width: 44px; height: 2px; background: currentColor; }
+.hero h1 {
+  font-size: clamp(68px,7vw,112px);
+  line-height: .99;
+  letter-spacing: -.045em;
+  font-weight: 500;
+  max-width: 6em;
+  margin: 24px 0;
+  text-wrap: wrap;
+}
+.hero .hero-motto { font: italic  clamp(24px,2.2vw,34px)/1.2 var(--heading); }
+.hero-description { max-width: 490px; line-height: 1.7; }
+.hero-actions .btn { padding: 14px 22px; font-size: 14px; }
+.hero-actions .btn-gold::after { content: "→"; margin-left: 14px; }
+.hero-actions .btn-outline::before { content: "▶︎"; font-size: 12px; margin-right: 10px; }
+.slide-controls { bottom: 36px; }
+.slide-controls .slide-dot {
+  width: 24px;
+  height: 36px;
+  background: transparent;
+  border: 0;
+}
+.slide-controls .slide-dot::after { content: ""; width: 100%; height: 3px; background: #ffffff63; }
+.slide-controls .slide-dot.active::after { background: var(--accent); }
+#slide-pause { font: 14px system-ui; }
+.hero-counter { bottom: 44px; }
+@media (max-width: 1230px) {
+  .site-header { display: flex; flex-wrap: wrap; gap: 10px; }
+  .menu-toggle { display: block; order: 2; min-height: 42px; }
+  .language-control { margin-left: auto; }
+  .main-nav { order: 3; width: 100%; display: none; padding: 10px 0; }
+  .main-nav.open { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .main-nav a { padding: 12px; }
+}
+@media (max-width: 700px) {
+  .site-header .brand { gap: 7px; }
+  .language-control span { display: none; }
+  .site-header .brand-logo { width: 42px; height: 42px; }
+  .hero { min-height: 640px; }
+  .hero-overlay { background: linear-gradient(0deg,#061a34 2%,#061a34cc 51%,#061a3490); }
+  .hero h1 { font-size: clamp(48px,14vw,76px); }
+  .hero .eyebrow { font-size: 10px; letter-spacing: 2px; }
+  .hero-actions { max-width: 100%; }
+  .slide-controls { left: 7%; gap: 6px; }
+  .slide-controls .slide-dots { gap: 4px; }
+  .slide-controls .slide-dot { width: 5vw; }
+  .hero-counter { display: none; }
+  .contact-header-inner { gap: 8px; }
+  .contact-logo { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.media-quick-card:target { outline: 3px solid var(--accent); }
+@media (max-width: 700px) {
+  .hero .hero-content { padding: 78px 0 105px; }
+}

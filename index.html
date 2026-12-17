@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#101d35">
   <title>Cri d'Espoir Church | Délivrer, Former, Envoyer</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="design.css">
+  <link rel="icon" href="images/logo.png">
 </head>
 
 <body>
@@ -26,16 +28,16 @@
 
     </a>
 
-    <button class="menu-toggle" id="menu-toggle"
+    <button class="menu-toggle" id="menu-toggle" aria-controls="main-nav"
       aria-label="Ouvrir le menu" aria-expanded="false">
       ☰
     </button>
 
    <nav class="main-nav" id="main-nav">
 
-    <a href="pages/dons.html">Faire un don</a>
 
-    <a href="index.html" data-i18n="navHome">Accueil</a>
+
+    <a href="index.html" aria-current="page" data-i18n="navHome">Accueil</a>
     <a href="pages/a-propos.html" data-i18n="navAbout">À propos</a>
     <a href="pages/notre-pasteur.html" data-i18n="navPastor">Notre Pasteur</a>
     <a href="pages/medias.html" data-i18n="navMedia">Médias</a>
@@ -45,16 +47,17 @@
     <a href="pages/boutique.html" data-i18n="navShop">Boutique</a>
     <a href="pages/contact.html" data-i18n="navContact">Contact</a>
 
-</nav>
+    <a class="give" href="pages/dons.html" data-i18n="navDonate">Dons</a>
+   </nav>
 
     <div class="language-control">
       <span aria-hidden="true">◎</span>
       <label for="language-select" class="visually-hidden">Langue du site</label>
       <select id="language-select" aria-label="Choisir la langue">
-        <option value="fr">🇫🇷 Français</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="zh">🇨🇳 中文</option>
-        <option value="hi">🇮🇳 हिन्दी</option>
+        <option value="fr">FR</option>
+        <option value="en">EN</option>
+        <option value="zh">ZH</option>
+        <option value="hi">HI</option>
       </select>
     </div>
   </header>
@@ -63,11 +66,11 @@
     <section class="hero" aria-label="Présentation de l'église">
       <div class="hero-slides" id="hero-slides">
         <div class="hero-slide active"
-          style="background-image:url('images/eglise-1.jpeg')"></div>
+          style="background-image:url('images/eglise-3.jpeg')"></div>
         <div class="hero-slide"
           style="background-image:url('images/eglise-2.jpeg')"></div>
         <div class="hero-slide"
-          style="background-image:url('images/eglise-3.jpeg')"></div>
+          style="background-image:url('images/eglise-1.jpeg')"></div>
         <div class="hero-slide"
           style="background-image:url('images/eglise-4.jpeg')"></div>
         <div class="hero-slide"
@@ -83,10 +86,10 @@
           CENTRE MISSIONNAIRE
         </p>
 
-        <h1 data-i18n="heroTitle">CRI D'ESPOIR CHURCH</h1>
+        <h1 data-i18n="heroTitle">Cri d’Espoir Church</h1>
 
         <p class="hero-motto" data-i18n="heroMotto">
-          Délivrer · Former · Envoyer
+          Délivrer, Former, Envoyer
         </p>
 
         <p class="hero-description" data-i18n="heroDescription">
@@ -103,6 +106,7 @@
       </div>
 
       <div class="slide-controls" aria-label="Commandes du diaporama">
+        <button id="slide-pause" aria-pressed="false" aria-label="Pause">Ⅱ</button>
         <button id="slide-prev" aria-label="Photo précédente">‹</button>
         <div class="slide-dots" id="slide-dots"></div>
         <button id="slide-next" aria-label="Photo suivante">›</button>
@@ -235,7 +239,7 @@
       </span>
     </a>
 
-    <p data-i18n="footerMotto">Délivrer · Former · Envoyer</p>
+    <p data-i18n="footerMotto">Délivrer, Former, Envoyer</p>
 
     <p class="copyright">
       © <span id="current-year"></span> Cri d'Espoir Church.
