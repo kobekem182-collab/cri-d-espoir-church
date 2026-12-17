@@ -4,7 +4,6 @@ const planned = {
   members: "members",
   visitors: "visitors",
   departments: "departments",
-  attendance: "attendance",
   identities: "identities",
   "qr-codes": "qr_codes",
   announcements: "announcements",

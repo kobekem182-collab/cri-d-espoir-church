@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
       body: JSON.stringify(body)
     });
     if (response.status === 401 && !adminApp.hidden) location.reload();
-    if (!response.ok) throw Error(String(response.status));
+    if (!response.ok) throw Error((await response.json().catch(() => null))?.error || String(response.status));
     return response.status === 204 ? null : response.json();
   }
 
@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loginScreen.hidden = true;
     adminApp.hidden = false;
     showSection("dashboard");
+    startAttendance(request,showSection);
     const events = new EventSource("/api/v1/events");
     events.onmessage = event => { if(JSON.parse(event.data).topic==="stats") events.onopen(); };
     events.onopen = () => refresh().catch(() => {
@@ -112,6 +113,10 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch { alert("Déconnexion non confirmée. Réessayez."); }
   };
   function showSection(sectionName) {
+    $("#side").classList.remove("open");
+    $("#menu").setAttribute("aria-expanded","false");
+    window.scrollTo(0,0);
+    document.dispatchEvent(new CustomEvent("section",{detail:sectionName}));
     $$(".content-section").forEach((section) => {
       section.hidden = section.id !== `section-${sectionName}`;
     });
@@ -196,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
         !translationsComplete(translations)) {
       publicationMessage.textContent =
         "Pour publier, remplissez le titre et la description dans les quatre langues.";
-      publicationMessage.style.color = "#bd3545";
+      publicationMessage.style.color = "#ff8891";
       return;
     }
 
@@ -216,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
     await refresh().catch(() => { $("#sync").textContent = "Actualisation nécessaire"; });
 
     publicationMessage.textContent = "Publication enregistrée.";
-    publicationMessage.style.color = "#198754";
+    publicationMessage.style.color = "#89dcb4";
 
     renderAll();
     resetEditor(false);

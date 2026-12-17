@@ -76,5 +76,6 @@ api.use("/admin/publications/:id", pub.find);
 api.get("/admin/publications/:id", (req, res) => res.json(pub.decode(req.row)));
 api.put("/admin/publications/:id", pub.save);
 api.delete("/admin/publications/:id", pub.remove);
+api.use("/admin/attendance", require("./attendance"));
 require("./modules")(api, allow("audit"));
 module.exports = api;

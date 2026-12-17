@@ -135,12 +135,48 @@ test("API, séparation des accès et restauration", async (t) => {
   assert.equal((await call("/publications")).total, 0);
   await call(url, 204, undefined, "DELETE");
   await call(url, 404);
+  const staff = "/admin/attendance";
+  const visit = {
+    person: "Exemple A",
+    grade: "Protocole",
+    arrival: "2025-01-01T09:15",
+  };
+  const checkin = await call(staff, 201, visit);
+  await call(staff, 409, visit);
+  await call(
+    staff + "/" + checkin.id,
+    400,
+    { departure: "2025-01-01T08:30" },
+    "PATCH",
+  );
+  await call(
+    staff + "/" + checkin.id,
+    200,
+    { departure: "2025-01-01T12:10" },
+    "PATCH",
+  );
+  await call(
+    staff + "/" + checkin.id,
+    409,
+    { departure: "2025-01-01T12:30" },
+    "PATCH",
+  );
+  assert.equal(
+    (await call(staff + "?date=2025-01-01")).items[0].departure,
+    "2025-01-01T12:10",
+  );
+  await call(staff, 201, {
+    ...visit,
+    grade: "Ouvriers",
+    arrival: "2025-01-01T13:00",
+  });
   const { db } = require("../backend/database");
   db.prepare("UPDATE administrators SET role=? WHERE name=?").run(
     "editor",
     "test",
   );
   await call("/audit", 403);
+  await call(staff, 403);
   await call("/notifications", 403, {});
   await call(path);
   const old = cookie;

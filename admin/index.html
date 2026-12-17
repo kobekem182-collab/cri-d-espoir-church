@@ -1,328 +1,529 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administration | Cri d'Espoir Church</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <a href="../index.html" class="back-to-site">
-    ← Retour au site principal
-</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administration | Cri d'Espoir Church</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <section id="login-screen" class="login-screen">
+      <div class="login-card">
+        <img class="church-logo" src="../icons/192.png" alt="" />
+        <p class="eyebrow">ESPACE PRIVÉ</p>
+        <h1>Cri d'Espoir Church</h1>
+        <p class="muted">Administration de l'Église</p>
 
-  <section id="login-screen" class="login-screen">
-    <div class="login-card">
-      <img class="church-logo" src="../icons/192.png" alt="">
-      <p class="eyebrow">ESPACE PRIVÉ</p>
-      <h1>Cri d'Espoir Church</h1>
-      <p class="muted">Administration de l'Église</p>
+        <form id="login-form">
+          <label for="admin-name">Nom complet</label>
+          <input id="admin-name" required placeholder="Votre nom" />
 
-      <form id="login-form">
-        <label for="admin-name">Nom complet</label>
-        <input id="admin-name" required placeholder="Votre nom">
+          <label for="admin-password">Mot de passe</label>
+          <input
+            id="admin-password"
+            type="password"
+            required
+            placeholder="Votre mot de passe"
+          />
 
-        <label for="admin-password">Mot de passe</label>
-        <input id="admin-password" type="password"
-          required placeholder="Votre mot de passe">
-
-        <p id="login-error" class="error-message"></p>
-        <button class="gold-button" type="submit">
-          Se connecter
-        </button>
-      </form>
-      <p class="security-note">
-        Accès réservé aux responsables autorisés.
-      </p>
-    </div>
-  </section>
-
-  <div id="admin-app" hidden>
-    <header class="topbar">
-      <div class="brand">
-        <img class="brand-mark" src="../icons/192.png" alt="">
-        <div>
-          <h2>Cri d'Espoir Church</h2>
-          <p>Administration privée</p>
-        </div>
+          <p id="login-error" class="error-message"></p>
+          <button class="gold-button" type="submit">Se connecter</button>
+        </form>
+        <a href="../index.html" class="back-to-site"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z" /></svg
+          >Retour à l’accueil</a
+        >
+        <p class="security-note">Accès réservé aux responsables autorisés.</p>
       </div>
-      <button id="logout-button" class="logout-button">
-        Déconnexion
-      </button>
-    </header>
+    </section>
 
-    <div class="dashboard-layout">
-      <aside class="sidebar">
-        <p class="menu-label">ADMINISTRATION</p>
-        <button class="nav-item active" data-section="dashboard">Tableau de bord</button>
-        <button class="nav-item" data-section="publishing">Créer une publication</button>
-        <button class="nav-item" data-section="publications">Toutes les publications</button>
-        <button class="nav-item" data-section="library">Bibliothèque</button>
-        <button class="nav-item" data-section="podcasts">Podcasts et audio</button>
-        <button class="nav-item" data-section="videos">Vidéos et TV/Direct</button>
-        <button class="nav-item" data-section="youth">Jeunesse</button>
-        <button class="nav-item" data-section="news">Actualités et photos</button>
-        <button class="nav-item" data-section="members">Membres et inscriptions</button>
-        <button class="nav-item" data-section="attendance">Présences</button>
-        <button class="nav-item" data-section="departments">Départements</button>
-        <button class="nav-item" data-section="events">Événements</button>
-        <button class="nav-item" data-section="pastor">Informations du pasteur</button>
-        <button class="nav-item" data-section="donations">Dons et projets</button>
-        <button class="nav-item" data-section="testimonies">Témoignages</button>
-        <button class="nav-item" data-section="settings">Paramètres et langues</button>
-      </aside>
-
-      <main class="main-content">
-
-        <section id="section-dashboard" class="content-section">
-          <p class="eyebrow">VUE GÉNÉRALE</p>
-          <h1>Tableau de bord</h1>
-          <p class="muted">Délivrer · Former · Envoyer</p>
-
-          <div class="stats-grid">
-            <article class="stat-card">
-              <span>Total des publications</span>
-              <strong id="total-count">0</strong>
-            </article>
-            <article class="stat-card">
-              <span>Publications publiées</span>
-              <strong id="published-count">0</strong>
-            </article>
-            <article class="stat-card">
-              <span>Brouillons</span>
-              <strong id="draft-count">0</strong>
-            </article>
-            <article class="stat-card">
-              <span>Langues disponibles</span>
-              <strong>4</strong>
-            </article>
+    <div id="admin-app" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="../icons/192.png" alt="" />
+          <div>
+            <h2>Cri d'Espoir Church</h2>
+            <p>Administration privée</p>
           </div>
+        </div>
+        <a href="../index.html" class="back-to-site"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z" /></svg
+          >Retour à l’accueil</a
+        ><button id="logout-button" class="logout-button">Déconnexion</button>
+      </header>
 
-          <div class="welcome-panel">
-            <h2>Bienvenue dans votre administration</h2>
-            <p>Créez et gérez les contenus du site dans les quatre langues.</p>
-            <button class="gold-button" data-go="publishing">
-              Créer une publication
-            </button>
-          </div>
+      <div class="dashboard-layout">
+        <button id="menu" aria-controls="side" aria-expanded="false">
+          ☰ &nbsp; Menu administration
+        </button>
+        <aside class="sidebar" id="side">
+          <p class="menu-label">Pilotage</p>
+          <button class="nav-item active" data-section="dashboard">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+              /></svg
+            >Tableau de bord
+          </button>
+          <button class="nav-item" data-section="attendance">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M12 6v6l4 2"
+              /></svg
+            >Présences
+          </button>
+          <button class="nav-item" data-section="members">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M3 20a6 6 0 0 1 12 0M9 4a4 4 0 1 1 0 8 4 4 0 1 1 0-8M17 6a3 3 0 0 1 0 6M17 15q4 0 4 5"
+              /></svg
+            >Membres et inscriptions
+          </button>
+          <button class="nav-item" data-section="departments">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"
+              /></svg
+            >Départements
+          </button>
+          <button class="nav-item" data-section="events">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" /></svg
+            >Événements
+          </button>
+          <p class="menu-label">Communication</p>
+          <button class="nav-item" data-section="publishing">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 4v16M4 12h16" /></svg
+            >Créer une publication
+          </button>
+          <button class="nav-item" data-section="publications">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4" /></svg
+            >Toutes les publications
+          </button>
+          <button class="nav-item" data-section="news">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h.1" /></svg
+            >Actualités et photos
+          </button>
+          <button class="nav-item" data-section="videos">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 5h13v14H3zM16 10l6-4v12l-6-4" /></svg
+            >Vidéos et TV/Direct
+          </button>
+          <button class="nav-item" data-section="podcasts">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M4 14v-3a8 8 0 0 1 16 0v3M4 13h4v7H4zM16 13h4v7h-4z"
+              /></svg
+            >Podcasts et audio
+          </button>
+          <button class="nav-item" data-section="library">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 4v16M9 4v16M14 5l6 15" /></svg
+            >Bibliothèque
+          </button>
+          <p class="menu-label">Église</p>
+          <button class="nav-item" data-section="pastor">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3a4 4 0 1 0 .1 0M4 21a8 8 0 0 1 16 0" /></svg
+            >Informations du pasteur
+          </button>
+          <button class="nav-item" data-section="youth">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" /></svg
+            >Jeunesse
+          </button>
+          <button class="nav-item" data-section="testimonies">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 4h18v13H9l-6 4zM8 9h8M8 13h5" /></svg
+            >Témoignages
+          </button>
+          <button class="nav-item" data-section="donations">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 21L3 11C-1 4 8 1 12 7c4-6 13-3 9 4z" /></svg
+            >Dons et projets
+          </button>
+          <button class="nav-item" data-section="settings">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4" /></svg
+            >Paramètres et langues
+          </button>
+        </aside>
 
-          <p class="notice sync-status">
-            <span id="sync" role="status"></span>
-            <span id="legacy"></span>
-          </p>
-        </section>
-
-        <section id="section-publishing" class="content-section" hidden>
-          <p class="eyebrow">CONTENU DU SITE</p>
-          <h1 id="editor-heading">Créer une publication</h1>
-
-          <form id="publication-form">
-            <input id="publication-id" type="hidden">
-
-            <label for="pub-category">Rubrique</label>
-            <select id="pub-category" required>
-              <option value="library">Bibliothèque</option>
-              <option value="podcasts">Podcasts et audio</option>
-              <option value="videos">Vidéos et TV/Direct</option>
-              <option value="youth">Jeunesse</option>
-              <option value="news">Actualités</option>
-              <option value="events">Événements</option>
-              <option value="pastor">Pasteur et enseignements</option>
-              <option value="testimonies">Témoignages</option>
-              <option value="departments">Départements</option>
-              <option value="home">Accueil du site</option>
-            </select>
-
-            <label for="pub-status">Statut</label>
-            <select id="pub-status" required>
-              <option value="draft">Brouillon</option>
-              <option value="review">À vérifier</option>
-              <option value="published">Publié</option>
-              <option value="archived">Archivé</option>
-            </select>
-
-            <label for="pub-media">Lien vers une image, un audio ou une vidéo (facultatif)</label>
-            <input id="pub-media" type="url"
-              placeholder="https://...">
-
-            <div class="language-tabs">
-              <button type="button" class="language-tab active" data-lang="fr">Français</button>
-              <button type="button" class="language-tab" data-lang="en">English</button>
-              <button type="button" class="language-tab" data-lang="zh">中文</button>
-              <button type="button" class="language-tab" data-lang="hi">हिन्दी</button>
+        <main class="main-content">
+          <section id="section-dashboard" class="content-section">
+            <p class="eyebrow">VUE GÉNÉRALE</p>
+            <h1>Tableau de bord</h1>
+            <div id="shift-overview" hidden>
+              <div class="hero-line">
+                <div>
+                  <p class="eyebrow" id="today"></p>
+                  <h2>Présences du jour</h2>
+                </div>
+                <button id="open-shifts" class="gold-button">
+                  Ouvrir le registre →
+                </button>
+              </div>
+              <div class="metrics">
+                <div><b id="here">0</b> Sur place</div>
+                <div><b id="arrived">0</b> Arrivées</div>
+                <div><b id="left">0</b> Sorties</div>
+              </div>
+              <div id="breakdown"></div>
+            </div>
+            <div class="hero-line">
+              <h2>Publications</h2>
+              <button class="secondary-button" data-go="publishing">
+                ＋ Créer une publication
+              </button>
             </div>
 
-            <div class="translation-panel" data-panel="fr">
-              <h3>Français</h3>
-              <label for="title-fr">Titre en français</label>
-              <input id="title-fr" required>
-              <label for="body-fr">Description en français</label>
-              <textarea id="body-fr" rows="5" required></textarea>
+            <div class="stats-grid">
+              <article class="stat-card">
+                <span>Total des publications</span>
+                <strong id="total-count">0</strong>
+              </article>
+              <article class="stat-card">
+                <span>Publications publiées</span>
+                <strong id="published-count">0</strong>
+              </article>
+              <article class="stat-card">
+                <span>Brouillons</span>
+                <strong id="draft-count">0</strong>
+              </article>
+              <article class="stat-card">
+                <span>Langues disponibles</span>
+                <strong>4</strong>
+              </article>
             </div>
 
-            <div class="translation-panel" data-panel="en" hidden>
-              <h3>English</h3>
-              <label for="title-en">Title in English</label>
-              <input id="title-en">
-              <label for="body-en">Description in English</label>
-              <textarea id="body-en" rows="5"></textarea>
-            </div>
-
-            <div class="translation-panel" data-panel="zh" hidden>
-              <h3>中文</h3>
-              <label for="title-zh">中文标题</label>
-              <input id="title-zh">
-              <label for="body-zh">中文描述</label>
-              <textarea id="body-zh" rows="5"></textarea>
-            </div>
-
-            <div class="translation-panel" data-panel="hi" hidden>
-              <h3>हिन्दी</h3>
-              <label for="title-hi">हिन्दी में शीर्षक</label>
-              <input id="title-hi">
-              <label for="body-hi">हिन्दी में विवरण</label>
-              <textarea id="body-hi" rows="5"></textarea>
-            </div>
-
-            <p class="muted">
-              Pour publier, remplissez le titre et la description
-              dans les quatre langues. Les brouillons peuvent rester incomplets.
+            <p class="notice sync-status">
+              <span id="sync" role="status"></span>
+              <span id="legacy"></span>
             </p>
+          </section>
 
-            <div class="form-actions">
-              <button type="submit" class="gold-button">
-                Enregistrer la publication
-              </button>
-              <button type="button" id="preview-button" class="secondary-button">
-                Prévisualiser
-              </button>
-              <button type="button" id="cancel-edit" class="secondary-button">
-                Annuler
+          <section id="section-publishing" class="content-section" hidden>
+            <p class="eyebrow">CONTENU DU SITE</p>
+            <h1 id="editor-heading">Créer une publication</h1>
+
+            <form id="publication-form">
+              <input id="publication-id" type="hidden" />
+
+              <label for="pub-category">Rubrique</label>
+              <select id="pub-category" required>
+                <option value="library">Bibliothèque</option>
+                <option value="podcasts">Podcasts et audio</option>
+                <option value="videos">Vidéos et TV/Direct</option>
+                <option value="youth">Jeunesse</option>
+                <option value="news">Actualités</option>
+                <option value="events">Événements</option>
+                <option value="pastor">Pasteur et enseignements</option>
+                <option value="testimonies">Témoignages</option>
+                <option value="departments">Départements</option>
+                <option value="home">Accueil du site</option>
+              </select>
+
+              <label for="pub-status">Statut</label>
+              <select id="pub-status" required>
+                <option value="draft">Brouillon</option>
+                <option value="review">À vérifier</option>
+                <option value="published">Publié</option>
+                <option value="archived">Archivé</option>
+              </select>
+
+              <label for="pub-media"
+                >Lien vers une image, un audio ou une vidéo (facultatif)</label
+              >
+              <input id="pub-media" type="url" placeholder="https://..." />
+
+              <div class="language-tabs">
+                <button
+                  type="button"
+                  class="language-tab active"
+                  data-lang="fr"
+                >
+                  Français
+                </button>
+                <button type="button" class="language-tab" data-lang="en">
+                  English
+                </button>
+                <button type="button" class="language-tab" data-lang="zh">
+                  中文
+                </button>
+                <button type="button" class="language-tab" data-lang="hi">
+                  हिन्दी
+                </button>
+              </div>
+
+              <div class="translation-panel" data-panel="fr">
+                <h3>Français</h3>
+                <label for="title-fr">Titre en français</label>
+                <input id="title-fr" required />
+                <label for="body-fr">Description en français</label>
+                <textarea id="body-fr" rows="5" required></textarea>
+              </div>
+
+              <div class="translation-panel" data-panel="en" hidden>
+                <h3>English</h3>
+                <label for="title-en">Title in English</label>
+                <input id="title-en" />
+                <label for="body-en">Description in English</label>
+                <textarea id="body-en" rows="5"></textarea>
+              </div>
+
+              <div class="translation-panel" data-panel="zh" hidden>
+                <h3>中文</h3>
+                <label for="title-zh">中文标题</label>
+                <input id="title-zh" />
+                <label for="body-zh">中文描述</label>
+                <textarea id="body-zh" rows="5"></textarea>
+              </div>
+
+              <div class="translation-panel" data-panel="hi" hidden>
+                <h3>हिन्दी</h3>
+                <label for="title-hi">हिन्दी में शीर्षक</label>
+                <input id="title-hi" />
+                <label for="body-hi">हिन्दी में विवरण</label>
+                <textarea id="body-hi" rows="5"></textarea>
+              </div>
+
+              <p class="muted">
+                Pour publier, remplissez le titre et la description dans les
+                quatre langues. Les brouillons peuvent rester incomplets.
+              </p>
+
+              <div class="form-actions">
+                <button type="submit" class="gold-button">
+                  Enregistrer la publication
+                </button>
+                <button
+                  type="button"
+                  id="preview-button"
+                  class="secondary-button"
+                >
+                  Prévisualiser
+                </button>
+                <button type="button" id="cancel-edit" class="secondary-button">
+                  Annuler
+                </button>
+              </div>
+              <p id="publication-message" role="status"></p>
+            </form>
+
+            <div id="preview-panel" class="preview-panel" hidden>
+              <h2>Prévisualisation</h2>
+              <h3 id="preview-title"></h3>
+              <p id="preview-body"></p>
+              <a
+                id="preview-media"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+              >
+                Ouvrir le média
+              </a>
+            </div>
+          </section>
+
+          <section id="section-publications" class="content-section" hidden>
+            <p class="eyebrow">CONTENUS</p>
+            <h1>Publications</h1>
+            <p class="muted">
+              Consultez, modifiez ou archivez vos publications.
+            </p>
+            <div id="publication-list" class="publication-list"></div>
+          </section>
+
+          <section id="section-library" class="content-section" hidden>
+            <h1>Bibliothèque</h1>
+            <p>Les publications classées dans Bibliothèque apparaîtront ici.</p>
+            <button class="gold-button" data-go="publishing">
+              Ajouter un livre
+            </button>
+            <div class="category-list" data-category-list="library"></div>
+          </section>
+
+          <section id="section-podcasts" class="content-section" hidden>
+            <h1>Podcasts et audio</h1>
+            <p>Gérez les enseignements audio et les prédications.</p>
+            <button class="gold-button" data-go="publishing">
+              Ajouter un podcast
+            </button>
+            <div class="category-list" data-category-list="podcasts"></div>
+          </section>
+
+          <section id="section-videos" class="content-section" hidden>
+            <h1>Vidéos et TV/Direct</h1>
+            <p>Gérez les vidéos et les liens de diffusion en direct.</p>
+            <button class="gold-button" data-go="publishing">
+              Ajouter une vidéo
+            </button>
+            <div class="category-list" data-category-list="videos"></div>
+          </section>
+
+          <section id="section-youth" class="content-section" hidden>
+            <h1>Jeunesse</h1>
+            <p>Programmes, activités, annonces et inscriptions des jeunes.</p>
+            <button class="gold-button" data-go="publishing">
+              Ajouter un contenu
+            </button>
+            <div class="category-list" data-category-list="youth"></div>
+          </section>
+
+          <section id="section-news" class="content-section" hidden>
+            <h1>Actualités et photos</h1>
+            <button class="gold-button" data-go="publishing">
+              Ajouter une actualité
+            </button>
+            <div class="category-list" data-category-list="news"></div>
+          </section>
+
+          <section id="section-members" class="content-section" hidden>
+            <h1>Membres et inscriptions</h1>
+            <p>
+              La validation des demandes sera connectée à la base de données.
+            </p>
+          </section>
+
+          <section id="section-attendance" class="content-section" hidden>
+            <p class="eyebrow">Équipes · Kinshasa</p>
+            <div class="hero-line">
+              <h1>Présences</h1>
+              <button class="gold-button" id="checkin">
+                ＋ Nouvelle arrivée
               </button>
             </div>
-            <p id="publication-message" role="status"></p>
-          </form>
+            <div class="filters">
+              <label
+                >Jour d’arrivée<input type="date" id="day" required
+              /></label>
+              <label>Grade ou équipe<select id="team-filter"></select></label>
+              <label
+                >Statut<select id="state">
+                  <option value="">Tous les statuts</option>
+                  <option value="open">Sur place</option>
+                  <option value="closed">Sortis</option>
+                </select></label
+              >
+              <label
+                >Rechercher<input
+                  id="find"
+                  placeholder="Nom de la personne"
+                  type="search"
+              /></label>
+            </div>
+            <div class="hero-line">
+              <h2>Registre des présences</h2>
+              <span id="summary"></span>
+            </div>
+            <div id="records"></div>
+            <dialog id="point" aria-labelledby="point-title">
+              <form id="point-form">
+                <p class="eyebrow">Heure de Kinshasa</p>
+                <h2 id="point-title">Nouvelle arrivée</h2>
+                <label
+                  >Nom complet<input
+                    required
+                    maxlength="90"
+                    minlength="2"
+                    id="person"
+                    autocomplete="off"
+                /></label>
+                <label
+                  >Grade ou équipe<input
+                    list="grades"
+                    required
+                    minlength="2"
+                    maxlength="90"
+                    id="grade"
+                    placeholder="Choisir ou saisir un grade"
+                /></label>
+                <datalist id="grades"></datalist>
+                <label
+                  >Arrivée<input type="datetime-local" required id="arrival"
+                /></label>
+                <label id="out-label"
+                  >Sortie (facultatif)<input
+                    type="datetime-local"
+                    id="departure"
+                /></label>
+                <p id="problem" class="error-message" role="alert"></p>
+                <div class="form-actions">
+                  <button type="button" id="cancel-point">Annuler</button
+                  ><button class="gold-button">Enregistrer</button>
+                </div>
+              </form>
+            </dialog>
+          </section>
 
-          <div id="preview-panel" class="preview-panel" hidden>
-            <h2>Prévisualisation</h2>
-            <h3 id="preview-title"></h3>
-            <p id="preview-body"></p>
-            <a id="preview-media" target="_blank" rel="noopener noreferrer" hidden>
-              Ouvrir le média
-            </a>
-          </div>
-        </section>
+          <section id="section-departments" class="content-section" hidden>
+            <h1>Départements</h1>
+            <button class="gold-button" data-go="publishing">
+              Ajouter une information
+            </button>
+            <div class="category-list" data-category-list="departments"></div>
+          </section>
 
-        <section id="section-publications" class="content-section" hidden>
-          <p class="eyebrow">CONTENUS</p>
-          <h1>Publications</h1>
-          <p class="muted">Consultez, modifiez ou archivez vos publications.</p>
-          <div id="publication-list" class="publication-list"></div>
-        </section>
+          <section id="section-events" class="content-section" hidden>
+            <h1>Événements</h1>
+            <button class="gold-button" data-go="publishing">
+              Ajouter un événement
+            </button>
+            <div class="category-list" data-category-list="events"></div>
+          </section>
 
-        <section id="section-library" class="content-section" hidden>
-          <h1>Bibliothèque</h1>
-          <p>Les publications classées dans Bibliothèque apparaîtront ici.</p>
-          <button class="gold-button" data-go="publishing">Ajouter un livre</button>
-          <div class="category-list" data-category-list="library"></div>
-        </section>
+          <section id="section-pastor" class="content-section" hidden>
+            <h1>Informations du pasteur</h1>
+            <button class="gold-button" data-go="publishing">
+              Ajouter un enseignement
+            </button>
+            <div class="category-list" data-category-list="pastor"></div>
+          </section>
 
-        <section id="section-podcasts" class="content-section" hidden>
-          <h1>Podcasts et audio</h1>
-          <p>Gérez les enseignements audio et les prédications.</p>
-          <button class="gold-button" data-go="publishing">Ajouter un podcast</button>
-          <div class="category-list" data-category-list="podcasts"></div>
-        </section>
+          <section id="section-donations" class="content-section" hidden>
+            <h1>Dons et projets</h1>
+            <p>
+              Les données financières seront reliées à un système sécurisé
+              ultérieurement.
+            </p>
+          </section>
 
-        <section id="section-videos" class="content-section" hidden>
-          <h1>Vidéos et TV/Direct</h1>
-          <p>Gérez les vidéos et les liens de diffusion en direct.</p>
-          <button class="gold-button" data-go="publishing">Ajouter une vidéo</button>
-          <div class="category-list" data-category-list="videos"></div>
-        </section>
+          <section id="section-testimonies" class="content-section" hidden>
+            <h1>Témoignages</h1>
+            <button class="gold-button" data-go="publishing">
+              Ajouter un témoignage
+            </button>
+            <div class="category-list" data-category-list="testimonies"></div>
+          </section>
 
-        <section id="section-youth" class="content-section" hidden>
-          <h1>Jeunesse</h1>
-          <p>Programmes, activités, annonces et inscriptions des jeunes.</p>
-          <button class="gold-button" data-go="publishing">Ajouter un contenu</button>
-          <div class="category-list" data-category-list="youth"></div>
-        </section>
+          <section id="section-settings" class="content-section" hidden>
+            <h1>Paramètres et langues</h1>
+            <p>Langues disponibles sur le site :</p>
+            <ul>
+              <li>Français — fr</li>
+              <li>English — en</li>
+              <li>中文 — zh</li>
+              <li>हिन्दी — hi</li>
+            </ul>
+            <p class="notice">
+              Les traductions du contenu sont saisies dans l'éditeur. Les
+              publications apparaissent sur l’accueil dans la langue choisie.
+            </p>
+          </section>
+        </main>
+      </div>
 
-        <section id="section-news" class="content-section" hidden>
-          <h1>Actualités et photos</h1>
-          <button class="gold-button" data-go="publishing">Ajouter une actualité</button>
-          <div class="category-list" data-category-list="news"></div>
-        </section>
-
-        <section id="section-members" class="content-section" hidden>
-          <h1>Membres et inscriptions</h1>
-          <p>La validation des demandes sera connectée à la base de données.</p>
-        </section>
-
-        <section id="section-attendance" class="content-section" hidden>
-          <h1>Présences</h1>
-          <p>Le suivi des cultes et du personnel sera développé ensuite.</p>
-        </section>
-
-        <section id="section-departments" class="content-section" hidden>
-          <h1>Départements</h1>
-          <button class="gold-button" data-go="publishing">Ajouter une information</button>
-          <div class="category-list" data-category-list="departments"></div>
-        </section>
-
-        <section id="section-events" class="content-section" hidden>
-          <h1>Événements</h1>
-          <button class="gold-button" data-go="publishing">Ajouter un événement</button>
-          <div class="category-list" data-category-list="events"></div>
-        </section>
-
-        <section id="section-pastor" class="content-section" hidden>
-          <h1>Informations du pasteur</h1>
-          <button class="gold-button" data-go="publishing">Ajouter un enseignement</button>
-          <div class="category-list" data-category-list="pastor"></div>
-        </section>
-
-        <section id="section-donations" class="content-section" hidden>
-          <h1>Dons et projets</h1>
-          <p>Les données financières seront reliées à un système sécurisé ultérieurement.</p>
-        </section>
-
-        <section id="section-testimonies" class="content-section" hidden>
-          <h1>Témoignages</h1>
-          <button class="gold-button" data-go="publishing">Ajouter un témoignage</button>
-          <div class="category-list" data-category-list="testimonies"></div>
-        </section>
-
-        <section id="section-settings" class="content-section" hidden>
-          <h1>Paramètres et langues</h1>
-          <p>Langues disponibles sur le site :</p>
-          <ul>
-            <li>Français — fr</li>
-            <li>English — en</li>
-            <li>中文 — zh</li>
-            <li>हिन्दी — hi</li>
-          </ul>
-          <p class="notice">
-            Les traductions du contenu sont saisies dans l'éditeur.
-            Les publications apparaissent sur l’accueil dans la langue choisie.
-          </p>
-        </section>
-
-      </main>
+      <footer class="admin-footer">
+        Cri d'Espoir Church · Délivrer · Former · Envoyer
+      </footer>
     </div>
 
-  <footer class="admin-footer">
-    Cri d'Espoir Church · Délivrer · Former · Envoyer
-</footer>
-
-<div class="admin-access">
-    <a href="index.html">
-        Espace Administration
-    </a>
-</div>
-
-</div>
-
-<script src="app.js"></script>
-</body>
+    <script src="attendance.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
