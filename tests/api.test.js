@@ -108,7 +108,7 @@ test("API, séparation des accès et restauration", async (t) => {
   assert.equal((await call("/publications?page=2&limit=1")).items.length, 0);
   await call("/publications?limit=0", 400);
   const slides = await call("/slides");
-  assert.equal(slides.length, 3);
+  assert.equal(slides.length, 6);
   await call("/admin/slides", 200, slides.reverse(), "PUT");
   assert.deepEqual(await call("/slides"), slides);
   await call(
@@ -117,6 +117,20 @@ test("API, séparation des accès et restauration", async (t) => {
     [{ ...slides[0], url: "javascript:void(0)" }],
     "PUT",
   );
+  await call(
+    "/admin/slides",
+    400,
+    [
+      {
+        photo: slides[0].photo,
+        playback: { seconds: 0, speed: 900, auto: true },
+      },
+    ],
+    "PUT",
+  );
+  await call("/admin/slides", 200, [{ photo: slides[0].photo }], "PUT");
+  assert.equal((await call("/slides")).length, 1);
+  await call("/admin/slides", 200, slides, "PUT");
   const scheduled = {
     ...draft,
     status: "published",
