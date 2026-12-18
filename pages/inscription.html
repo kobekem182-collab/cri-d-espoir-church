@@ -866,7 +866,13 @@
                     </p>
                 </div>
 
-<form method="post" class="registration-form" id="eventForm"><div class="registration-form-actions"><a class="more5" href="evenements.html" data-t="all">Tous les événements →</a>
+<form method="post" class="registration-form" id="eventForm">
+<div class="registration-form-group"><label for="eventId" data-i18n="chooseEventLabel">Choisissez un événement</label><select name="program" id="eventId" required></select></div>
+<div class="registration-form-group"><label for="eventPerson" data-i18n="fullNameLabel">Nom complet</label><input id="eventPerson" name="name" required maxlength="160"></div>
+<div class="registration-form-group"><label for="eventMail" data-i18n="emailLabel">Email</label><input type="email" id="eventMail" name="email" required></div>
+<p class="form-message" role="status" hidden></p>
+<button class="more5" type="submit" data-t="attend" disabled>Participer</button>
+<div class="registration-form-actions"><a class="more5" href="evenements.html" data-t="all">Tous les événements →</a>
                         <button type="button" class="registration-close-button"
                                 data-close-form data-i18n="cancel">
                             Fermer

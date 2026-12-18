@@ -90,6 +90,7 @@ function startControl({
     parent.append(line);
   }
   const sections = {
+    airlog: "Historique Radio et TV",
     studio: "Radio · Studio",
     television: "TV · Studio",
     moderation: "Commentaires",
@@ -108,6 +109,7 @@ function startControl({
     health: "État des services",
   };
   const checks = {
+    airlog: "audit",
     studio: "radio",
     television: "tv",
     moderation: "moderate",
@@ -155,6 +157,7 @@ function startControl({
     inscription: "home",
   };
   const teams = {
+    department: "Département",
     visitor: "Visiteur",
     oldMember: "Ancien membre",
     newMember: "Nouveau membre",
@@ -173,7 +176,7 @@ function startControl({
     delete: "Supprimer",
     audit: "Voir les journaux",
     export: "Exporter les journaux",
-    members: "Lire les demandes",
+    members: "Demandes et validation des membres",
     attendance: "Voir les présences",
     notify: "Notifications",
     diagnostics: "Diagnostics",
@@ -209,7 +212,7 @@ function startControl({
     ],
     [
       "Médias",
-      ["studio", "television", "moderation", "videos", "podcasts"],
+      ["studio", "airlog", "television", "moderation", "videos", "podcasts"],
       ["Encodage YouTube Live"],
     ],
     [
@@ -540,9 +543,15 @@ function startControl({
     }
   }
   function members(root) {
+    const check = make("form", "", "panel");
+    field(check, "Vérifier un code membre", "serial");
+    action(check, "Vérifier", async (data) => {
+      const r = await request("/admin/identity", "POST", data);
+      alert(r.full_name);
+    });
     const filter = make("div", "", "filters"),
       list = make("div");
-    root.replaceChildren(filter, list);
+    root.replaceChildren(check, filter, list);
     const kind = field(filter, "Type de demande", "kind", "select", {
       "": "Toutes les demandes",
       ...teams,
@@ -590,6 +599,31 @@ function startControl({
                 ),
               );
           row.append(detail);
+          if (["newMember", "oldMember"].includes(item.kind))
+            row.append(
+              button(
+                item.member_id
+                  ? "Afficher la carte"
+                  : "Valider et créer la carte",
+                () =>
+                  run(async () => {
+                    if (
+                      !item.member_id &&
+                      !confirm("Valider cette adhésion après vérification ?")
+                    )
+                      return;
+                    const result = await request(
+                      "/admin/requests/" + item.id + "/identity",
+                      "POST",
+                      {},
+                    );
+                    const img = make("img");
+                    img.alt = result.serial;
+                    img.src = result.qr;
+                    row.append(img, make("p", result.serial));
+                  }),
+              ),
+            );
         }
         if (!res.items.length) list.append(make("p", "Aucune demande."));
         pager(list, page, res.more, load);
@@ -1239,7 +1273,88 @@ function startControl({
     await request("/admin/profile", "PUT", data);
     $("profile").textContent = data.name + " · " + me.label;
   });
-  $("section-settings").prepend(profile);
+  const security = make("form", "", "panel");
+  security.id = "password-change";
+  const secrets = ["current", "password", "confirmation"].map((key, i) => {
+    const input = field(
+      security,
+      [
+        "Mot de passe actuel",
+        "Nouveau mot de passe · 14 caractères minimum",
+        "Confirmation du nouveau mot de passe",
+      ][i],
+      key,
+      "password",
+    );
+    input.required = true;
+    input.autocomplete = i ? "new-password" : "current-password";
+    if (i) input.minLength = 14;
+    input.maxLength = 256;
+    return input;
+  });
+  security.append(
+    button("Afficher / Masquer", () => {
+      for (const input of secrets)
+        input.type = input.type === "password" ? "text" : "password";
+    }),
+  );
+  action(security, "Enregistrer les modifications", async (data) => {
+    if (data.password !== data.confirmation || data.password === data.current) {
+      alert(
+        "Vérifiez la confirmation et choisissez un mot de passe différent.",
+      );
+      throw Error();
+    }
+    await request("/auth/security", "PUT", data);
+    security.reset();
+    location.replace("/admin/");
+  });
+  const sessions = make("div", "", "panel");
+  async function loadSessions() {
+    const rows = await request("/auth/security");
+    sessions.replaceChildren(make("h2", "Sessions et connexions · " + me.name));
+    sessions.append(
+      button("Déconnecter les autres sessions", () =>
+        run(async () => {
+          if (!confirm("Révoquer les autres sessions ?")) return;
+          await request("/auth/security", "DELETE", {});
+          await loadSessions();
+        }),
+      ),
+    );
+    if (can("manage"))
+      for (const key of ["accounts", "roles"])
+        sessions.append(button(sections[key], () => showSection(key)));
+    if (can("audit"))
+      sessions.append(button(sections.history, () => showSection("history")));
+    for (const r of rows)
+      sessions.append(
+        make(
+          "p",
+          [
+            r.current
+              ? "Ici"
+              : r.active
+                ? "Active"
+                : r.status === "active"
+                  ? "Expirée"
+                  : r.status,
+            date(r.started),
+            r.display_name,
+            "Dernière activité " + date(r.last_seen),
+          ].join(" · "),
+        ),
+      );
+  }
+  document.addEventListener("section", (e) => {
+    if (e.detail === "settings") run(loadSessions);
+  });
+  $("section-settings").prepend(
+    make("h1", "Sécurité et accès"),
+    profile,
+    security,
+    sessions,
+  );
   if (can("programs")) {
     const area = make("div");
     $("section-dashboard").querySelector("h1").after(area);
@@ -1270,7 +1385,46 @@ function startControl({
       reminders().catch(() => {}),
     );
   } else $("program-count").parentElement.hidden = true;
+  async function airlog(root, page = 1) {
+    const rows = await request("/admin/air-history?page=" + page);
+    root.replaceChildren();
+    for (const row of rows.slice(0, 20)) {
+      const c = card(
+        root,
+        row.title,
+        [
+          row.kind,
+          row.theme,
+          row.speaker,
+          row.started,
+          row.phase,
+          row.visibility,
+          row.recording,
+          row.duration != null ? Math.round(row.duration) + " s" : "",
+          row.video_id
+            ? row.views + " vues"
+            : "Pic " + row.peak + " · " + row.listens + " lectures",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+      if (row.video_id) {
+        const a = make("a", "YouTube ↗");
+        a.href = "https://www.youtube.com/watch?v=" + row.video_id;
+        c.append(a);
+      } else if (row.recording === "ready" && can("radio")) {
+        const a = make("audio");
+        a.src = "/api/v1/audio/" + row.id;
+        a.preload = "none";
+        a.controls = true;
+        c.append(a);
+      }
+    }
+    if (!rows.length) root.append(make("p", "Aucune diffusion enregistrée."));
+    pager(root, page, rows.length > 20, (p) => run(() => airlog(root, p)));
+  }
   const views = {
+    airlog,
     studio: (r) => studioView(r, request, upload, me, false),
     television: (r) => studioView(r, request, upload, me, true),
     moderation: (r) => moderationView(r, request),

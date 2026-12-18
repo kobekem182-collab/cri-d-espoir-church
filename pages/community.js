@@ -312,6 +312,25 @@
         });
       $("#pastor-request-form button[type=submit]").textContent = t("send");
     }
+    const eventSelect = $("#eventId");
+    if (eventSelect) {
+      const saved = eventSelect.value,
+        open = programs.filter(
+          (p) => p.registration && p.slot.phase !== "past",
+        );
+      eventSelect.replaceChildren(
+        new Option(
+          open.length ? t("attend") : loaded ? t("empty") : t("error"),
+          "",
+        ),
+      );
+      for (const p of open)
+        eventSelect.add(
+          new Option(p.translations?.[lang()]?.title || p.title, p.id),
+        );
+      eventSelect.value = saved;
+      $("#eventForm [type=submit]").disabled = !open.length;
+    }
     const root = $("#programs");
     if (root) {
       const next = programs
@@ -334,6 +353,7 @@
           root.append(create("p", loaded ? t("empty") : t("error")));
         if (!page && programs.some((p) => p.slot.phase === "pending")) {
           const details = create("details");
+          details.open = true;
           details.append(
             create("summary", t("ministry") + " · " + t("pending")),
           );
@@ -410,7 +430,7 @@
   async function load() {
     const n = ++version;
     try {
-      if ($("#programs")) {
+      if ($("#programs") || $("#eventId")) {
         const rows = await api("programs");
         if (n !== version) return;
         programs = rows;

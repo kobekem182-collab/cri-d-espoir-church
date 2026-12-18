@@ -105,6 +105,9 @@
     <p role="status" class="app-error"></p>`;
   let feed = document.querySelector("#church-feed");
   const pageCategories = {
+    boutique: ["boutique"],
+    dons: ["dons"],
+    genese: ["genese"],
     "notre-pasteur": ["pastor"],
     evenements: ["events"],
     podcasts: ["podcasts"],
@@ -247,6 +250,190 @@
     window.addEventListener("online", updateHome);
     updateHome();
   }
+  const tr = (s) =>
+    s.split("|")[["fr", "en", "zh", "hi"].indexOf(lang())] || s.split("|")[0];
+  const clipObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.intersectionRatio < 0.35) entry.target.pause();
+    },
+    { threshold: [0, 0.35] },
+  );
+  const zoom = el("dialog");
+  zoom.className = "church-zoom";
+  document.body.append(zoom);
+  function enlarge(img) {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.onclick = () => {
+      const close = el("button", "×");
+      close.ariaLabel = words[lang()][13];
+      close.onclick = () => zoom.close();
+      zoom.replaceChildren(close, photo(img.src, img.alt));
+      zoom.showModal();
+    };
+    img.onkeydown = (e) => {
+      if (["Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        img.click();
+      }
+    };
+    return img;
+  }
+  function testimony() {
+    const root = byId("witness");
+    root.querySelector("h2").textContent = tr(
+      "Témoignages|Testimonies|见证|गवाहियाँ",
+    );
+    const box = root.querySelector("details");
+    if (box.dataset.lang === lang()) return;
+    box.dataset.lang = lang();
+    const form = el("form");
+    form.id = "witness-form";
+    box.replaceChildren(
+      el(
+        "summary",
+        tr("Proposer un témoignage|Share a testimony|提交见证|गवाही भेजें"),
+      ),
+      form,
+    );
+    function add(name, label, type = "text") {
+      const l = el("label", tr(label)),
+        f = el(type === "textarea" || type === "select" ? type : "input");
+      if (f.tagName === "INPUT") f.type = type;
+      f.name = name;
+      f.required = !["author", "url"].includes(name);
+      l.append(f);
+      form.append(l);
+      return f;
+    }
+    add("title", "Titre|Title|标题|शीर्षक").maxLength = 160;
+    add(
+      "author",
+      "Nom public facultatif|Optional public name|公开姓名（可选）|वैकल्पिक सार्वजनिक नाम",
+    ).maxLength = 100;
+    add(
+      "body",
+      "Votre témoignage|Your testimony|您的见证|आपकी गवाही",
+      "textarea",
+    ).maxLength = 4000;
+    const type = add("type", "Format|Format|形式|प्रारूप", "select");
+    for (const [key, text] of Object.entries({
+      text: "Texte|Text|文字|पाठ",
+      photo: "Photo|Photo|照片|फ़ोटो",
+      audio: "Audio|Audio|音频|ऑडियो",
+      video: "Vidéo|Video|视频|वीडियो",
+    }))
+      type.add(new Option(tr(text), key));
+    const url = add(
+      "url",
+      "Lien public HTTPS du média|Public HTTPS media link|公开 HTTPS 链接|सार्वजनिक HTTPS लिंक",
+      "url",
+    );
+    type.onchange = () => {
+      url.disabled = type.value === "text";
+      url.required = !url.disabled;
+      url.parentElement.hidden = url.disabled;
+    };
+    type.onchange();
+    add(
+      "consent",
+      "J’ai les autorisations et j’accepte la publication après validation.|I have permission and consent to publication after review.|我已获得许可并同意审核后发布。|मेरे पास अनुमति है और मैं समीक्षा के बाद प्रकाशन से सहमत हूँ।",
+      "checkbox",
+    );
+    const submit = el("button", tr("Envoyer|Submit|提交|भेजें")),
+      note = el("output");
+    form.append(submit, note);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      submit.disabled = true;
+      try {
+        await api("testimonies", "POST", {
+          url: "",
+          ...Object.fromEntries(new FormData(form)),
+          language: lang(),
+          consent: form.elements.consent.checked,
+        });
+        form.reset();
+        type.onchange();
+        note.textContent = labels[lang()].split("|")[20];
+      } catch {
+        note.textContent = labels[lang()].split("|")[21];
+      } finally {
+        submit.disabled = false;
+      }
+    };
+  }
+  function interactions(item, card, action, send, note) {
+    const d = item.details,
+      key = "liked-" + item.id,
+      link = location.origin + location.pathname + "#" + card.id;
+    let liked = !!localStorage.getItem(key);
+    const caption = () =>
+      (liked ? "♥ " : "♡ ") + tr("J’aime|Like|赞|पसंद") + " · " + item.likes;
+    action(caption(), async (b) => {
+      const device =
+        localStorage.getItem("bookmark-device") || crypto.randomUUID();
+      localStorage.setItem("bookmark-device", device);
+      liked = (await send("like", { saved: !liked, device })).saved;
+      if (liked) localStorage.setItem(key, "1");
+      else localStorage.removeItem(key);
+      b.textContent = caption();
+      sync();
+    });
+    const counts = el("small", "↗ " + item.shares + " · ★ " + item.favorites);
+    card.append(counts);
+    const options = el("div");
+    options.hidden = true;
+    action("↗ WhatsApp · Facebook · SMS", () => {
+      options.hidden = !options.hidden;
+    });
+    for (const [title, base] of Object.entries({
+      WhatsApp: "https://wa.me/?text=",
+      Facebook: "https://www.facebook.com/sharer/sharer.php?u=",
+      SMS: "sms:?body=",
+    })) {
+      const a = el("a", title);
+      a.href = base + encodeURIComponent(link);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.onclick = () => send("share", {}).catch(() => {});
+      options.append(a);
+    }
+    const copy = el(
+      "button",
+      tr("Copier le lien|Copy link|复制链接|लिंक कॉपी करें"),
+    );
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(link);
+        note.textContent = labels[lang()].split("|")[22];
+      } catch {
+        note.textContent = link;
+      }
+    };
+    options.append(copy);
+    card.append(options);
+    if (d.download)
+      for (const [i, src] of (d.photos || []).entries()) {
+        if (!src.startsWith("/")) continue;
+        const a = el("a", "↓ Photo " + (i + 1));
+        a.href = src;
+        a.download = "Cri-Espoir-" + (i + 1) + ".jpg";
+        card.append(a);
+        if (navigator.canShare)
+          action("↗ Photo " + (i + 1), async () => {
+            const r = await fetch(src, { credentials: "omit" });
+            if (!r.ok) throw Error();
+            const files = [
+              new File([await r.blob()], a.download, { type: "image/jpeg" }),
+            ];
+            if (!navigator.canShare({ files })) throw Error();
+            await navigator.share({ files });
+            await send("share", {});
+          });
+      }
+  }
   function story(item, l) {
     const d = item.details || {},
       text = translated(item),
@@ -264,13 +451,35 @@
           timeStyle: "short",
         }),
     );
-    if (d.format) meta.append(" · " + d.format);
+    if (d.format && lang() === "fr") meta.append(" · " + d.format);
     meta.prepend(photo("/icons/192.png"));
     card.append(meta, el("h3", text.title), el("p", text.body));
     if (d.event) card.append(el("strong", d.event));
     if (d.content) card.append(el("p", d.content));
-    for (const url of d.photos || []) card.append(photo(url, text.title));
+    for (const url of d.photos || [])
+      card.append(enlarge(photo(url, text.title)));
+    if (d.clip) {
+      const video = el("video");
+      video.src = "/api/v1/clips/" + d.clip;
+      video.controls = true;
+      video.playsInline = true;
+      video.muted = true;
+      video.preload = "none";
+      video.onplay = () => {
+        for (const v of document.querySelectorAll(".story video"))
+          if (v !== video) v.pause();
+      };
+      card.append(video);
+      clipObserver.observe(video);
+    }
     if (item.media) {
+      if (/\.(mp3|wav|m4a|ogg)(\?|$)/i.test(item.media)) {
+        const a = el("audio");
+        a.controls = true;
+        a.src = item.media;
+        a.preload = "none";
+        card.append(a);
+      }
       const a = el("a", words[lang()][18]);
       a.href = item.media;
       card.append(a);
@@ -366,6 +575,7 @@
       else localStorage.removeItem(key);
       b.textContent = l[saved ? 18 : 17];
     });
+    interactions(item, card, action, send, note);
     card.append(note);
     return card;
   }
@@ -406,6 +616,7 @@
         ),
     );
     feed.hidden = !home && !relevant.length;
+    clipObserver.disconnect();
     feed.replaceChildren();
     if (!home) feed.append(el("h2", words[lang()][12]));
     else {
@@ -427,9 +638,36 @@
         }),
       );
       byId("communion").textContent = l[13] + " · " + (times[5] || l[14]);
+      testimony();
+      byId("witness-list").replaceChildren();
+      byId("album-posts").replaceChildren();
+      const shorts = byId("shorts");
+      shorts.hidden = true;
+      shorts.querySelector("div").replaceChildren();
+      shorts.querySelector("h2").textContent = tr(
+        "Vidéos courtes|Short videos|短视频|लघु वीडियो",
+      );
+      const album = byId("album-filter"),
+        previous = album.value;
+      album.replaceChildren(
+        new Option(tr("Tous les albums|All albums|全部相册|सभी एल्बम"), ""),
+      );
+      for (const name of new Set(
+        relevant
+          .filter((i) => destinations(i).includes("gallery"))
+          .map((i) => i.details.album || i.category),
+      ))
+        album.add(new Option(name, name));
+      album.value = previous;
+      album.hidden = album.options.length < 2;
+      album.onchange = () => {
+        lastDisplay = null;
+        display();
+      };
       byId("photos").replaceChildren(
-        ...["eglise-1", "eglise-4", "eglise-6"].map((name) =>
-          photo("/images/" + name + ".jpeg", "Cri d’Espoir Church"),
+        ...(album.value ? [] : ["eglise-1", "eglise-4", "eglise-6"]).map(
+          (name) =>
+            enlarge(photo("/images/" + name + ".jpeg", "Cri d’Espoir Church")),
         ),
       );
       byId("bulletins").replaceChildren();
@@ -447,6 +685,15 @@
         continue;
       }
       const dest = destinations(item);
+      if (item.category === "testimonies") {
+        byId("witness-list").append(story(item, l));
+        continue;
+      }
+      if (item.details.clip) {
+        byId("shorts").hidden = false;
+        byId("shorts").querySelector("div").append(story(item, l));
+        continue;
+      }
       if (
         dest.includes("events") &&
         (!item.details.event ||
@@ -457,12 +704,19 @@
         card.id += "-event";
         byId("event-list").append(card);
       }
-      if (dest.includes("gallery"))
+      if (
+        dest.includes("gallery") &&
+        (!byId("album-filter").value ||
+          byId("album-filter").value === (item.details.album || item.category))
+      ) {
+        if (!dest.some((d) => ["home", "news"].includes(d)))
+          byId("album-posts").append(story(item, l));
         byId("photos").prepend(
           ...(item.details.photos || []).map((src) =>
-            photo(src, translated(item).title),
+            enlarge(photo(src, translated(item).title)),
           ),
         );
+      }
       if (dest.some((d) => ["home", "news"].includes(d)))
         (item.category === "announcements" ? byId("bulletins") : feed).append(
           story(item, l),
@@ -546,6 +800,92 @@
     if (!response.ok) throw Error("API");
     return response.status === 204 ? null : response.json();
   }
+  const inbox = el("section"),
+    preferences = el("details"),
+    streamList = el("ol");
+  inbox.className = "notice-center";
+  inbox.append(preferences, streamList);
+  dialog.append(inbox);
+  const topicLabels = {
+    announcements: "Communiqués|Announcements|公告|घोषणाएँ",
+    publications: "Publications|Posts|帖子|पोस्ट",
+    photos: "Photos|Photos|照片|फ़ोटो",
+    events: "Événements|Events|活动|कार्यक्रम",
+    services: "Cultes|Services|聚会|आराधना",
+    testimonies: "Témoignages|Testimonies|见证|गवाहियाँ",
+    radio: "Radio|Radio|电台|रेडियो",
+    live: "Télévision|TV|电视|टीवी",
+    podcasts: "Podcasts|Podcasts|播客|पॉडकास्ट",
+    youth: "Jeunesse|Youth|青年|युवा",
+  };
+  function excluded() {
+    return Object.keys(topicLabels).filter((k) =>
+      localStorage.getItem("exclude-" + k),
+    );
+  }
+  function updatePreferences(sub) {
+    return api("push/preferences", "PUT", {
+      endpoint: sub.endpoint,
+      excluded: excluded(),
+    });
+  }
+  async function notifications() {
+    try {
+      if (preferences.dataset.lang !== lang()) {
+        preferences.dataset.lang = lang();
+        preferences.replaceChildren(
+          el("summary", tr("Préférences|Preferences|偏好|प्राथमिकताएँ")),
+        );
+        for (const [topic, title] of Object.entries(topicLabels)) {
+          const label = el("label", tr(title)),
+            check = el("input");
+          check.type = "checkbox";
+          check.checked = !excluded().includes(topic);
+          check.onchange = async () => {
+            if (check.checked) localStorage.removeItem("exclude-" + topic);
+            else localStorage.setItem("exclude-" + topic, "1");
+            try {
+              if (subscription) await updatePreferences(subscription);
+            } catch {
+              select(".app-error").textContent = words[lang()][11];
+            }
+            notifications();
+          };
+          label.prepend(check);
+          preferences.append(label);
+        }
+      }
+      const rows = (await api("news")).filter(
+        (n) => !excluded().includes(n.topic),
+      );
+      const seen = Number(localStorage.getItem("last-notice") || 0);
+      const unread = dialog.open ? 0 : rows.filter((r) => r.id > seen).length;
+      if (dialog.open && rows.length)
+        localStorage.setItem("last-notice", Math.max(seen, rows[0].id));
+      if (home) byId("updates").dataset.unread = unread || "";
+      streamList.replaceChildren(
+        ...rows.map((r) =>
+          el(
+            "li",
+            new Date(r.created.replace(" ", "T") + "Z").toLocaleDateString(
+              lang(),
+              { timeZone: "Africa/Kinshasa" },
+            ) +
+              " · " +
+              r.title,
+          ),
+        ),
+      );
+      if (!rows.length)
+        streamList.append(el("li", labels[lang()].split("|")[15]));
+    } catch {
+      streamList.replaceChildren(el("li", words[lang()][11]));
+    }
+  }
+  dialog.addEventListener("toggle", () => {
+    if (dialog.open) notifications();
+  });
+  if (!byId("preview-only")) notifications();
   let syncId = 0;
   async function sync() {
     const current = ++syncId;
@@ -595,6 +935,7 @@
         });
         try {
           await api("push/subscriptions", "POST", sub);
+          await updatePreferences(sub);
         } catch (error) {
           await sub.unsubscribe();
           throw error;
@@ -623,6 +964,13 @@
   if (!document.getElementById("preview-only") && "EventSource" in window) {
     const stream = new EventSource("/api/v1/events");
     stream.onmessage = (event) => {
+      if (
+        ["notifications", "publications", "programs", "broadcasts"].includes(
+          JSON.parse(event.data).topic,
+        )
+      )
+        notifications();
+      if (JSON.parse(event.data).topic === "interactions") sync();
       if (
         ["pages", "locations", "programs", "publications"].includes(
           JSON.parse(event.data).topic,
@@ -657,6 +1005,20 @@
             : null;
         render();
       }
+      const reload = el(
+        "button",
+        tr("Actualiser l’application|Refresh app|刷新应用|ऐप रीफ़्रेश करें"),
+      );
+      reload.onclick = async () => {
+        try {
+          await reg.update();
+          if (reg.waiting) reg.waiting.postMessage("activate");
+          else location.reload();
+        } catch {
+          select(".app-error").textContent = words[lang()][11];
+        }
+      };
+      dialog.append(reload);
       update.onclick = () => waiting?.postMessage("activate");
       check();
       reg.addEventListener("updatefound", () =>

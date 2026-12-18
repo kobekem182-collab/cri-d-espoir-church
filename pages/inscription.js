@@ -1356,10 +1356,11 @@ registrationFormElements.forEach(function (form) {
            2. FORMULAIRE DE PRÉSENCE
         ---------------------------------- */
 
-        if (["attendanceForm","newMemberForm","oldMemberForm","visitorForm"].includes(form.id)) {
+        if (["eventForm","departmentForm","attendanceForm","newMemberForm","oldMemberForm","visitorForm"].includes(form.id)) {
             const fields=Object.fromEntries(new FormData(form));
             const point=form.id==="attendanceForm";
             let payload={...fields,kind:form.id.replace("Form","")};
+            if(form.id==="eventForm")payload={...fields,program:Number(fields.program)};
             if(point) payload=fields.attendanceAction==="arrival"
               ? {action:"arrival",person:fields.person,kind:fields.kind,grade:fields.grade.trim()||"Sans équipe"}
               : {action:"departure",code:fields.code};
@@ -1367,7 +1368,7 @@ registrationFormElements.forEach(function (form) {
             submit.disabled=true;
             showFormMessage(form,getRegistrationText("attWait"),"info");
             try {
-                const response=await fetch("/api/v1/"+(point?"attendance":"registrations"),{
+                const response=await fetch("/api/v1/"+(point?"attendance":form.id==="eventForm"?"inbox/programs":"registrations"),{
                     method:"POST",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},
                     body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)
                 });
@@ -1384,59 +1385,6 @@ registrationFormElements.forEach(function (form) {
             }finally{submit.disabled=false;}
             return;
         }
-
-        /* ----------------------------------
-           3. FORMULAIRE DES ÉVÉNEMENTS
-        ---------------------------------- */
-
-        if (form.id === "eventForm") {
-
-            const eventSelect = form.querySelector("#eventId");
-
-            if (!eventSelect || !eventSelect.value.trim()) {
-
-                showFormMessage(
-                    form,
-                    getRegistrationText("chooseEventLabel"),
-                    "error"
-                );
-
-                return;
-            }
-
-            showFormMessage(
-                form,
-                getRegistrationText("eventValidMessage"),
-                "success"
-            );
-
-            registrationStatus.event = true;
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           4. ANCIEN MEMBRE
-        ---------------------------------- */
-
-        if (form.id === "departmentForm") {
-
-            registrationStatus.department = true;
-
-            showFormMessage(
-                form,
-                getRegistrationText("submitDepartment"),
-                "success"
-            );
-
-            return;
-        }
-
-
-        /* ----------------------------------
-           8. FORMULAIRE NON RECONNU
-        ---------------------------------- */
 
         showFormMessage(
             form,

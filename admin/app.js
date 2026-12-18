@@ -150,6 +150,9 @@ document.addEventListener("DOMContentLoaded", () => {
       date: when ? new Date(when + ":00+01:00").toISOString() : "",
       destinations: $$("#dest input:checked").map((x) => x.value),
       format: $("#format").value,
+      album: $("#album").value,
+      clip: $("#remove-clip").checked ? "" : $("#clip-id").value,
+      download: $("#download").checked,
       comments: $("#comments").checked,
       pinned: $("#pin").checked,
       notify: $("#notify-post").checked,
@@ -157,6 +160,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function populate(d = {}) {
     photos = [...(d.photos || [])];
+    $("#album").value = d.album || "";
+    $("#clip-id").value = d.clip || "";
+    $("#download").checked = !!d.download;
+    $("#clip").value = "";
+    $("#remove-clip").checked = false;
     $("#format").value = d.format || "";
     thumbs();
     $("#author").value = d.author || "";
@@ -182,6 +190,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ["media", "Médias", "videos"],
       ["events", "Événements", "events"],
       ["gallery", "Galerie"],
+      ["boutique", "Boutique", "home"],
+      ["dons", "Dons", "home"],
+      ["genese", "GENÈSE", "home"],
       ["pastor", "Pasteur", "pastor"],
       ["library", "Bibliothèque", "library"],
     ]) {
@@ -335,6 +346,7 @@ document.addEventListener("DOMContentLoaded", () => {
       box.append(element("span", label), element("strong", n));
       metrics.append(box);
     }
+    for (const [key, n] of Object.entries(info.counts || {})) count(key, n);
     if (info.membres != null) {
       count("Membres enregistrés", info.membres);
       for (const [kind, name] of [
@@ -413,6 +425,9 @@ document.addEventListener("DOMContentLoaded", () => {
             : "/pages/" +
               {
                 pastor: "notre-pasteur",
+                boutique: "boutique",
+                dons: "dons",
+                genese: "genese",
                 media: "medias",
                 youth: "jeunesse",
                 library: "bibliotheque",
@@ -481,7 +496,12 @@ document.addEventListener("DOMContentLoaded", () => {
     events.onmessage = (event) => {
       if (JSON.parse(event.data).topic === "programs")
         window.dispatchEvent(new Event("program-update"));
-      if (JSON.parse(event.data).topic === "stats") events.onopen();
+      if (
+        ["interactions", "broadcasts", "stats"].includes(
+          JSON.parse(event.data).topic,
+        )
+      )
+        events.onopen();
     };
     events.onopen = () =>
       (can("read") ? refresh() : overview()).catch(() => {
@@ -651,6 +671,21 @@ document.addEventListener("DOMContentLoaded", () => {
     publicationForm.inert = true;
     submit.disabled = true;
     try {
+      const clip = $("#clip").files[0];
+      if (clip && !$("#remove-clip").checked) {
+        const r = await fetch("/api/v1/admin/clips", {
+          method: "POST",
+          headers: { "Content-Type": "video/mp4" },
+          body: clip,
+        });
+        if (!r.ok) {
+          publicationMessage.textContent =
+            "Vidéo refusée. Vérifiez MP4, 30 secondes, 24 Mio et FFmpeg sur le serveur.";
+          return;
+        }
+        $("#clip-id").value = (await r.json()).id;
+        $("#clip").value = "";
+      }
       saved = await request(
         endpoint + (id ? "/" + id : ""),
         id ? "PUT" : "POST",
@@ -901,6 +936,8 @@ document.addEventListener("DOMContentLoaded", () => {
       };
       actions.append(button);
     }
+    if (editable && item.status === "published" && can("publish"))
+      transition("draft", "Masquer");
     if (editable && item.status === "archived")
       transition("draft", "Restaurer");
     if (editable && item.status !== "archived" && can("archive"))
@@ -974,7 +1011,10 @@ document.addEventListener("DOMContentLoaded", () => {
     list.replaceChildren();
 
     const items = publications.filter(
-      (item) => item.category === category && item.status === "published",
+      (item) =>
+        item.category === category &&
+        (item.status === "published" ||
+          (category === "testimonies" && item.status === "review")),
     );
 
     if (!items.length) {

@@ -242,6 +242,10 @@
 
 <div class="editor-grid">
 <label>Nature du contenu<select id="format"><option value="">Catégorie principale</option><option>Actualité</option><option>Communiqué</option><option>Photographies</option><option>Vidéo</option><option>Affiche</option><option>Message pastoral</option><option>Information importante</option><option>Événement</option><option>Jeunesse</option><option>Enseignement</option><option>Annonce de culte</option></select></label>
+<label>Album<input id="album" maxlength="100"></label>
+<label>Vidéo courte MP4 · 30 s, 24 Mio maximum<input type="file" accept="video/mp4" id="clip"></label>
+<input type="hidden" id="clip-id"><label><input type="checkbox" id="remove-clip"> Retirer la vidéo</label>
+<label><input id="download" type="checkbox"> Autoriser le téléchargement des photos</label>
 <label>Auteur public<input id="author" maxlength="100" placeholder="Cri d’Espoir Church"></label>
 <label>Publication · Kinshasa<input id="when" type="datetime-local"></label>
 <label>Date de l’événement<input id="eventDate" type="date"></label>
@@ -249,7 +253,7 @@
 </div>
 <div id="thumbs"></div>
 <fieldset id="dest"><legend>Diffuser sur</legend></fieldset>
-<div id="options"><label><input type="checkbox" id="pin">Épingler</label><label><input type="checkbox" id="comments">Commentaires</label><label><input type="checkbox" id="notify-post">Demander une notification · envoi manuel</label></div>
+<div id="options"><label><input type="checkbox" id="pin">Épingler</label><label><input type="checkbox" id="comments">Commentaires</label><label><input type="checkbox" id="notify-post">Notifier les abonnés à la publication</label></div>
               <label for="pub-media"
                 >Lien vers une image, un audio ou une vidéo (facultatif)</label
               >
