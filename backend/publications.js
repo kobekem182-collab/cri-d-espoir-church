@@ -44,7 +44,7 @@ function list(req, res) {
   ];
   const items = db
     .prepare(
-      "SELECT *, (SELECT count(*) FROM comments WHERE publication_id=publications.id AND status='published') commentCount" +
+      "SELECT *, (SELECT count(*) FROM reactions WHERE publication_id=publications.id) likes,(SELECT count(*) FROM bookmarks WHERE publication_id=publications.id) favorites,(SELECT count(*) FROM shares WHERE publication_id=publications.id) shares, (SELECT count(*) FROM comments WHERE publication_id=publications.id AND status='published') commentCount" +
         filter +
         " ORDER BY coalesce(json_extract(details,'$.pinned'),0) DESC, coalesce(nullif(json_extract(details,'$.date'),''),updatedAt) DESC,id LIMIT ? OFFSET ?",
     )
@@ -71,7 +71,18 @@ function save(req, res) {
     return res.sendStatus(403);
   data.details ??= JSON.parse(old?.details || "{}");
   if (data.details.notify && !has("notify")) return res.sendStatus(403);
+  if (
+    data.details.clip &&
+    data.details.clip !== JSON.parse(old?.details || "{}").clip &&
+    !db
+      .prepare("SELECT id FROM clips WHERE id=? AND owner=?")
+      .get(data.details.clip, req.admin.id)
+  )
+    return res.sendStatus(403);
   const targets = {
+    boutique: "home",
+    dons: "home",
+    genese: "home",
     pastor: "pastor",
     events: "events",
     youth: "youth",
@@ -118,6 +129,7 @@ function save(req, res) {
     if (old?.status !== data.status)
       log(req.admin.id, "status." + data.status, id, data.category);
   });
+  require("./news").publications();
   emit("publications");
   emit("stats");
   if (data.details.notify && data.status === "published")
@@ -133,6 +145,9 @@ function remove(req, res) {
   )
     return res.sendStatus(403);
   transaction(() => {
+    db.prepare(
+      "DELETE FROM reports WHERE comment_id IN (SELECT id FROM comments WHERE publication_id=?)",
+    ).run(req.row.id);
     db.prepare("DELETE FROM publications WHERE id=?").run(req.row.id);
     log(req.admin.id, "delete", req.row.id);
   });

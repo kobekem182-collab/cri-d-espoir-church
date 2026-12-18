@@ -51,7 +51,7 @@ async function send(req, res) {
       body: z.string().trim().min(1).max(300),
     })
     .parse(req.body);
-  const result = { accepted: 0, failed: 0 };
+
   log(req.admin.id, "notifications.request", message.topic);
   db.prepare("INSERT INTO notifications(topic,title,status) VALUES(?,?,?)").run(
     message.topic,
@@ -60,9 +60,24 @@ async function send(req, res) {
   );
   emit("notifications");
   if (message.topic === "live") emit("live");
+  require("./news").notify(
+    "manual:" + require("crypto").randomUUID(),
+    message.topic,
+    message.title,
+    false,
+  );
+  const result = await deliver(message);
+  if (result.accepted)
+    log(req.admin.id, "notifications.accepted", String(result.accepted));
+  res.json(result);
+}
+async function deliver(message) {
+  const result = { accepted: 0, failed: 0 };
   for (const row of db
-    .prepare("SELECT endpoint,keys FROM push_subscriptions")
-    .all()) {
+    .prepare(
+      "SELECT endpoint,keys FROM push_subscriptions s WHERE NOT EXISTS (SELECT 1 FROM notification_preferences p WHERE p.endpoint=s.endpoint AND p.topic=?)",
+    )
+    .all(message.topic)) {
     try {
       await webpush.sendNotification(
         { endpoint: row.endpoint, keys: JSON.parse(row.keys) },
@@ -78,8 +93,6 @@ async function send(req, res) {
         );
     }
   }
-  if (result.accepted)
-    log(req.admin.id, "notifications.accepted", String(result.accepted));
-  res.json(result);
+  return result;
 }
-module.exports = { enabled, key, subscribe, unsubscribe, send };
+module.exports = { enabled, key, subscribe, unsubscribe, send, deliver };

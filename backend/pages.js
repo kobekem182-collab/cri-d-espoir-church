@@ -64,6 +64,9 @@ router.put("/admin/pages/:page/:locale", allow("edit"), (req, res) => {
   )
     return res.sendStatus(403);
   const data = fields.parse(req.body);
+  const previous = db
+    .prepare("SELECT content FROM page_content WHERE page=? AND locale=?")
+    .get(key, lang);
   transaction(() => {
     db.prepare(
       `INSERT INTO page_content(page,locale,content) VALUES(?,?,?) ON CONFLICT(page,locale) DO UPDATE SET content=excluded.content,updated_at=CURRENT_TIMESTAMP`,
@@ -74,6 +77,17 @@ router.put("/admin/pages/:page/:locale", allow("edit"), (req, res) => {
       ).run(JSON.stringify(data.schedule));
     log(req.admin.id, "pages.publish", key + "/" + lang, "pages");
   });
+  if (
+    key === "a-propos" &&
+    lang === "fr" &&
+    JSON.stringify(JSON.parse(previous?.content || "{}").schedule) !==
+      JSON.stringify(data.schedule)
+  )
+    require("./news").notify(
+      "services:" + require("node:crypto").randomUUID(),
+      "services",
+      "Horaires des cultes actualisés",
+    );
   emit("pages");
   res.sendStatus(204);
 });

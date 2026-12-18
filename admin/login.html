@@ -15,15 +15,15 @@
         <p class="muted">Espace Administration</p>
 
         <form id="login-form">
-          <label for="admin-name">Nom ou identifiant</label>
+          <label for="admin-name">Nom affiché</label>
           <input
             id="admin-name"
-            autocomplete="username"
+            maxlength="70" autocomplete="nickname"
             required
             placeholder="Votre nom"
           />
 
-          <label for="admin-password">Mot de passe</label>
+          <details><summary>Autre compte administratif</summary><label>Identifiant individuel<input id="login-id" maxlength="100" autocomplete="username" placeholder="Vide pour le propriétaire"></label></details><label for="admin-password">Mot de passe</label>
           <input
             id="admin-password"
             autocomplete="current-password"

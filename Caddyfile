@@ -1,4 +1,12 @@
 {$DOMAIN} {
-  encode zstd gzip
-  reverse_proxy 127.0.0.1:{$PORT:3000}
+  @stream path /api/v1/broadcasts/listen/* /api/v1/events
+  handle @stream {
+    reverse_proxy 127.0.0.1:{$PORT:3000} {
+      flush_interval -1
+    }
+  }
+  handle {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:{$PORT:3000}
+  }
 }

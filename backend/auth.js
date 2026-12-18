@@ -4,7 +4,10 @@ const { db, log, transaction } = require("./database");
 const { verify } = require("./password");
 const { production } = require("./config");
 const { ADMIN_NAME: name, ADMIN_PASSWORD_HASH: hash } = process.env;
-if (name || hash) {
+if (
+  (name || hash) &&
+  !db.prepare("SELECT id FROM administrators LIMIT 1").get()
+) {
   if (
     !name ||
     name.length > 100 ||
@@ -20,6 +23,9 @@ if (name || hash) {
           "INSERT INTO administrators(name,password_hash,role) VALUES(?,?,'admin')",
         )
         .run(name, hash);
+      db.prepare("INSERT INTO owner_access VALUES(1,?)").run(
+        account.lastInsertRowid,
+      );
       log(account.lastInsertRowid, "accounts.bootstrap");
     }
   });
@@ -82,12 +88,18 @@ async function login(req, res) {
   const input = z
     .strictObject({
       name: z.string().max(100),
+      display: z.string().trim().min(1).max(70).optional(),
       password: z.string().min(1).max(256),
     })
     .parse(req.body);
-  const user = db
-    .prepare("SELECT * FROM administrators WHERE name=?")
-    .get(input.name);
+  const user =
+    !input.name && input.display
+      ? db
+          .prepare(
+            "SELECT a.* FROM administrators a JOIN owner_access o ON a.id=o.admin WHERE role='admin'",
+          )
+          .get()
+      : db.prepare("SELECT * FROM administrators WHERE name=?").get(input.name);
   if (
     !(await verify(input.password, user?.password_hash)) ||
     !user?.active ||
@@ -115,6 +127,13 @@ async function login(req, res) {
   }
   const token = randomBytes(32).toString("hex");
   transaction(() => {
+    if (input.display) {
+      user.display_name = input.display;
+      db.prepare("UPDATE administrators SET display_name=? WHERE id=?").run(
+        input.display,
+        user.id,
+      );
+    }
     if (req.digest)
       db.prepare("DELETE FROM sessions WHERE digest=?").run(req.digest);
     const c = db

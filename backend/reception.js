@@ -21,6 +21,17 @@ const common = {
 };
 const forms = z.discriminatedUnion("kind", [
   z.strictObject({
+    kind: z.literal("department"),
+    fullName: short,
+    memberNumber: short,
+    department: short,
+    skills: optional,
+    experience: optional,
+    availability: short,
+    motivation: z.string().trim().min(1).max(2000),
+    confirmInformation: z.literal("on"),
+  }),
+  z.strictObject({
     ...common,
     kind: z.literal("oldMember"),
     memberNumber: short,
@@ -64,7 +75,9 @@ router.get("/admin/requests", allow("members"), (req, res) => {
   const { page, kind } = z
     .strictObject({
       page: z.coerce.number().int().positive().max(100000).default(1),
-      kind: z.enum(["", "visitor", "oldMember", "newMember"]).default(""),
+      kind: z
+        .enum(["", "visitor", "oldMember", "newMember", "department"])
+        .default(""),
     })
     .parse(req.query);
   const rows = db
@@ -128,3 +141,56 @@ router.post("/attendance", throttle, (req, res) => {
   res.json(result);
 });
 module.exports = router;
+router.post(
+  "/admin/requests/:id/identity",
+  allow("members"),
+  async (req, res) => {
+    const entry = db
+      .prepare(
+        "SELECT * FROM requests WHERE id=? AND kind IN ('newMember','oldMember')",
+      )
+      .get(req.params.id);
+    if (!entry) return res.sendStatus(404);
+    const serial = transaction(() => {
+      if (entry.member_id)
+        return db
+          .prepare(
+            "SELECT serial FROM identities WHERE member_id=? AND status='active'",
+          )
+          .get(entry.member_id)?.serial;
+      const member = db
+        .prepare("INSERT INTO members(full_name,status) VALUES(?,'active')")
+        .run(entry.person).lastInsertRowid;
+      const serial = randomBytes(18).toString("hex");
+      const id = db
+        .prepare(
+          "INSERT INTO identities(member_id,status,serial) VALUES(?,'active',?)",
+        )
+        .run(member, serial).lastInsertRowid;
+      db.prepare(
+        "INSERT INTO qr_codes(identity_id,digest,status) VALUES(?,?,'active')",
+      ).run(id, digest(serial));
+      db.prepare(
+        "UPDATE requests SET status='validated',member_id=? WHERE id=?",
+      ).run(member, entry.id);
+      log(req.admin.id, "members.validate", String(member));
+      return serial;
+    });
+    if (!serial) return res.sendStatus(409);
+    res.json({
+      serial,
+      qr: await require("qrcode").toDataURL("CEC:" + serial),
+    });
+  },
+);
+router.post("/admin/identity", allow("members"), (req, res) => {
+  const row = db
+    .prepare(
+      "SELECT m.id,m.full_name FROM qr_codes q JOIN identities i ON q.identity_id=i.id JOIN members m ON i.member_id=m.id WHERE q.digest=? AND m.status='active' AND i.status='active' AND q.status='active'",
+    )
+    .get(
+      digest(z.string().max(50).parse(req.body.serial).replace(/^CEC:/, "")),
+    );
+  if (!row) return res.sendStatus(404);
+  res.json(row);
+});

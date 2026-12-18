@@ -56,6 +56,12 @@ router.put(
     );
     log(req.admin.id, "slides.update", "home", "pages");
     emit("slides");
+    if (req.admin.permissions.includes("audit"))
+      data.counts = db
+        .prepare(
+          "SELECT (SELECT count(*) FROM public_visits) Présences,(SELECT count(*) FROM reactions) Mentions,(SELECT count(*) FROM shares) Partages,(SELECT count(*) FROM bookmarks) Favoris,(SELECT count(*) FROM broadcasts) Médias,(SELECT count(*) FROM audit) Activités",
+        )
+        .get();
     res.json(data);
   },
 );
@@ -136,19 +142,23 @@ router.post(
         ).run(id, z.string().trim().min(1).max(800).parse(req.body?.body));
         emit("stats");
         return res.sendStatus(204);
+      case "like":
       case "favorite": {
+        const table = req.params.action === "like" ? "reactions" : "bookmarks";
         const device = createHash("sha256")
           .update(z.uuid().parse(req.body?.device))
           .digest("hex");
         const saved = z.boolean().parse(req.body.saved);
         db.prepare(
           saved
-            ? "INSERT OR IGNORE INTO bookmarks VALUES(?,?)"
-            : "DELETE FROM bookmarks WHERE device=? AND publication_id=?",
+            ? "INSERT OR IGNORE INTO " + table + " VALUES(?,?)"
+            : "DELETE FROM " + table + " WHERE device=? AND publication_id=?",
         ).run(device, id);
+        emit("interactions");
         return res.json({ saved });
       }
       case "share":
+        emit("interactions");
         db.prepare("INSERT INTO shares(publication_id) VALUES(?)").run(id);
         return res.sendStatus(204);
       default:
@@ -172,6 +182,12 @@ router.get("/admin/overview", allow(), (req, res) => {
     data.comments = db
       .prepare("SELECT body,status FROM comments ORDER BY id DESC LIMIT 5")
       .all();
+  if (req.admin.permissions.includes("audit"))
+    data.counts = db
+      .prepare(
+        "SELECT (SELECT count(*) FROM public_visits) Présences,(SELECT count(*) FROM reactions) Mentions,(SELECT count(*) FROM shares) Partages,(SELECT count(*) FROM bookmarks) Favoris,(SELECT count(*) FROM broadcasts) Médias,(SELECT count(*) FROM audit) Activités",
+      )
+      .get();
   res.json(data);
 });
 module.exports = { router, visible };

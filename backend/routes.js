@@ -11,8 +11,17 @@ const { stream } = require("./events");
 api.use((req, res, next) => {
   if (
     !["GET", "HEAD"].includes(req.method) &&
-    (req.get("origin") !== origin ||
-      !/^application\/json(?:;|$)/i.test(req.get("content-type") || ""))
+    ((req.get("origin") !== origin &&
+      !(
+        !require("./config").production &&
+        ["localhost", "127.0.0.1"].some(
+          (host) =>
+            req.get("host") === host + ":" + require("./config").port &&
+            req.get("origin") === "http://" + req.get("host"),
+        )
+      )) ||
+      (!(req.path === "/admin/clips" && req.is("video/mp4")) &&
+        !/^application\/json(?:;|$)/i.test(req.get("content-type") || "")))
   )
     return res.sendStatus(403);
   next();
@@ -62,6 +71,7 @@ api.post(
 );
 api.post("/auth/logout", logout);
 api.get("/auth/me", allow(), (req, res) => res.json(req.admin));
+api.use("/auth/security", allow(), require("./security"));
 api.get("/events", stream);
 api.get("/publications", (req, res) => {
   req.publicOnly = true;
@@ -86,12 +96,14 @@ api.get("/notifications", allow("notify"), (req, res) =>
   ),
 );
 api.post("/notifications", allow("notify"), push.send);
+api.use(require("./news").router);
 api.use("/audit", require("./history"));
 api.use(require("./accounts"));
 api.use(require("./reception"));
 api.use(require("./pages"));
 api.use(require("./front").router);
 api.use(require("./community").router);
+api.use(require("./community-final"));
 api.use(require("./media"));
 api.use(require("./moderation"));
 api.use("/admin", allow());

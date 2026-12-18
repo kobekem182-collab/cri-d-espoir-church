@@ -145,6 +145,8 @@ function save(req, res) {
     );
     return key;
   });
+  if (status === "published")
+    require("./news").notify("event:" + key, "events", data.title);
   emit("programs");
   res.status(old ? 200 : 201).json({ id: key });
 }

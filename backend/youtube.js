@@ -178,6 +178,16 @@ async function update(owner) {
       if (owner) log(owner, "tv.sync", channel.id);
     });
     error = "";
+    for (const r of db
+      .prepare(
+        "SELECT * FROM broadcasts WHERE kind='tv' AND visibility='published' AND (phase='live' OR (phase='ready' AND ended IS NOT NULL AND julianday('now')-julianday(ended)<1))",
+      )
+      .all())
+      require("./news").notify(
+        (r.phase === "live" ? "air:" : "replay:") + r.id,
+        "live",
+        JSON.parse(r.meta).title,
+      );
     emit("broadcasts");
   } catch (e) {
     error =

@@ -19,10 +19,19 @@ form.onsubmit = async (event) => {
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name: form.querySelector("#admin-name").value.trim(),
+        name: form.querySelector("#login-id").value.trim(),
+        display: form.querySelector("#admin-name").value.trim(),
         password: field.value,
       }),
     });
+    if (result.status === 429) {
+      error.textContent = "Trop de tentatives. Réessayez dans 15 minutes.";
+      return;
+    }
+    if (result.status === 403) {
+      error.textContent = "Origine refusée. Vérifiez PUBLIC_ORIGIN et le port.";
+      return;
+    }
     if (!result.ok) throw Error();
     location.replace("/admin/");
   } catch {

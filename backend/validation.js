@@ -48,14 +48,20 @@ const publication = z
               "media",
               "events",
               "gallery",
+              "boutique",
+              "dons",
+              "genese",
               "pastor",
               "library",
             ]),
           )
           .min(1)
-          .max(8)
+          .max(11)
           .optional(),
         format: z.string().trim().max(64).optional(),
+        clip: z.union([z.uuid(), z.literal("")]).optional(),
+        album: z.string().trim().max(100).optional(),
+        download: z.boolean().optional(),
         comments: z.boolean().default(false),
         pinned: z.boolean().default(false),
         notify: z.boolean().default(false),

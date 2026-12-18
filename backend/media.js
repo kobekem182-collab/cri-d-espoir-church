@@ -369,6 +369,11 @@ router.post("/admin/studio/:id/packet", source, (req, res) => {
         s.id,
       );
       log(s.owner, "radio.start", s.id);
+      require("./news").notify(
+        "air:" + s.id,
+        "radio",
+        parse(item(s.id)).meta.title,
+      );
     }
     for (const out of listeners)
       if (out.writableLength > 64000) out.destroy();
@@ -458,6 +463,12 @@ router.patch("/admin/broadcasts/:id", allow("edit"), (req, res) => {
     );
     log(req.admin.id, row.kind + "." + (visibility || "edit"), row.id);
   });
+  if (visibility === "published")
+    require("./news").notify(
+      "replay:" + row.id,
+      row.kind === "tv" ? "live" : "podcasts",
+      parse(item(row.id)).meta.title,
+    );
   emit("broadcasts");
   res.sendStatus(204);
 });

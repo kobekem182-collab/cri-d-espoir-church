@@ -11,7 +11,8 @@
     "start": "node --env-file-if-exists=.env server.js",
     "backup": "node --env-file-if-exists=.env backend/backup.js",
     "restore": "node backend/restore.js",
-    "build:vercel": "node scripts/vercel-build.js"
+    "build:vercel": "node scripts/vercel-build.js",
+    "access": "bash backend/access.sh"
   },
   "repository": {
     "type": "git",
@@ -29,6 +30,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
+    "qrcode": "^1.5.4",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
