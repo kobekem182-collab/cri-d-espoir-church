@@ -35,7 +35,9 @@ Node 24.14 ou ultérieur doit afficher function. Utiliser le stockage privé de 
 npm run access
 ```
 
-Saisir deux fois un secret inédit de 14 à 256 caractères, sans l’écrire dans la commande. Bash masque la saisie. SQLite conserve l’empreinte Argon2id. La commande révoque les sessions du propriétaire. Sur une base préexistante, la migration associe au propriétaire le premier compte du rôle admin par ordre d’identifiant. Vérifier cette attribution si plusieurs super-administrateurs existent. La commande refuse un compte désactivé ou non éligible. Pour un simple redémarrage, utiliser uniquement ce qui suit.
+Pour laisser Termux créer le secret à votre place, exécuter uniquement `npm run access:auto -- --copy` à la place de `npm run access`. Cette variante génère 20 caractères aléatoires, vérifie leur empreinte dans SQLite et tente la copie avec Termux:API. Si la copie est indisponible, le terminal affiche le secret une fois. Ne pas partager l’écran. Enregistrer le secret dans le gestionnaire de mots de passe du téléphone et effacer le presse-papiers. Chaque exécution remplace le mot de passe et révoque les sessions du propriétaire. Utiliser ensuite uniquement `npm start`.
+
+Avec la commande manuelle, saisir deux fois un secret inédit de 14 à 256 caractères, sans l’écrire dans la commande. Bash masque la saisie. SQLite conserve l’empreinte Argon2id. La commande révoque les sessions du propriétaire. Sur une base préexistante, la migration associe au propriétaire le premier compte du rôle admin par ordre d’identifiant. Vérifier cette attribution si plusieurs super-administrateurs existent. La commande refuse un compte désactivé ou non éligible. Pour un simple redémarrage, utiliser uniquement ce qui suit.
 
 ```bash
 npm start

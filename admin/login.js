@@ -19,7 +19,9 @@ form.onsubmit = async (event) => {
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name: form.querySelector("#login-id").value.trim(),
+        name: form.querySelector("details").open
+          ? form.querySelector("#login-id").value.trim()
+          : "",
         display: form.querySelector("#admin-name").value.trim(),
         password: field.value,
       }),
@@ -32,11 +34,18 @@ form.onsubmit = async (event) => {
       error.textContent = "Origine refusée. Vérifiez PUBLIC_ORIGIN et le port.";
       return;
     }
-    if (!result.ok) throw Error();
+    if (result.status === 401) {
+      error.textContent = "Accès refusé. Vérifiez le mot de passe et le compte choisi.";
+      return;
+    }
+    if (!result.ok) {
+      error.textContent = "Connexion refusée par le serveur (HTTP " + result.status + ").";
+      return;
+    }
     location.replace("/admin/");
   } catch {
     error.textContent =
-      "Connexion impossible. Vérifiez vos accès ou réessayez plus tard.";
+      "Serveur inaccessible. Vérifiez que npm start fonctionne dans Termux.";
   } finally {
     field.value = "";
     button.disabled = false;

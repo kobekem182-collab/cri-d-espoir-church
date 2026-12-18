@@ -1,6 +1,6 @@
 process.umask(0o077);
 const { db, transaction, log } = require("./database");
-const { hash } = require("./password");
+const { hash, verify } = require("./password");
 async function run() {
   if (process.stdin.isTTY) throw Error("Utiliser npm run access");
   const pass = require("fs").readFileSync(0, "utf8");
@@ -33,6 +33,9 @@ async function run() {
       log(null, "accounts.local-recovery", String(owner.id));
     }
   });
+  const saved = db.prepare("SELECT a.password_hash FROM administrators a JOIN owner_access o ON o.admin=a.id WHERE a.active=1 AND a.role='admin'").get();
+  if (!saved || !await verify(pass, saved.password_hash))
+    throw Error("Échec de vérification de l’accès enregistré.");
   console.log(
     "Accès propriétaire enregistré. Laisser l’identifiant individuel vide.",
   );

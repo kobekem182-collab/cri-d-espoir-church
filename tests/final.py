@@ -31,7 +31,15 @@ env.update(PUBLIC_ORIGIN='',ADMIN_NAME='',ADMIN_PASSWORD_HASH='',YOUTUBE_API_KEY
 def access(secret):
     subprocess.run(['npm','run','access'],input=secret+'\n'+secret+'\n',env=env,text=True,check=True)
 access(secrets.token_urlsafe(20))
-access(password)
+# Capture only through an isolated pseudo-terminal. Never log the generated password.
+import pty, re
+master,slave=pty.openpty()
+try:
+    subprocess.run(['npm','run','access:auto'],stdout=slave,env=env,check=True)
+    password=re.search(rb'([A-Za-z0-9_-]{20})\s*$',os.read(master,4096)).group(1).decode()
+finally:
+    os.close(master)
+    os.close(slave)
 server=start()
 try:
  with sync_playwright() as p:
@@ -46,6 +54,7 @@ try:
     def login(tab,name,secret,ok=True):
         tab.goto(root+'/admin/')
         tab.fill('#admin-name',name)
+        tab.eval_on_selector('#login-id',"field=>field.value='autofill-ignore'")
         tab.fill('#admin-password',secret)
         tab.press('#admin-password','Enter')
         tab.wait_for_selector('#admin-app' if ok else '#login-error:not(:empty)')

@@ -12,7 +12,8 @@
     "backup": "node --env-file-if-exists=.env backend/backup.js",
     "restore": "node backend/restore.js",
     "build:vercel": "node scripts/vercel-build.js",
-    "access": "bash backend/access.sh"
+    "access": "bash backend/access.sh",
+    "access:auto": "bash backend/access.sh --generate"
   },
   "repository": {
     "type": "git",
