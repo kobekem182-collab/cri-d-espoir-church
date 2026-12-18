@@ -194,6 +194,7 @@ try:
     page.wait_for_selector('#thumbs img')
     page.fill('#author','Cri d’Espoir Church')
     page.check('#comments')
+    page.check('#download')
     page.check('#dest input[value=gallery]')
     for lang in ['fr','en','zh','hi']:
         page.click('[data-lang="'+lang+'"]')
@@ -219,6 +220,17 @@ try:
     expect(card.locator('img[src^="/api/"]')).to_be_visible()
     assert card.locator('img[src^="/api/"]').evaluate('async i=>{await i.decode();return i.naturalWidth>0}')
     card.screenshot(path=out/'communique.png')
+    with other.expect_download() as downloaded:
+        card.locator('a[download]').first.click()
+    assert downloaded.value.failure() is None
+    card.get_by_text('J’aime',exact=False).click()
+    expect(card).to_contain_text('J’aime · 1')
+    other.context.grant_permissions(['clipboard-read','clipboard-write'])
+    card.locator('button:text-is("Partager")').click()
+    expect(card).to_contain_text('↗ 1')
+    other.locator('#updates').click()
+    expect(other.locator('.notice-center ol')).to_contain_text('Communiqué de test')
+    other.locator('.app-close').click()
     other.once('dialog',lambda d:d.accept('Message isolé'))
     card.locator('button').filter(has_text='Commenter').first.click()
     expect(card).to_contain_text('En attente de validation')

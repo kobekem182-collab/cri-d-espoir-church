@@ -149,6 +149,13 @@ test("API, séparation des accès et restauration", async (t) => {
       saved,
     });
   await call(action + "/share", 204, {});
+  for (let i = 0; i < 2; i++)
+    await call(action + "/like", 200, { device, saved: true });
+  const post = (await call("/publications")).items[0];
+  assert.equal(post.likes, 1);
+  assert.equal(post.shares, 1);
+  assert.ok((await call("/news")).length);
+  await call(action + "/like", 200, { device, saved: false });
   const saved = execFileSync(process.execPath, ["backend/backup.js"], {
     encoding: "utf8",
   }).trim();
@@ -202,6 +209,58 @@ test("API, séparation des accès et restauration", async (t) => {
     followUp: "no",
   });
   assert.equal((await call("/admin/requests")).items.length, 1);
+  await call("/registrations", 204, {
+    kind: "department",
+    memberNumber: "CEC1",
+    fullName: "Test CEC",
+    department: "Musique",
+    availability: "Samedi",
+    motivation: "Chant",
+    confirmInformation: "on",
+  });
+  await call("/registrations", 204, {
+    kind: "newMember",
+    fullName: "Test CEC",
+    phone: "00000000",
+    address: "Kinshasa",
+    birthDate: "1980-12-12",
+    firstVisitDate: "2026-05-02",
+    motivation: "Test",
+    confirmInformation: "on",
+  });
+  await call("/registrations", 204, {
+    kind: "oldMember",
+    fullName: "Test CEC",
+    phone: "00000000",
+    address: "Kinshasa",
+    memberNumber: "CEC1",
+    confirmInformation: "on",
+  });
+  const entry = (await call("/admin/requests?kind=newMember")).items[0];
+  const qr = await call("/admin/requests/" + entry.id + "/identity", 200, {});
+  assert.ok(qr.qr.startsWith("data:image/png"));
+  assert.equal(
+    (await call("/admin/requests/" + entry.id + "/identity", 200, {})).serial,
+    qr.serial,
+  );
+  assert.equal(
+    (await call("/admin/identity", 200, { serial: "CEC:" + qr.serial }))
+      .full_name,
+    "Test CEC",
+  );
+  await call("/admin/identity", 404, { serial: "inconnu" });
+  await call("/orders", 204, {
+    name: "Commande test",
+    book: "book-6",
+    quantity: 1,
+    country: "CD",
+    phone: "00000000",
+    city: "Kinshasa",
+    payment: "Test",
+    address: "",
+    email: "",
+    comment: "",
+  });
   const page = {
     title: "Titre",
     description: "Description",
