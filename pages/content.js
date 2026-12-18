@@ -3,11 +3,13 @@
   const key = location.pathname.split("/").pop().split(".")[0] || "index";
   const page = key === "index" ? "home" : key;
   const head = document.querySelector(
-    page === "medias"
-      ? ".media-hero h1"
-      : page === "dons"
-        ? "#intro-title"
-        : "h1",
+    page === "home"
+      ? "#home-intro h2"
+      : page === "medias"
+        ? ".media-hero h1"
+        : page === "dons"
+          ? "#intro-title"
+          : "h1",
   );
   if (
     !head ||
@@ -133,15 +135,9 @@
     }
     phones.forEach((update, i) => update(values.phones?.[i]));
     if (page === "home") {
-      heroPhoto = document.querySelector(".hero-slide");
-      const detail = {
-        photo: values.photo || "",
-        title: head.textContent,
-        description: description.textContent,
-      };
-      if (values.title) detail.title = values.title;
-      if (values.description) detail.description = values.description;
-      window.dispatchEvent(new CustomEvent("home-copy", { detail }));
+      document.querySelector("#home-intro").hidden = !(
+        values.title || values.description
+      );
     }
     if (heroPhoto && page !== "home")
       heroPhoto.style.backgroundImage = values.photo

@@ -252,12 +252,60 @@ document.addEventListener("DOMContentLoaded", () => {
     const root = $("#slider-editor"),
       slides = await request("/slides");
     root.hidden = false;
+    let player;
+    const settings = slides[0].playback || {
+      seconds: 7,
+      speed: 1250,
+      auto: true,
+    };
+    const snapshot = () =>
+      slides.map(({ playback, ...slide }, i) =>
+        i ? slide : { ...slide, playback: { ...settings } },
+      );
     function draw() {
-      root.replaceChildren(
-        element(
-          "summary",
-          "Diaporama de l’accueil · " + slides.length + " photos",
-        ),
+      player?.destroy();
+      root.replaceChildren(element("summary", "Accueil · Diaporama"));
+      const form = element("form");
+      form.onsubmit = (e) => e.preventDefault();
+      for (const [key, name, min, max] of [
+        ["seconds", "Durée par photo (secondes)", 3, 60],
+        ["speed", "Durée de transition (ms)", 300, 3000],
+        ["auto", "Défilement automatique"],
+      ]) {
+        const label = element("label", name),
+          input = element("input");
+        if (key === "auto") {
+          input.type = "checkbox";
+          input.checked = settings.auto;
+        } else {
+          input.type = "number";
+          input.min = min;
+          input.max = max;
+          input.required = true;
+          input.value = settings[key];
+        }
+        input.oninput = () => {
+          settings[key] = key === "auto" ? input.checked : input.valueAsNumber;
+        };
+        label.append(input);
+        form.append(label);
+      }
+      const preview = element("section");
+      preview.hidden = true;
+      root.append(
+        form,
+        click("Prévisualiser le diaporama", () => {
+          if (!form.reportValidity()) return;
+          player?.destroy();
+          preview.hidden = false;
+          preview.className = "cinema";
+          preview.innerHTML =
+            '<img class="film-bg" alt=""><div class="signature"><p>Centre missionnaire</p><h1>CRI D’ESPOIR <span>CHURCH</span></h1><div class="mission"></div></div>';
+          player = createCinema(preview);
+          player.show(snapshot());
+          preview.scrollIntoView({ block: "center" });
+        }),
+        preview,
       );
       slides.forEach((slide, i) => {
         const row = element("div"),
@@ -279,19 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         };
         row.append(file);
-        for (const [k, label] of Object.entries({
-          title: "Titre",
-          description: "Description",
-          label: "Bouton",
-          url: "Adresse du bouton (HTTPS ou /pages/…)",
-        })) {
-          const input = element("input");
-          input.value = slide[k];
-          input.placeholder = label;
-          input.ariaLabel = label;
-          input.oninput = () => (slide[k] = input.value);
-          row.append(input);
-        }
+        file.ariaLabel = "Remplacer la photo";
         if (i)
           row.append(
             click("↑ Monter", () => {
@@ -324,8 +360,11 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       root.append(
         click("Publier le diaporama", async () => {
-          if (confirm("Mettre en ligne le diaporama ?")) {
-            await request("/admin/slides", "PUT", slides);
+          if (
+            form.reportValidity() &&
+            confirm("Mettre en ligne le diaporama ?")
+          ) {
+            await request("/admin/slides", "PUT", snapshot());
             alert("Diaporama publié.");
           }
         }),

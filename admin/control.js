@@ -878,7 +878,7 @@ function startControl({
           [
             "photo",
             key === "home"
-              ? "Première photo du diaporama"
+              ? "Photo de présentation sous le diaporama"
               : "Photographie complémentaire",
             "url",
           ],

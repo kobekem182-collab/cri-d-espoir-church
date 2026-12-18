@@ -172,53 +172,9 @@
       (e) => e?.title && e.body,
     );
   let schedules = {},
-    slideData = [],
-    position = 0,
-    defaults;
-  function caption() {
-    if (!home || !defaults) return;
-    const slide = slideData[position] || {};
-    const [title, description, link] = defaults.nodes;
-    const first = document.querySelector(".hero-slide");
-    if (first && slideData.length)
-      first.style.backgroundImage =
-        'url("' +
-        new URL(defaults.photo || slideData[0].photo, location.origin).href +
-        '")';
-
-    title.textContent = slide.title || defaults.title;
-    description.textContent = slide.description || defaults.description;
-    link.textContent = slide.label || defaults.label;
-    link.href = slide.url || defaults.url;
-  }
+    slideData = [];
   if (home) {
-    const nodes = [
-      document.querySelector("h1"),
-      document.querySelector(".hero-description"),
-      document.querySelector(".hero-actions a"),
-    ];
-    function capture() {
-      defaults = {
-        nodes,
-        title: nodes[0].textContent,
-        description: nodes[1].textContent,
-        label: nodes[2].textContent,
-        url: nodes[2].href,
-      };
-      caption();
-    }
-    capture();
-    window.addEventListener("slide-change", (e) => {
-      position = e.detail;
-      caption();
-    });
-    window.addEventListener("home-copy", (e) => {
-      Object.assign(defaults, e.detail);
-      caption();
-    });
-    byId("language-select").addEventListener("change", () =>
-      queueMicrotask(capture),
-    );
+    const cinema = createCinema(byId("cinema"));
     byId("updates").onclick = () => dialog.showModal();
     const header = document.querySelector(".site-header");
     header.insertBefore(installButtons[0], byId("updates"));
@@ -229,19 +185,7 @@
         const data = await api("slides");
         if (JSON.stringify(data) !== JSON.stringify(slideData)) {
           slideData = data;
-          byId("hero-slides").replaceChildren(
-            ...data.map((s, i) => {
-              const slide = el("div");
-              slide.className = "hero-slide";
-              slide.style.backgroundImage =
-                'url("' +
-                new URL((i === 0 && defaults.photo) || s.photo, location.origin)
-                  .href +
-                '")';
-              return slide;
-            }),
-          );
-          window.dispatchEvent(new Event("slides-ready"));
+          cinema.show(data);
         }
         render();
       } catch {}

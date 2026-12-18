@@ -14,8 +14,8 @@ const slides = () =>
   JSON.parse(
     db.prepare("SELECT slides FROM front_layout").get()?.slides || "null",
   ) ||
-  ["eglise-3", "pasteur", "eglise-2"].map((name) => ({
-    photo: "/images/" + name + ".jpeg",
+  [3, 1, 4, 2, 6, 5].map((name) => ({
+    photo: "/images/eglise-" + name + ".jpeg",
     title: "",
     description: "",
     label: "",
@@ -35,17 +35,26 @@ router.put(
       .array(
         z.strictObject({
           photo: require("./validation").photo,
-          title: text,
-          description: text,
-          label: text,
-          url: z.union([
-            z.literal(""),
-            z.url({ protocol: /^https$/ }),
-            z
-              .string()
-              .regex(/^\/[a-z0-9/.#-]+$/i)
-              .refine((s) => !s.startsWith("//")),
-          ]),
+          playback: z
+            .strictObject({
+              seconds: z.int().min(3).max(60),
+              speed: z.int().min(300).max(3000),
+              auto: z.boolean(),
+            })
+            .optional(),
+          title: text.default(""),
+          description: text.default(""),
+          label: text.default(""),
+          url: z
+            .union([
+              z.literal(""),
+              z.url({ protocol: /^https$/ }),
+              z
+                .string()
+                .regex(/^\/[a-z0-9/.#-]+$/i)
+                .refine((s) => !s.startsWith("//")),
+            ])
+            .default(""),
         }),
       )
       .min(1)

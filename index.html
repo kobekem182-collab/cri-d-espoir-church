@@ -12,6 +12,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/180.png">
   <link rel="stylesheet" href="pwa.css">
+  <link rel="stylesheet" href="/pages/cinema.css">
+  <script src="/pages/cinema.js"></script>
   <script defer src="pwa.js"></script>
   <script defer src="pages/content.js"></script>
   <link rel="stylesheet" href="/pages/player.css"><script defer src="/pages/player.js"></script>
@@ -71,49 +73,16 @@
   </header>
 
   <main>
-    <section class="hero" aria-label="Présentation de l'église">
-      <div class="hero-slides" id="hero-slides">
-        <div class="hero-slide active" style="background-image:url('images/eglise-3.jpeg')"></div>
-        <div class="hero-slide" style="background-image:url('images/pasteur.jpeg')"></div>
-        <div class="hero-slide" style="background-image:url('images/eglise-2.jpeg')"></div>
+    <section class="cinema" id="cinema" aria-label="Centre Missionnaire Cri d’Espoir Church">
+      <img class="film-bg" src="/images/eglise-3.jpeg" fetchpriority="high" alt="">
+      <div class="signature">
+        <p data-i18n="heroEyebrow">CENTRE MISSIONNAIRE</p>
+        <h1>CRI D'ESPOIR <span>CHURCH</span></h1>
+        <div class="mission">DÉLIVRER ▴ FORMER ▴ ENVOYER</div>
       </div>
-      <div class="arch"></div>
-
-      <div class="hero-content">
-        <p class="eyebrow" data-i18n="heroEyebrow">
-          CENTRE MISSIONNAIRE
-        </p>
-
-        <h1 data-i18n="heroTitle">Cri d’Espoir Church</h1>
-
-        <p class="hero-motto" data-i18n="heroMotto">
-          Délivrer, Former, Envoyer
-        </p>
-
-        <p class="hero-description" data-i18n="heroDescription">
-          Élever un peuple d'alliance, consacré à Jésus-Christ et envoyé
-          pour annoncer son Nom dans le monde.
-        </p>
-
-        <div class="hero-actions">
-          <a class="btn btn-gold" href="pages/a-propos.html"
-            data-i18n="heroDiscover">Découvrir notre vision</a>
-          <a class="btn btn-outline" href="pages/medias.html"
-            data-i18n="heroLive">Culte en ligne</a>
-        </div>
-      </div>
-
-      <div class="slide-controls" aria-label="Commandes du diaporama">
-        <button id="slide-pause" aria-pressed="false" aria-label="Pause">Ⅱ</button>
-        <button id="slide-prev" aria-label="Photo précédente">‹</button>
-        <div class="slide-dots" id="slide-dots"></div>
-        <button id="slide-next" aria-label="Photo suivante">›</button>
-      </div>
-
-      <span class="hero-counter" id="hero-counter">01 / 03</span>
     </section>
-
-<nav class="pathways">
+    <section id="home-intro" hidden><h2></h2><p class="hero-description"></p></section>
+    <nav class="pathways">
 <a href="#cultes"><span>◷</span><b data-copy="0">Horaires des cultes</b> ↓</a>
 <a href="pages/inscription.html#attendanceSection"><span>✓</span><b data-i18n="attendanceLink">Présences</b> →</a>
 <a href="#actualites"><span>✧</span><b data-copy="1">Actualités</b> ↓</a></nav>
