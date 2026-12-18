@@ -52,12 +52,12 @@ async function moderationView(root, request, page = 1) {
   if (rows.length > 25)
     command(root, "→", () => moderationView(root, request, page + 1));
 }
-async function studioView(root, request, upload, me, tv) {
+async function studioView(root, request, upload, me, tv, podcast = false) {
   const path = tv ? "/admin/television" : "/admin/studio";
   root.classList.add("desk");
   root.innerHTML =
     "<h3>CRI D’ESPOIR " +
-    (tv ? "TV" : "RADIO") +
+    (tv ? "TV" : podcast ? "PODCASTS" : "RADIO") +
     ' — STUDIO</h3><small></small><form></form><div></div><output aria-live="polite"></output><section></section>';
   const [info, form, bar, status, list] = Array.from(root.children).slice(1);
   form.onsubmit = (e) => e.preventDefault();
@@ -92,7 +92,11 @@ async function studioView(root, request, upload, me, tv) {
     fields.language.add(new Option(lang.toUpperCase(), lang));
   fields.title.required = true;
   const choices = studioNode(form, "datalist", "");
-  choices.id = tv ? "tv-categories" : "audio-categories";
+  choices.id = podcast
+    ? "podcast-categories"
+    : tv
+      ? "tv-categories"
+      : "audio-categories";
   for (const option of [
     "Cultes",
     "Enseignements pastoraux",
@@ -107,6 +111,22 @@ async function studioView(root, request, upload, me, tv) {
   fields.category.setAttribute("list", choices.id);
   const photo = field("Couverture", "file");
   photo.accept = "image/*";
+  if (podcast) {
+    root.classList.add("sermon");
+    fields.category.value = "Prédications";
+    fields.title.placeholder = "Titre de la prédication";
+    const more = studioNode(form, "details", "");
+    studioNode(more, "summary", "Thème, langue et couverture");
+    for (const f of [
+      fields.theme,
+      fields.category,
+      fields.description,
+      fields.language,
+      fields.date,
+      photo,
+    ])
+      more.append(f.parentElement);
+  }
   let page = 1,
     cover = "",
     edit = "",
@@ -146,7 +166,13 @@ async function studioView(root, request, upload, me, tv) {
     edit = "";
     save.textContent = "Enregistrer comme brouillon";
     status.textContent = "Enregistré";
+    if (podcast) save.hidden = true;
     await reload();
+  });
+  if (podcast) save.hidden = true;
+  root.addEventListener("refresh-recordings", () => {
+    if (!busy)
+      reload().catch(() => (status.textContent = "Actualisation impossible"));
   });
   async function reload() {
     const data = await request(path + "?page=" + page);
@@ -166,7 +192,13 @@ async function studioView(root, request, upload, me, tv) {
           data.storage.limit / 1048576 +
           " Mo");
     list.replaceChildren();
-    studioNode(list, "h3", "Historique · " + (tv ? "TV" : "Radio & podcasts"));
+    studioNode(
+      list,
+      "h3",
+      podcast
+        ? "Prédications et rediffusions"
+        : "Historique · " + (tv ? "TV" : "Radio & podcasts"),
+    );
     if (page > 1)
       command(list, "←", () => {
         page--;
@@ -185,8 +217,18 @@ async function studioView(root, request, upload, me, tv) {
         "small",
         [
           row.started || row.created,
-          row.phase,
-          row.visibility,
+          ...(podcast
+            ? [
+                row.phase === "failed"
+                  ? "Interrompu"
+                  : {
+                      draft: "Brouillon",
+                      published: "Publié",
+                      hidden: "Masqué",
+                      archived: "Archivé",
+                    }[row.visibility],
+              ]
+            : [row.phase, row.visibility]),
           row.duration != null ? row.duration + " s" : "",
           row.kind === "radio"
             ? "Pic : " + row.peak
@@ -210,6 +252,7 @@ async function studioView(root, request, upload, me, tv) {
       const actions = studioNode(a, "div", "");
       command(actions, "Modifier", () => {
         edit = row.id;
+        save.hidden = false;
         cover = row.meta.cover || "";
         photo.value = "";
         for (const [k, f] of Object.entries(fields))
@@ -257,6 +300,11 @@ async function studioView(root, request, upload, me, tv) {
             visibility === "deleted" ? "DELETE" : "PATCH",
             { visibility },
           );
+          if (podcast)
+            status.textContent =
+              visibility === "published"
+                ? "Rediffusion publiée dans Podcasts."
+                : "Modification enregistrée.";
           await reload();
         });
       }
@@ -298,46 +346,147 @@ async function studioView(root, request, upload, me, tv) {
     document.addEventListener("section", release, { once: true });
     return reload();
   }
-  const device = field("Microphone", "select", bar),
-    meter = studioNode(bar, "meter", "");
+  let gain,
+    bass,
+    treble,
+    wake,
+    opening = false;
+  const mic = studioNode(bar, "div", "");
+  mic.className = "voice-panel";
+  mic.innerHTML =
+    '<svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="17" y="3" width="14" height="26" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v8M17 44h14"/></svg>';
+  const device = field("Microphone", "select", mic),
+    meter = studioNode(mic, "meter", "");
+  meter.ariaLabel = "Niveau du son envoyé";
+  meter.min = 0;
+  meter.max = 1;
+  meter.high = 0.85;
+  const mixer = studioNode(bar, "div", "");
+  mixer.className = "voice-mixer";
+  function slider(title, min, max, value, apply) {
+    const input = field(title, "range", mixer);
+    input.min = min;
+    input.max = max;
+    input.value = value;
+    const label = studioNode(input.parentElement, "span", "");
+    input.oninput = () => {
+      label.textContent = input.value + (min < 0 ? " dB" : " %");
+      apply(+input.value);
+    };
+    input.oninput();
+    return input;
+  }
+  const tune = (param, value) => {
+    if (param && ctx) param.setTargetAtTime(value, ctx.currentTime, 0.03);
+  };
+  const volume = slider("Volume du micro", 0, 200, 100, (n) =>
+      tune(gain?.gain, n / 100),
+    ),
+    low = slider("Graves", -12, 12, 0, (n) => tune(bass?.gain, n)),
+    high = slider("Aigus", -12, 12, 0, (n) => tune(treble?.gain, n));
+  command(mixer, "Réinitialiser le son", () => {
+    for (const f of [volume, low, high]) {
+      f.value = f === volume ? 100 : 0;
+      f.oninput();
+    }
+  });
+
   const consent = field(
     "Intervenants informés et accord obtenu pour enregistrer",
     "checkbox",
     bar,
   );
   const tick = studioNode(bar, "p", "");
-  command(bar, "Autoriser / tester le micro", async () => {
-    if (busy) return;
-    release();
-    const choice = device.value;
-    ctx = new AudioContext({ sampleRate: 16000 });
-    await ctx.resume();
-    await ctx.audioWorklet.addModule("/admin/voice.js");
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: choice ? { deviceId: { exact: choice } } : true,
-    });
-    device.replaceChildren();
-    for (const d of await navigator.mediaDevices.enumerateDevices())
-      if (d.kind === "audioinput") device.add(new Option(d.label, d.deviceId));
-    device.value = stream.getAudioTracks()[0].getSettings().deviceId;
-    source = ctx.createMediaStreamSource(stream);
-    const analyser = ctx.createAnalyser(),
-      data = new Float32Array(2048),
-      current = stream;
-    source.connect(analyser);
-    function level() {
-      if (stream !== current) return;
-      analyser.getFloatTimeDomainData(data);
-      meter.value = Math.max(...data);
-      requestAnimationFrame(level);
+  const stopWarning = (e) => {
+    if (work) {
+      e.preventDefault();
+      e.returnValue = "";
     }
-    level();
-    status.textContent = "Micro prêt · hors antenne";
+  };
+  window.addEventListener("beforeunload", stopWarning);
+
+  async function openMic() {
+    if (!navigator.mediaDevices?.getUserMedia)
+      throw Error("Ouvrez le site en HTTPS ou sur localhost.");
+    if (busy || opening) throw Error("Le microphone est déjà utilisé.");
+    opening = true;
+    try {
+      release();
+      const choice = device.value;
+      ctx = new AudioContext({ sampleRate: 16000 });
+      await ctx.resume();
+      await ctx.audioWorklet.addModule("/admin/voice.js");
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: choice ? { deviceId: { exact: choice } } : true,
+      });
+      device.replaceChildren();
+      for (const d of await navigator.mediaDevices.enumerateDevices())
+        if (d.kind === "audioinput")
+          device.add(new Option(d.label, d.deviceId));
+      device.value = stream.getAudioTracks()[0].getSettings().deviceId;
+      const raw = ctx.createMediaStreamSource(stream);
+      bass = ctx.createBiquadFilter();
+      bass.type = "lowshelf";
+      bass.frequency.value = 180;
+      treble = ctx.createBiquadFilter();
+      treble.type = "highshelf";
+      treble.frequency.value = 4000;
+      gain = ctx.createGain();
+      for (const f of [volume, low, high]) f.oninput();
+      source = ctx.createDynamicsCompressor();
+      source.threshold.value = -5;
+      source.ratio.value = 16;
+      source.knee.value = 2;
+      source.attack.value = 0.003;
+      raw.connect(bass).connect(treble).connect(gain).connect(source);
+      const analyser = ctx.createAnalyser(),
+        data = new Float32Array(2048),
+        current = stream;
+      source.connect(analyser);
+      function level() {
+        if (stream !== current) return;
+        analyser.getFloatTimeDomainData(data);
+        meter.value = Math.max(Math.max(...data), -Math.min(...data));
+        requestAnimationFrame(level);
+      }
+      level();
+      status.textContent = "Micro prêt · hors antenne";
+    } catch (e) {
+      release();
+      throw e;
+    } finally {
+      opening = false;
+    }
+  }
+  command(mic, "Autoriser / tester le micro", openMic);
+  async function keepAwake() {
+    if (!work || wake || document.hidden || !navigator.wakeLock) return;
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      if (!work) return lock.release();
+      wake = lock;
+      lock.onrelease = () => {
+        if (wake === lock) wake = null;
+      };
+    } catch {}
+  }
+  document.addEventListener("visibilitychange", keepAwake);
+  document.addEventListener("section", (e) => {
+    if (e.detail !== (podcast ? "podcasts" : "studio") && !busy && stream) {
+      release();
+      meter.value = 0;
+      status.textContent = "Micro désactivé";
+    }
   });
-  command(bar, "Libérer le micro", () => {
-    if (!busy) release();
+
+  const releaseButton = command(bar, "Libérer le micro", () => {
+    if (!busy) {
+      release();
+      meter.value = 0;
+      status.textContent = "Micro désactivé";
+    }
   });
-  command(bar, "Couper le micro", (b) => {
+  const mute = command(bar, "Couper le micro", (b) => {
     const track = stream?.getAudioTracks()[0];
     if (!track) throw Error("Activez le micro");
     track.enabled = !track.enabled;
@@ -359,6 +508,10 @@ async function studioView(root, request, upload, me, tv) {
     if (!work) return;
     const node = work;
     work = null;
+    wake?.release().catch(() => {});
+    wake = null;
+    status.textContent = "Finalisation…";
+    root.dataset.onair = "false";
     node.port.postMessage("stop");
     await Promise.race([
       new Promise((r) => (flush = r)),
@@ -368,84 +521,133 @@ async function studioView(root, request, upload, me, tv) {
     release();
     await queue;
     try {
-      await request(path + "/" + id + "/stop", "POST", {
+      const done = await request(path + "/" + id + "/stop", "POST", {
         failed: error || failed,
       });
       status.textContent =
         error || failed
           ? "Interruption · vérifiez le fichier"
-          : "Direct terminé · vérifiez la rediffusion";
+          : done.file
+            ? "Enregistrement prêt · réécoutez puis publiez."
+            : "Direct terminé sans enregistrement";
+      page = 1;
+    } catch {
+      status.textContent =
+        "Fin non confirmée. Vérifiez la rediffusion dans l’historique.";
     } finally {
       id = null;
       busy = false;
       tick.textContent = "";
+      meter.value = 0;
+      device.disabled = false;
+      consent.disabled = false;
+      form.inert = false;
+      startButton.hidden = false;
+      releaseButton.hidden = false;
+      endButton.hidden = true;
+      consent.checked = false;
+      mute.textContent = "Couper le micro";
+
       await reload();
     }
   }
-  command(bar, "Démarrer le direct", async () => {
-    if (
-      device.value &&
-      device.value !== stream?.getAudioTracks()[0].getSettings().deviceId
-    )
-      throw Error("Testez le microphone sélectionné avant de démarrer");
-    if (busy || !stream?.active)
-      throw Error("Vérifiez le micro et le direct en cours");
-    busy = true;
-    try {
-      await ctx.resume();
-      const meta = await metadata();
-      record = consent.checked;
-      const node = new AudioWorkletNode(ctx, "voice");
-      id = (await request(path, "POST", { mode: "live", record, meta })).id;
-      work = node;
-      sequence = pending = 0;
-      failed = false;
-      queue = Promise.resolve();
-      started = Date.now();
-      status.textContent = "Connexion…";
-      node.port.onmessage = ({ data }) => {
-        if (!data) return flush?.();
-        if (failed) return;
-        if (++pending > 10) {
-          failed = true;
-          stop(true);
-          return;
+  const startButton = command(
+    bar,
+    podcast ? "Lancer le direct et enregistrer" : "Démarrer le direct",
+    async () => {
+      if (podcast) {
+        if (!form.reportValidity()) return;
+        if (!consent.checked)
+          throw Error(
+            "Confirmez l’accord des intervenants avant l’enregistrement.",
+          );
+        if (!stream?.active) await openMic();
+      }
+      if (
+        device.value &&
+        device.value !== stream?.getAudioTracks()[0].getSettings().deviceId
+      )
+        throw Error("Testez le microphone sélectionné avant de démarrer");
+      if (busy || !stream?.active)
+        throw Error("Vérifiez le micro et le direct en cours");
+      busy = true;
+      try {
+        await ctx.resume();
+        const meta = await metadata();
+        record = consent.checked;
+        if (podcast && !record) throw Error("Accord requis");
+        const node = new AudioWorkletNode(ctx, "voice");
+        id = (await request(path, "POST", { mode: "live", record, meta })).id;
+        if (!stream?.active) {
+          await request(path + "/" + id + "/stop", "POST", { failed: true });
+          throw Error("Microphone déconnecté");
         }
-        queue = queue
-          .then(async () => {
-            if (!failed) {
-              await packet(data);
-              pending--;
-              status.textContent = "EN DIRECT";
-            }
-          })
-          .catch(() => {
+        work = node;
+        root.dataset.onair = "true";
+        startButton.hidden = true;
+        endButton.hidden = false;
+        releaseButton.hidden = true;
+        device.disabled = true;
+        consent.disabled = podcast;
+        form.inert = true;
+        keepAwake();
+        sequence = pending = 0;
+        failed = false;
+        queue = Promise.resolve();
+        started = Date.now();
+        status.textContent = "Connexion…";
+        node.port.onmessage = ({ data }) => {
+          if (!data) return flush?.();
+          if (failed) return;
+          if (++pending > 10) {
             failed = true;
             stop(true);
-          });
-      };
-      source.connect(node);
-      node.connect(ctx.destination);
-      stream.getAudioTracks()[0].onended = () => stop(true);
-    } catch (e) {
-      busy = false;
-      throw e;
-    }
-  }).dataset.live = "1";
-  command(bar, "Arrêter le direct", () => {
+            return;
+          }
+          queue = queue
+            .then(async () => {
+              if (!failed) {
+                await packet(data);
+                pending--;
+                if (work)
+                  status.textContent = record
+                    ? "● EN DIRECT · Enregistrement en cours"
+                    : "EN DIRECT";
+              }
+            })
+            .catch(() => {
+              failed = true;
+              stop(true);
+            });
+        };
+        source.connect(node);
+        node.connect(ctx.destination);
+        stream.getAudioTracks()[0].onended = () => stop(true);
+      } catch (e) {
+        busy = false;
+        release();
+        meter.value = 0;
+        throw e;
+      }
+    },
+  );
+  startButton.dataset.live = "1";
+  const endButton = command(bar, "Arrêter le direct", () => {
     if (work && confirm("Terminer la diffusion ?")) return stop();
   });
-  command(bar, "Enregistrement · démarrer / arrêter", async () => {
-    if (!work || (!record && !consent.checked))
-      throw Error("Direct et accord requis");
-    await request(path + "/" + id + "/record", "POST", { record: !record });
-    record = !record;
-  });
+  endButton.hidden = true;
+  if (!podcast)
+    command(bar, "Enregistrement · démarrer / arrêter", async () => {
+      if (!work || (!record && !consent.checked))
+        throw Error("Direct et accord requis");
+      await request(path + "/" + id + "/record", "POST", { record: !record });
+      record = !record;
+    });
   setInterval(async () => {
     if (!work) return;
     tick.textContent =
-      Math.floor((Date.now() - started) / 1000) +
-      " s · " +
+      new Date(Date.now() - started).toISOString().slice(11, 19) +
+      " · " +
       (record ? "● Enregistrement" : "Sans enregistrement");
     try {
       const data = await request(path + "/status");
@@ -458,6 +660,11 @@ async function studioView(root, request, upload, me, tv) {
       status.textContent = "Connexion interrompue";
     }
   }, 2500);
+  if (podcast) {
+    bar.append(startButton, endButton);
+    bar.insertBefore(mute, consent.parentElement);
+    return reload();
+  }
   const file = field("Podcast · audio court", "file", bar);
   file.accept = "audio/*";
   command(bar, "Importer le podcast", async () => {

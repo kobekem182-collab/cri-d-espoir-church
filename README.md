@@ -75,3 +75,16 @@ Depuis la racine, utiliser Node.js 24.14 ou plus récent, puis `npm ci` et `npm 
 ## V2 — Bloc 03
 
 [Administration, comptes, historique et pointage public](docs/bloc-03/README.md). Cette version remplace les instructions antérieures pour l’amorçage, la conservation des journaux et la saisie des présences.
+
+### Prédication en direct depuis Podcasts
+
+Dans Administration → Podcasts, avec un compte autorisé à diffuser et publier, saisir le titre et ouvrir les détails pour le thème. Tester le micro si nécessaire. Après accord des intervenants, cocher la confirmation puis choisir **Lancer le direct et enregistrer**. Autoriser le micro dans Chrome. Les réglages de volume, graves et aigus sont communs au direct et à l'enregistrement. Le vumètre indique le niveau envoyé. Garder le téléphone alimenté, le studio ouvert au premier plan et la connexion stable.
+
+Les auditeurs ouvrent `/pages/podcasts.html` et touchent **Écouter le direct**. Aucune autorisation de microphone côté public. Confirmer **Arrêter le direct**, réécouter dans le studio puis choisir **Publier** pour partager la rediffusion.
+
+Pas de minuterie de deux heures. Prévoir environ 230 Mo libres pour deux heures de WAV mono à 16 kHz, en plus des autres émissions et sauvegardes. Vérifier le quota, la session et la connexion avant le départ. Une suspension Android, une perte prolongée du réseau ou un stockage plein peuvent interrompre le direct. Pour plusieurs téléphones, servir le même backend persistant sous HTTPS.
+
+Tests depuis la racine avec Chromium et Playwright Python installés
+
+- `PODCAST=1 python tests/radio.py` vérifie un court direct avec micro virtuel, réglage du volume, publication et relecture après redémarrage.
+- `node tests/duration.js` vérifie séparément le stockage de deux heures par import accéléré dans une base temporaire. Prévoir 250 Mo disponibles.

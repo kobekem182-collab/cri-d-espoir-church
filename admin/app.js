@@ -552,6 +552,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   function showSection(sectionName) {
+    const onAir = document.querySelector('.desk[data-onair="true"]');
+    if (onAir && onAir.id !== "view-" + sectionName) {
+      alert(
+        "Le microphone est ouvert. Arrêtez la diffusion avant de changer de rubrique.",
+      );
+      return;
+    }
     $("#feedback").hidden = true;
     $("#side").classList.remove("open");
     $("#menu").setAttribute("aria-expanded", "false");

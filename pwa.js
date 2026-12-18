@@ -618,8 +618,9 @@
     feed.hidden = !home && !relevant.length;
     clipObserver.disconnect();
     feed.replaceChildren();
-    if (!home) feed.append(el("h2", words[lang()][12]));
-    else {
+    if (!home && mediaCategory !== "podcasts")
+      feed.append(el("h2", words[lang()][12]));
+    if (home) {
       document
         .querySelectorAll("[data-copy]")
         .forEach((n) => (n.textContent = l[n.dataset.copy]));
@@ -681,7 +682,25 @@
     }
     for (const item of relevant) {
       if (!home) {
-        feed.append(story(item, l));
+        if (mediaCategory === "podcasts") {
+          if (!item.media) continue;
+          const row = el("article");
+          row.className = "story";
+          row.id = "post-" + item.id;
+          row.append(el("h3", translated(item).title));
+          if (/\.(mp3|wav|m4a|ogg|aac|opus)([?#]|$)/i.test(item.media)) {
+            const player = el("audio");
+            player.preload = "none";
+            player.controls = true;
+            player.src = item.media;
+            row.append(player);
+          } else {
+            const a = el("a", words[lang()][18]);
+            a.href = item.media;
+            row.append(a);
+          }
+          feed.append(row);
+        } else feed.append(story(item, l));
         continue;
       }
       const dest = destinations(item);
@@ -722,6 +741,7 @@
           story(item, l),
         );
     }
+    if (mediaCategory === "podcasts") feed.hidden = !feed.childElementCount;
     if (home)
       for (const node of [feed, byId("event-list"), byId("bulletins")])
         if (!node.children.length) node.append(el("p", l[15]));

@@ -232,6 +232,7 @@ function startControl({
       ],
     ],
   ];
+  $("podcast-editor").hidden = !scope("podcasts") || !can("create");
   const side = $("side"),
     main = document.querySelector("main");
   const old = Object.fromEntries(
@@ -263,6 +264,7 @@ function startControl({
         !["dashboard", "settings", "publishing", "publications"].includes(
           key,
         ) &&
+        !(key === "podcasts" && can("radio")) &&
         !scope(key)
       )
         continue;
@@ -1445,9 +1447,18 @@ function startControl({
   };
   document.addEventListener("section", (event) => {
     const view = views[event.detail];
+    if (event.detail === "podcasts" && can("radio")) {
+      const pod = $("view-podcasts");
+      if (!pod.childElementCount)
+        run(() => studioView(pod, request, upload, me, false, true));
+      else pod.dispatchEvent(new Event("refresh-recordings"));
+    }
     if (view) {
       const root = $("view-" + event.detail);
-      if (event.detail === "studio" && root?.childElementCount) return;
+      if (event.detail === "studio" && root?.childElementCount) {
+        root.dispatchEvent(new Event("refresh-recordings"));
+        return;
+      }
       if (root) root.replaceChildren();
       run(() => view(root));
     }

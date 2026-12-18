@@ -106,7 +106,7 @@
               <path
                 d="M4 14v-3a8 8 0 0 1 16 0v3M4 13h4v7H4zM16 13h4v7h-4z"
               /></svg
-            >Podcasts et audio
+            >Podcasts
           </button>
           <button class="nav-item" data-section="library">
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -221,7 +221,7 @@
                 <option value="announcements">Communiqués</option>
                 <option value="music">Musique</option>
                 <option value="library">Bibliothèque</option>
-                <option value="podcasts">Podcasts et audio</option>
+                <option value="podcasts">Podcasts</option>
                 <option value="videos">Vidéos et TV/Direct</option>
                 <option value="youth">Jeunesse</option>
                 <option value="news">Actualités</option>
@@ -380,11 +380,9 @@
           </section>
 
           <section id="section-podcasts" class="content-section" hidden>
-            <h1>Podcasts et audio</h1>
-            <p>Gérez les enseignements audio et les prédications.</p>
-            <button class="gold-button" data-go="publishing">
-              Ajouter un podcast
-            </button>
+            <h1>Podcasts</h1>
+            <div id="view-podcasts"></div>
+            <button id="podcast-editor" class="gold-button" data-go="publishing">Ajouter un lien audio</button>
             <div class="category-list" data-category-list="podcasts"></div>
           </section>
 

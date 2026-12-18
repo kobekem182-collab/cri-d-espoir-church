@@ -39,7 +39,7 @@ try:
     ear=browser.new_page(viewport={'width':390,'height':844},is_mobile=True)
     for tab in [page,ear]:
         tab.set_default_timeout(9000)
-        tab.on('pageerror',lambda e: print('JS ERROR',e,flush=True))
+        tab.on('pageerror',lambda e: print('JS ERROR',e.stack,flush=True))
         tab.on('response',lambda r: print(r.status,r.url,flush=True) if r.status>=400 and '/api/' in r.url else None)
         tab.route('https://**/*',lambda r:r.abort())
     def dialog(d):
@@ -56,15 +56,19 @@ try:
     page.fill('#admin-name','test')
     page.fill('#admin-password',password)
     page.press('#admin-password','Enter')
-    page.click('[data-section=studio]')
-    panel=page.locator('#view-studio')
+    podcast=os.getenv('PODCAST')=='1'
+    section='podcasts' if podcast else 'studio'
+    page.click(f'[data-section={section}]')
+    panel=page.locator('#view-'+section)
     panel.locator('form input').nth(0).fill('Essai local · 440 Hz')
     panel.locator('form input').nth(1).fill('Contrôle du signal')
     panel.locator('[type=checkbox]').check()
     def click(label):panel.get_by_role('button',name=label,exact=True).first.click()
-    click('Autoriser / tester le micro')
-    expect(panel.locator('output')).to_contain_text('prêt')
-    click('Démarrer le direct')
+    if podcast: click('Lancer le direct et enregistrer')
+    else:
+        click('Autoriser / tester le micro')
+        expect(panel.locator('output')).to_contain_text('prêt')
+        click('Démarrer le direct')
     ear.get_by_text('Écouter le direct',exact=False).first.click()
     for _ in range(80):
         if ear.evaluate('window.hz && Math.abs(hz()-440)<18'):break
@@ -74,15 +78,28 @@ try:
     expect(ear.locator(".airbox output").first).to_contain_text("1 auditeur",timeout=9000)
     ear.locator(".airbox").first.scroll_into_view_if_needed()
     ear.screenshot(path=out/"auditeur.png")
+    if podcast:
+        gain=panel.locator('input[type=range]').first
+        for target in [0,100]:
+            gain.fill(str(target))
+            for _ in range(60):
+                ear.wait_for_timeout(100)
+                if ear.evaluate('hz()===0' if not target else 'Math.abs(hz()-440)<18'):break
+            else: raise AssertionError(target)
+        print('Volume vérifié',flush=True)
+    if podcast: expect(panel.get_by_text("Lancer le direct et enregistrer",exact=True)).to_be_hidden()
     shot('studio')
     page.set_viewport_size({'width':390,'height':844})
     panel.scroll_into_view_if_needed()
+    panel.locator(".voice-panel").evaluate("e=>e.scrollIntoView({block: 'start'})")
+    page.wait_for_timeout(400)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     shot('studio-mobile')
     assert ear.evaluate('document.documentElement.scrollWidth<=innerWidth')
     click('Arrêter le direct')
-    expect(ear.locator('.airbox').first).to_contain_text('Hors antenne',timeout=10000)
+    expect(ear.locator('.airbox').first).to_be_empty(timeout=10000)
     expect(panel.locator('audio')).to_have_count(1)
+    assert not ear.request.get(root+'/api/v1/broadcasts').json()['items']
     click('Publier')
     def replay():
         ear.wait_for_selector('.airgrid audio')
@@ -93,19 +110,21 @@ try:
         ear.screenshot(path=out/'replay.png')
     replay()
     ear.eval_on_selector('.airgrid article:has-text("440 Hz") audio',"a=>a.pause()")
-    panel.locator("form input").nth(0).fill("Import isolé")
-    panel.locator("input[accept*=audio]").set_input_files(mic)
-    click("Importer le podcast")
-    expect(panel.locator("audio")).to_have_count(2)
-    panel.get_by_role("button",name="Publier",exact=True).first.click()
-    expect(ear.locator(".airgrid")).to_contain_text("Import isolé")
-    page.set_viewport_size({"width":1366,"height":900})
-    page.click("[data-section=television]")
-    expect(page.locator("#view-television")).to_contain_text("@cridespoirchurch")
-    page.locator("#view-television form input").first.fill("Préparation locale")
-    page.locator("#view-television button").first.click()
-    expect(page.locator("#view-television article")).to_contain_text("Préparation locale")
-    shot("television")
+    if not podcast:
+        panel.locator('[type=checkbox]').check()
+        panel.locator("form input").nth(0).fill("Import isolé")
+        panel.locator("input[accept*=audio]").set_input_files(mic)
+        click("Importer le podcast")
+        expect(panel.locator("audio")).to_have_count(2)
+        panel.get_by_role("button",name="Publier",exact=True).first.click()
+        expect(ear.locator(".airgrid")).to_contain_text("Import isolé")
+        page.set_viewport_size({"width":1366,"height":900})
+        page.click("[data-section=television]")
+        expect(page.locator("#view-television")).to_contain_text("@cridespoirchurch")
+        page.locator("#view-television form input").first.fill("Préparation locale")
+        page.locator("#view-television button").first.click()
+        expect(page.locator("#view-television article")).to_contain_text("Préparation locale")
+        shot("television")
     page.close()
     ear.goto('about:blank')
     server.terminate();server.wait()

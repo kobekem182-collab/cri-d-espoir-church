@@ -1,4 +1,4 @@
-const cacheName = "cri-espoir-public-05-final";
+const cacheName = "cri-espoir-public-05-podcasts-1";
 const pages = [
   "a-propos",
   "notre-pasteur",

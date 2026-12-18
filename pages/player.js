@@ -1,6 +1,7 @@
 (() => {
   const home = !!document.querySelector(".channels"),
     page = location.pathname.split("/").pop().split(".")[0];
+  const simple = page === "podcasts";
   const tv = ["television", "medias", "rediffusions"].includes(page);
   const anchor = document.querySelector(".channels,.newhero,.media-hero");
   if (!anchor || document.getElementById("preview-only")) return;
@@ -127,7 +128,24 @@
     playing?.abort();
     playing = null;
   }
+  if (simple)
+    document.addEventListener(
+      "play",
+      (e) => {
+        if (e.target.tagName !== "AUDIO") return;
+        for (const a of document.querySelectorAll("audio"))
+          if (a !== e.target) a.pause();
+        if (playing) {
+          disconnect();
+          const b = live.querySelector("button");
+          if (b)
+            b.textContent = t("Écouter le direct|Listen live|收听直播|लाइव सुनें");
+        }
+      },
+      true,
+    );
   async function listen(id, b, volume) {
+    if (simple) document.querySelectorAll("audio").forEach((a) => a.pause());
     const play = t("Écouter le direct|Listen live|收听直播|लाइव सुनें");
     if (playing) {
       disconnect();
@@ -194,7 +212,10 @@
         current = r?.id;
         if (r) {
           node(live, "strong", "CRI D’ESPOIR RADIO — " + badge());
-          describe(live, r);
+          if (simple) {
+            node(live, "h2", r.meta.title);
+            if (r.meta.speaker) node(live, "p", r.meta.speaker);
+          } else describe(live, r);
           counter = node(live, "output");
           const volume = node(live, "input");
           volume.type = "range";
@@ -207,8 +228,8 @@
             "▶ " + t("Écouter le direct|Listen live|收听直播|लाइव सुनें"),
             (b) => listen(r.id, b, volume),
           );
-          share(live, r);
-        } else if (!home && !tv)
+          if (!simple) share(live, r);
+        } else if (!home && !tv && !simple)
           node(
             live,
             "strong",
@@ -231,7 +252,27 @@
     }
   }
   function episode(p, r) {
-    describe(p, r);
+    if (simple) {
+      if (r.meta.cover) {
+        const img = node(p, "img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.src = r.meta.cover;
+      }
+      node(p, "h3", r.meta.title);
+      node(
+        p,
+        "small",
+        [
+          r.meta.speaker,
+          new Date(r.started || r.created).toLocaleDateString(lang(), {
+            timeZone: "Africa/Kinshasa",
+          }),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    } else describe(p, r);
     const audio = node(p, "audio");
     audio.controls = true;
     audio.preload = "none";
@@ -242,6 +283,7 @@
       () => activity({ action: "listen" }).catch(() => {}),
       { once: true },
     );
+    if (simple) return;
     node(p, "small", r.listens + " " + t("écoutes|plays|次播放|बार सुना गया"));
     share(p, r);
     const key = "audio-" + r.id;
@@ -264,13 +306,17 @@
       node(
         archive,
         "h2",
-        tv
-          ? "CRI D’ESPOIR TV"
-          : t(
-              "Émissions & podcasts|Shows & podcasts|节目和播客|कार्यक्रम और पॉडकास्ट",
-            ),
+        simple
+          ? t("À réécouter|Listen again|回听|फिर सुनें")
+          : tv
+            ? "CRI D’ESPOIR TV"
+            : t(
+                "Émissions & podcasts|Shows & podcasts|节目和播客|कार्यक्रम और पॉडकास्ट",
+              ),
       );
-      const form = node(archive, "form");
+      const filters = simple ? node(archive, "details") : archive;
+      if (simple) node(filters, "summary", t("Rechercher|Search|搜索|खोजें"));
+      const form = node(filters, "form");
       const q = node(form, "input");
       q.type = "search";
       q.placeholder = t(
@@ -311,6 +357,14 @@
                 ...(id && !reset ? { id } : {}),
               }),
           );
+          if (simple)
+            filters.hidden =
+              !data.items.length &&
+              !reset &&
+              !q.value &&
+              !date.value &&
+              !language.value &&
+              !category.value;
           for (const name of data.categories)
             if (!Array.from(category.options).some((o) => o.value === name))
               category.add(new Option(name, name));
@@ -325,6 +379,11 @@
             data.items.some((r) => r.id === active.dataset.ref)
           )
             return;
+          const mark = JSON.stringify(
+            data.items.map((r) => [r.id, r.meta, r.duration]),
+          );
+          if (simple && !reset && grid.dataset.mark === mark) return;
+          grid.dataset.mark = mark;
           grid.replaceChildren();
           nav.replaceChildren();
           if (!data.items.length)
@@ -351,6 +410,8 @@
               return load(true);
             });
         } catch {
+          if (simple && grid.querySelector("audio")) return;
+          delete grid.dataset.mark;
           grid.replaceChildren();
           node(grid, "p", offline());
         }

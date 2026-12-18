@@ -133,7 +133,7 @@
           boutique: "boutique-2",
           jeunesse: "jeunesse-generation",
           medias: "medias-audio",
-          podcasts: "medias-audio",
+          podcasts: "eglise-3",
           radio: "medias-audio",
           contact: "eglise-4",
           genese: "eglise-6",
