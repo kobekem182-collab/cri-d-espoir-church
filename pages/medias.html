@@ -11,9 +11,17 @@
 
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="medias.css">
-</head>
+  <link rel="stylesheet" href="../design.css">
+  <link rel="icon" href="../images/logo.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/180.png">
+  <link rel="stylesheet" href="../pwa.css">
+  <script defer src="../pwa.js"></script>
+  <script defer src="content.js"></script>
+  <link rel="stylesheet" href="/pages/player.css"><script defer src="/pages/player.js"></script>
+<link rel="stylesheet" href="edition.css"><script defer src="community.js"></script></head>
 
-<body class="medias-page">
+<body data-page="medias" class="medias-page">
 
   <!-- OUVERTURE ANIMÉE -->
   <section id="media-intro" class="media-intro">
@@ -34,7 +42,7 @@
       <div class="media-intro-line"></div>
 
       <p class="media-intro-message">
-        Suivez les directs ici
+        Retrouvez nos vidéos sur YouTube
       </p>
 
       <p class="media-intro-subtitle">
@@ -59,14 +67,15 @@
   <span aria-hidden="true">←</span>
   Retour à l'accueil
 </a>
-        <span class="media-brand-icon" aria-hidden="true">✦</span>
+        <a href="../index.html" class="media-brand">
+        <img class="media-brand-icon" src="../icons/192.png" alt="">
         <span class="media-brand-text">
           <strong>CRI D’ESPOIR</strong>
           <small>CHURCH MEDIA</small>
         </span>
       </a>
 
-      <div class="media-nav-links">
+      <select id="edition-lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="zh">中文</option><option value="hi">HI</option></select><div class="media-nav-links">
         <a href="#tv-direct">TV / Direct</a>
         <a href="#radio-direct">Radio</a>
         <a href="#programmes">Programmes</a>
@@ -75,7 +84,7 @@
 
       <a href="#tv-direct" class="media-nav-button">
         <span class="media-live-dot"></span>
-        Voir le direct
+        Accès TV
       </a>
     </nav>
 
@@ -87,20 +96,20 @@
           CENTRE MISSIONNAIRE CRI D’ESPOIR
         </p>
 
-        <h1>
+        <h1 data-t="mediaTitle">
           La Parole de Dieu,
           <span>partout avec vous.</span>
         </h1>
 
-        <p class="media-hero-description">
+        <p class="media-hero-description" data-t="intro-television">
           Retrouvez les cultes, les enseignements, les émissions
           et les messages du Centre Missionnaire Cri d’Espoir.
           Une même foi, une même espérance : Jésus-Christ.
         </p>
 
         <div class="media-hero-actions">
-          <a href="#tv-direct" class="media-button media-button-gold">
-            ▶ Regarder le direct
+          <a href="https://youtube.com/@cridespoirchurch" target="_blank" rel="noopener noreferrer" class="media-button media-button-gold">
+            ▷ Voir la chaîne YouTube
           </a>
 
           <a href="#radio-direct" class="media-button media-button-outline">
@@ -120,10 +129,10 @@
         <div class="media-art-frame">
           <div class="media-art-top">
             <span>CRI D’ESPOIR</span>
-            <span class="media-art-live">● ON AIR</span>
+            <span class="media-art-live">MÉDIAS</span>
           </div>
 
-          <div class="media-art-symbol" aria-hidden="true">✝</div>
+          <div class="media-art-symbol" aria-hidden="true"><img src="../icons/192.png" alt="" width="95" style="border-radius:50%"></div>
 
           <div class="media-art-bible">
             <span>LA PAROLE</span>
@@ -143,38 +152,38 @@
     </header>
 
     <!-- ACCÈS RAPIDE -->
-    <section class="media-quick-links" aria-label="Accès rapide">
+    <section id="programmes" class="media-quick-links" aria-label="Accès rapide">
 
-      <a href="#tv-direct" class="media-quick-card">
+      <a id="tv-direct" href="https://youtube.com/@cridespoirchurch" target="_blank" rel="noopener noreferrer" class="media-quick-card">
         <span class="quick-card-icon">▣</span>
         <span>
           <strong>TV / DIRECT</strong>
-          <small>Les cultes en vidéo</small>
+          <small>Chaîne YouTube · @cridespoirchurch</small>
         </span>
         <b aria-hidden="true">↗</b>
       </a>
 
-      <a href="#radio-direct" class="media-quick-card">
+      <a id="radio-direct" href="radio.html" class="media-quick-card">
         <span class="quick-card-icon">♫</span>
         <span>
           <strong>RADIO EN LIGNE</strong>
-          <small>Écouter les émissions</small>
+          <small>Cri d’Espoir Radio →</small>
         </span>
         <b aria-hidden="true">↗</b>
       </a>
 
-      <a href="#rediffusions" class="media-quick-card">
+      <a id="rediffusions" href="rediffusions.html" class="media-quick-card">
         <span class="quick-card-icon">▶</span>
         <span>
           <strong>REDIFFUSIONS</strong>
-          <small>Réécouter les messages</small>
+          <small>Voir les publications</small>
         </span>
         <b aria-hidden="true">↗</b>
       </a>
 
     </section>
 
-    <!-- LES SECTIONS SUIVANTES SERONT AJOUTÉES -->
+<div class="reach5"><a href="television.html">Télévision →</a><a href="podcasts.html">Podcasts →</a></div>
     <!-- Bloc suivant : télévision et directs -->
 
     <footer class="media-footer">

@@ -87,6 +87,7 @@
         }
     ];
 
+    for(const n of [5,6])Library.books.push({id:"book-"+n,cover:"../icons/192.png",title:{fr:"Livre "+n,en:"Book "+n,zh:"书籍 "+n,hi:"पुस्तक "+n},description:{fr:"Référence à confirmer",en:"Reference pending",zh:"待确认",hi:"पुष्टि शेष"}})
     Library.getLanguage = function () {
         try {
             const saved = localStorage.getItem(
@@ -430,25 +431,25 @@
                 choose: "Choisissez d'abord un livre.",
                 missing: "Le formulaire de commande est introuvable.",
                 invalid: "Veuillez vérifier les champs obligatoires.",
-                notSent: "Votre commande n'a pas été envoyée. Le système de réception des commandes doit encore être connecté."
+                notSent: "Envoi non confirmé. Vérifiez les champs et la connexion."
             },
             en: {
                 choose: "Please choose a book first.",
                 missing: "The order form could not be found.",
                 invalid: "Please check the required fields.",
-                notSent: "Your order has not been sent. The order system still needs to be connected."
+                notSent: "Order not confirmed. Check your details and connection."
             },
             zh: {
                 choose: "请先选择一本书。",
                 missing: "找不到订购表格。",
                 invalid: "请检查所有必填字段。",
-                notSent: "订单尚未发送。仍需连接订单接收系统。"
+                notSent: "订单未确认。请检查网络和表单。"
             },
             hi: {
                 choose: "कृपया पहले एक पुस्तक चुनें।",
                 missing: "ऑर्डर फ़ॉर्म नहीं मिला।",
                 invalid: "कृपया आवश्यक फ़ील्ड जाँचें।",
-                notSent: "आपका ऑर्डर नहीं भेजा गया है。ऑर्डर प्रणाली को अभी जोड़ना बाकी है।"
+                notSent: "अनुरोध की पुष्टि नहीं हुई। जानकारी और कनेक्शन जाँचें।"
             }
         };
 
@@ -583,7 +584,7 @@
         if (form && !form.dataset.submitReady) {
             form.dataset.submitReady = "true";
 
-            form.addEventListener("submit", function (event) {
+            form.addEventListener("submit", async function (event) {
                 event.preventDefault();
 
                 const bookSelect = getElement("order-book");
@@ -602,7 +603,13 @@
                     return;
                 }
 
-                showMessage(getMessage("notSent"), "error");
+                const submit=form.querySelector('[type=submit]');submit.disabled=true
+                try{
+                const response=await fetch("/api/v1/orders",{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))})
+                if(!response.ok)throw Error()
+                form.reset()
+                showMessage(({en:"Request received. No charge.",zh:"已收到请求，未扣款。",hi:"अनुरोध प्राप्त हुआ। कोई भुगतान नहीं।"})[Library.getLanguage()]||"Commande reçue, aucun paiement effectué.","success")
+                }catch{showMessage(getMessage("notSent"), "error")}finally{submit.disabled=false}
             });
         }
     }

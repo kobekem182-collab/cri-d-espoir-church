@@ -1,0 +1,158 @@
+.desk {
+  background: #090909;
+  border-radius: 22px;
+  padding: clamp(12px, 3vw, 30px);
+  color: #eee;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.desk form,
+.desk article {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  margin: 16px 0;
+  padding: 18px;
+  background: #171717;
+  border: 1px solid #353332;
+  border-radius: 16px;
+}
+.desk label,
+.desk output,
+.desk a,
+.desk h3 {
+  color: #f8d785;
+  display: block;
+}
+.desk input:not([type="checkbox"]),
+.desk select,
+.desk textarea,
+.desk audio,
+.desk video,
+.desk meter {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  margin-top: 6px;
+}
+.desk input:not([type="checkbox"]),
+.desk select,
+.desk textarea {
+  padding: 10px;
+  color: white;
+  background: #090909;
+  border: 1px solid #575347;
+  border-radius: 9px;
+}
+.desk button,
+.desk a {
+  padding: 12px 15px;
+  border-radius: 24px;
+  margin: 4px;
+  border: 1px solid #594c2e;
+  background: #24211d;
+  color: #ffe6ad;
+  cursor: pointer;
+}
+.desk button:first-of-type,
+.desk button[data-live] {
+  background: #f6c960;
+  color: black;
+  font-weight: bold;
+}
+.desk button:disabled {
+  opacity: 0.5;
+}
+.desk article > * {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.desk output {
+  position: sticky;
+  bottom: 6px;
+  padding: 10px;
+  background: #141310;
+  z-index: 2;
+}
+.desk [hidden] {
+  display: none !important;
+}
+.desk .voice-panel {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  background: #121212;
+  border-radius: 16px;
+}
+.voice-panel svg {
+  width: 48px;
+  height: 48px;
+  color: #ecc675;
+  grid-row: 1/3;
+}
+.voice-panel button {
+  grid-column: 1/-1;
+}
+.desk .voice-panel meter {
+  height: 20px;
+  margin: 0;
+}
+.desk[data-onair="true"] .voice-panel {
+  box-shadow: inset 0 0 0 1px #ecc675;
+}
+.desk[data-onair="true"] output {
+  color: #88e1ac;
+}
+.desk[data-onair="true"] .voice-panel button {
+  display: none;
+}
+.voice-mixer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+  align-items: center;
+}
+.voice-mixer label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-size: 14px;
+}
+.voice-mixer label span {
+  grid-column: 2;
+  grid-row: 1;
+  font-variant-numeric: tabular-nums;
+  color: white;
+}
+.desk .voice-mixer input[type="range"] {
+  grid-column: 1/-1;
+  accent-color: #efbd53;
+  min-height: 36px;
+  padding: 0;
+}
+.desk.sermon summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: #edc477;
+}
+.desk.sermon details {
+  grid-column: 1/-1;
+}
+.desk.sermon button[data-live],
+.desk.sermon div > button:last-child:not([hidden]) {
+  min-height: 46px;
+}
+.desk.sermon button[data-live] {
+  width: 100%;
+  margin: 14px 0;
+}
+.desk.sermon input[type="checkbox"] {
+  accent-color: #edc477;
+  margin: 0 8px;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}

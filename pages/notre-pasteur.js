@@ -388,8 +388,7 @@ const pastorExtraTranslations = {
     donationButton: "Découvrir les modalités",
     donationNotice:
       "Les coordonnées de paiement doivent être confirmées par l’administration avant tout versement.",
-    formNotice:
-      "Votre demande est préparée sur cet appareil. L’envoi en ligne sera activé lorsque le site sera connecté à son système de réception."
+    formNotice: "Demande reçue."
   },
 
   en: {
@@ -567,6 +566,7 @@ const pastorExtraTranslations = {
 
     if (appointmentFields) {
       appointmentFields.hidden = type !== "appointment";
+      for(const input of appointmentFields.querySelectorAll('input,select')){input.required=type==='appointment';if(!input.required)input.value=''}
     }
 
     if (formNotice) {
@@ -596,27 +596,6 @@ const pastorExtraTranslations = {
   if (requestClose && requestPanel) {
     requestClose.addEventListener("click", function () {
       requestPanel.hidden = true;
-    });
-  }
-
-  /* -----------------------------------------
-     FORMULAIRE : PRÉPARATION LOCALE SEULEMENT
-  ----------------------------------------- */
-
-  if (requestForm) {
-    requestForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-
-      const language = getLanguage();
-      const dictionary = extra[language] || extra.fr;
-
-      if (!requestForm.reportValidity()) return;
-
-      if (formNotice) {
-        formNotice.textContent = dictionary.formNotice;
-        formNotice.hidden = false;
-        formNotice.setAttribute("role", "status");
-      }
     });
   }
 

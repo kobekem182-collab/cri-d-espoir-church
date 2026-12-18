@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administration | Cri d'Espoir Church</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <section id="login-screen" class="login-screen">
+      <div class="login-card">
+        <img class="church-logo" src="../icons/192.png" alt="" />
+        <p class="eyebrow">CENTRE MISSIONNAIRE</p>
+        <h1>Cri d'Espoir Church</h1>
+        <p class="muted">Espace Administration</p>
+
+        <form id="login-form">
+          <label for="admin-name">Nom affiché</label>
+          <input
+            id="admin-name"
+            maxlength="70" autocomplete="nickname"
+            required
+            placeholder="Votre nom"
+          />
+
+          <details><summary>Autre compte administratif</summary><label>Identifiant individuel<input id="login-id" maxlength="100" autocomplete="username" placeholder="Vide pour le propriétaire"></label></details><label for="admin-password">Mot de passe</label>
+          <input
+            id="admin-password"
+            autocomplete="current-password"
+            type="password"
+            required
+            placeholder="Votre mot de passe"
+          />
+
+          <button type="button" id="reveal" aria-pressed="false">
+            Afficher
+          </button>
+          <p role="alert" id="login-error" class="error-message"></p>
+          <button class="gold-button" type="submit">Se connecter</button>
+        </form>
+        <a href="../index.html" class="back-to-site"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z" /></svg
+          >Retour à l’accueil</a
+        >
+        <p class="security-note">Accès réservé aux responsables autorisés.</p>
+      </div>
+    </section>
+
+    <script src="login.js"></script>
+  </body>
+</html>

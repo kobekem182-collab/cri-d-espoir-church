@@ -131,7 +131,7 @@
             rgba(16, 29, 54, 0.88),
             rgba(16, 29, 54, 0.88)
         ),
-        url("../images/contact-background.jpg") center/cover no-repeat;
+        url("../images/eglise-3.jpeg") center/cover no-repeat;
     border-bottom: 4px solid var(--contact-gold);
 }
 

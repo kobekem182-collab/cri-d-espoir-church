@@ -1,5 +1,5 @@
 /* =====================================================
-   CENTRE MISSIONNAIRE CRI D'ESPOIR CHURCH
+   CENTRE MISSIONNAIRE Cri d’Espoir Church
    Application publique : langues, diaporama et menu
 ===================================================== */
 
@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     fr: {
       pageTitle: "Cri d'Espoir Church | Délivrer, Former, Envoyer",
       navHome: "Accueil",
+      attendanceLink: "Présences",
       navAbout: "À propos",
       navPastor: "Notre Pasteur",
       navMedia: "Médias",
@@ -24,8 +25,8 @@ document.addEventListener("DOMContentLoaded", function () {
       navContact: "Contact",
 
       heroEyebrow: "CENTRE MISSIONNAIRE",
-      heroTitle: "CRI D'ESPOIR CHURCH",
-      heroMotto: "Délivrer · Former · Envoyer",
+      heroTitle: "Cri d’Espoir Church",
+      heroMotto: "Délivrer, Former, Envoyer",
       heroDescription:
         "Élever un peuple d'alliance, consacré à Jésus-Christ et envoyé pour annoncer son Nom dans le monde.",
       heroDiscover: "Découvrir notre vision",
@@ -73,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "Découvrez notre communauté et prenez part à ses activités.",
       joinButton: "Nous rejoindre",
 
-      footerMotto: "Délivrer · Former · Envoyer",
+      footerMotto: "Délivrer, Former, Envoyer",
       footerRights: "Tous droits réservés.",
       previousSlide: "Photo précédente",
       nextSlide: "Photo suivante",
@@ -85,6 +86,7 @@ document.addEventListener("DOMContentLoaded", function () {
     en: {
       pageTitle: "Cri d'Espoir Church | Deliver, Train, Send",
       navHome: "Home",
+      attendanceLink: "Attendance",
       navAbout: "About Us",
       navPastor: "Our Pastor",
       navMedia: "Media",
@@ -96,7 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
       navContact: "Contact",
 
       heroEyebrow: "MISSIONARY CENTRE",
-      heroTitle: "CRI D'ESPOIR CHURCH",
+      heroTitle: "Cri d’Espoir Church",
       heroMotto: "Deliver · Train · Send",
       heroDescription:
         "Raising a covenant people, devoted to Jesus Christ and sent to proclaim His Name throughout the world.",
@@ -157,6 +159,7 @@ document.addEventListener("DOMContentLoaded", function () {
     zh: {
       pageTitle: "Cri d'Espoir Church | 释放、装备、差派",
       navHome: "首页",
+      attendanceLink: "出席",
       navAbout: "关于我们",
       navPastor: "我们的牧师",
       navMedia: "媒体",
@@ -168,7 +171,7 @@ document.addEventListener("DOMContentLoaded", function () {
       navContact: "联系我们",
 
       heroEyebrow: "宣教中心",
-      heroTitle: "CRI D'ESPOIR CHURCH",
+      heroTitle: "Cri d’Espoir Church",
       heroMotto: "释放 · 装备 · 差派",
       heroDescription:
         "建立与神立约的群体，专心跟随耶稣基督，并被差派到世界各地传扬祂的名。",
@@ -223,6 +226,7 @@ document.addEventListener("DOMContentLoaded", function () {
     hi: {
       pageTitle: "Cri d'Espoir Church | मुक्ति, प्रशिक्षण, प्रेषण",
       navHome: "होम",
+      attendanceLink: "उपस्थिति",
       navAbout: "हमारे बारे में",
       navPastor: "हमारे पास्टर",
       navMedia: "मीडिया",
@@ -234,7 +238,7 @@ document.addEventListener("DOMContentLoaded", function () {
       navContact: "संपर्क",
 
       heroEyebrow: "मिशनरी केंद्र",
-      heroTitle: "CRI D'ESPOIR CHURCH",
+      heroTitle: "Cri d’Espoir Church",
       heroMotto: "मुक्ति · प्रशिक्षण · प्रेषण",
       heroDescription:
         "परमेश्वर के साथ वाचा में रहने वाले लोगों को तैयार करना, यीशु मसीह के प्रति समर्पित करना और उनका नाम संसार में घोषित करने के लिए भेजना।",
@@ -386,6 +390,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const mainNav = document.getElementById("main-nav");
 
   if (menuToggle && mainNav) {
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && mainNav.classList.contains("open")) {
+        menuToggle.click();
+        menuToggle.focus();
+      }
+    });
     menuToggle.addEventListener("click", function () {
       const isOpen = mainNav.classList.toggle("open");
 
@@ -414,129 +424,10 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =====================================================
-     4. DIAPORAMA : LES SIX PHOTOS
+     4. DIAPORAMA : PHOTOS OFFICIELLES
   ===================================================== */
 
-  const slides = Array.from(
-    document.querySelectorAll(".hero-slide")
-  );
-
-  const dotsContainer = document.getElementById("slide-dots");
-  const previousSlideButton = document.getElementById("slide-prev");
-  const nextSlideButton = document.getElementById("slide-next");
-  const counter = document.getElementById("hero-counter");
-
-  let currentSlide = 0;
-  let slideshowTimer = null;
-
-  function showSlide(index) {
-    if (slides.length === 0) {
-      return;
-    }
-
-    currentSlide = (index + slides.length) % slides.length;
-
-    slides.forEach(function (slide, slideIndex) {
-      slide.classList.toggle("active", slideIndex === currentSlide);
-      slide.setAttribute(
-        "aria-hidden",
-        String(slideIndex !== currentSlide)
-      );
-    });
-
-    if (dotsContainer) {
-      const dots = dotsContainer.querySelectorAll(".slide-dot");
-
-      dots.forEach(function (dot, dotIndex) {
-        const isActive = dotIndex === currentSlide;
-
-        dot.classList.toggle("active", isActive);
-        dot.setAttribute("aria-current", String(isActive));
-      });
-    }
-
-    if (counter) {
-      const currentNumber = String(currentSlide + 1).padStart(2, "0");
-      const totalNumber = String(slides.length).padStart(2, "0");
-
-      counter.textContent = currentNumber + " / " + totalNumber;
-    }
-  }
-
-  function stopSlideshow() {
-    if (slideshowTimer !== null) {
-      window.clearInterval(slideshowTimer);
-      slideshowTimer = null;
-    }
-  }
-
-  function startSlideshow() {
-    stopSlideshow();
-
-    if (slides.length < 2) {
-      return;
-    }
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    slideshowTimer = window.setInterval(function () {
-      showSlide(currentSlide + 1);
-    }, 5000);
-  }
-
-  function moveSlide(index) {
-    showSlide(index);
-    startSlideshow();
-  }
-
-  if (dotsContainer && slides.length > 0) {
-    dotsContainer.textContent = "";
-
-    slides.forEach(function (_, index) {
-      const dot = document.createElement("button");
-
-      dot.type = "button";
-      dot.className = "slide-dot";
-      dot.setAttribute("aria-label", "Photo " + (index + 1));
-
-      dot.addEventListener("click", function () {
-        moveSlide(index);
-      });
-
-      dotsContainer.appendChild(dot);
-    });
-  }
-
-  if (previousSlideButton) {
-    previousSlideButton.addEventListener("click", function () {
-      moveSlide(currentSlide - 1);
-    });
-  }
-
-  if (nextSlideButton) {
-    nextSlideButton.addEventListener("click", function () {
-      moveSlide(currentSlide + 1);
-    });
-  }
-
-  if (slides.length > 0) {
-    showSlide(0);
-    startSlideshow();
-  }
-
-  /* =====================================================
-     5. PAUSE DU DIAPORAMA QUAND LA PAGE EST MASQUEE
-  ===================================================== */
-
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) {
-      stopSlideshow();
-    } else {
-      startSlideshow();
-    }
-  });
+  // La scène est partagée avec l’aperçu administratif dans pages/cinema.js.
 
   /* =====================================================
      6. ANNEE AUTOMATIQUE DANS LE PIED DE PAGE

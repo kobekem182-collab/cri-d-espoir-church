@@ -12,9 +12,16 @@
   <link rel="stylesheet" href="a-propos.css">
 
   <meta name="theme-color" content="#08172e">
-</head>
+  <link rel="stylesheet" href="../design.css">
+  <link rel="icon" href="../images/logo.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/180.png">
+  <link rel="stylesheet" href="../pwa.css">
+  <script defer src="../pwa.js"></script>
+  <script defer src="content.js"></script>
+<link rel="stylesheet" href="edition.css"><script defer src="community.js"></script></head>
 
-<body class="about-page">
+<body data-page="a-propos" class="about-page">
 
   <!-- ===============================
        BARRE DE NAVIGATION
@@ -22,7 +29,7 @@
 
   <header class="about-header">
     <a class="about-brand" href="../index.html">
-      <span class="about-brand-symbol" aria-hidden="true">✦</span>
+      <img class="church-logo" src="../images/logo.png" alt="">
       <span class="about-brand-text">
         <strong>Cri d'Espoir</strong>
         <small data-i18n="churchSubtitle">Centre Missionnaire</small>
@@ -103,8 +110,8 @@
 
         <div class="about-image-frame">
           <img
-            src="https://images.unsplash.com/photo-1438032005730-c779502df39b?auto=format&fit=crop&w=1100&q=85"
-            alt="Assemblée réunie dans une église"
+            src="../images/eglise-3.jpeg"
+            alt="Centre Missionnaire Cri d’Espoir Church"
             loading="lazy"
           >
           <div class="about-image-caption">
@@ -225,8 +232,8 @@
         <div class="about-mandate-grid">
           <article class="about-mandate-card">
             <img
-              src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=85"
-              alt="Bible ouverte"
+              src="../images/eglise-1.jpeg"
+              alt="Centre Missionnaire Cri d’Espoir Church"
               loading="lazy"
             >
             <div class="about-mandate-card-content">
@@ -241,8 +248,8 @@
 
           <article class="about-mandate-card">
             <img
-              src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85"
-              alt="Lumière du soleil à travers le paysage"
+              src="../images/eglise-2.jpeg"
+              alt="Centre Missionnaire Cri d’Espoir Church"
               loading="lazy"
             >
             <div class="about-mandate-card-content">
@@ -257,8 +264,8 @@
 
           <article class="about-mandate-card">
             <img
-              src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85"
-              alt="Groupe de personnes réunies"
+              src="../images/eglise-4.jpeg"
+              alt="Centre Missionnaire Cri d’Espoir Church"
               loading="lazy"
             >
             <div class="about-mandate-card-content">
@@ -378,8 +385,8 @@
           <article class="about-activity-card about-esam-card">
             <div class="about-activity-image">
               <img
-                src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1000&q=85"
-                alt="Jeunes réunis pour une activité de formation"
+                src="../images/eglise-5.jpeg"
+                alt="Centre Missionnaire Cri d’Espoir Church"
                 loading="lazy"
               >
               <span class="about-activity-badge" data-i18n="esamBadge">
@@ -401,8 +408,8 @@
           <article class="about-activity-card">
             <div class="about-activity-image">
               <img
-                src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=85"
-                alt="Communauté réunie"
+                src="../images/eglise-6.jpeg"
+                alt="Centre Missionnaire Cri d’Espoir Church"
                 loading="lazy"
               >
             </div>
@@ -421,8 +428,8 @@
           <article class="about-activity-card">
             <div class="about-activity-image">
               <img
-                src="https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1000&q=85"
-                alt="Moment de prière et de recueillement"
+                src="../images/eglise-1.jpeg"
+                alt="Centre Missionnaire Cri d’Espoir Church"
                 loading="lazy"
               >
             </div>
@@ -441,8 +448,8 @@
           <article class="about-activity-card">
             <div class="about-activity-image">
               <img
-                src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1000&q=85"
-                alt="Personnes participant à une action communautaire"
+                src="../images/eglise-3.jpeg"
+                alt="Centre Missionnaire Cri d’Espoir Church"
                 loading="lazy"
               >
             </div>
@@ -489,8 +496,8 @@
 
           <div class="about-schedule-image">
             <img
-              src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1100&q=85"
-              alt="Intérieur d'une église"
+              src="../images/eglise-2.jpeg"
+              alt="Centre Missionnaire Cri d’Espoir Church"
               loading="lazy"
             >
 
@@ -521,30 +528,25 @@
                 <tr>
                   <td data-i18n="friday">Vendredi</td>
                   <td data-i18n="fastingPrayer">Jeûne et prière</td>
-                  <td>
-                    09 h 00 – 12 h 00
-                    <br>
-                    17 h 00 – 19 h 00
-                  </td>
+                  <td>17 h 00 – 19 h 30</td>
                 </tr>
 
                 <tr>
                   <td rowspan="3" data-i18n="sunday">Dimanche</td>
                   <td data-i18n="worship">Adoration</td>
-                  <td data-i18n="scheduleToConfirm">
-                    Horaire à confirmer
-                  </td>
+                  <td>07 h 00 – 09 h 15</td>
                 </tr>
 
                 <tr>
                   <td data-i18n="bilingualService">Culte bilingue</td>
-                  <td>09 h 00 – 11 h 00</td>
+                  <td>09 h 45 – 11 h 30</td>
                 </tr>
 
                 <tr>
                   <td data-i18n="youthService">Culte des jeunes</td>
-                  <td>16 h 00 – 18 h 00</td>
+                  <td>15 h 30 – 18 h 00</td>
                 </tr>
+                <tr><td colspan="2" data-i18n="communion">Premier dimanche · Culte unique avec Sainte-Cène</td><td data-i18n="scheduleToConfirm">Horaire à confirmer</td></tr>
               </tbody>
             </table>
 
@@ -631,7 +633,7 @@
         </p>
 
         <div class="about-contact-actions">
-          <a class="about-primary-button" href="../index.html#contact"
+          <a class="about-primary-button" href="contact.html"
              data-i18n="contactButton">
             Nous contacter
           </a>
@@ -652,7 +654,7 @@
 
   <footer class="about-footer">
     <a class="about-footer-brand" href="../index.html">
-      <span class="about-brand-symbol" aria-hidden="true">✦</span>
+      <img class="church-logo" src="../images/logo.png" alt="">
       <strong>Centre Missionnaire Cri d'Espoir</strong>
     </a>
 

@@ -1,0 +1,148 @@
+.airbox {
+  max-width: 1120px;
+  margin: 26px auto;
+  padding: clamp(16px, 4vw, 42px);
+  background: linear-gradient(124deg, #081932, #132f51);
+  color: #fff7e4;
+  border-radius: 24px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: 0 18px 44px #0214311f;
+}
+.airbox:empty {
+  display: none;
+}
+.airbox h2,
+.airbox h3 {
+  color: inherit;
+  margin: 10px 0;
+  font:
+    600 clamp(22px, 3vw, 32px)/1.16 Georgia,
+    serif;
+}
+.airbox strong,
+.airbox a,
+.airbox output {
+  display: block;
+  color: #f2c76d;
+  letter-spacing: 0.06em;
+  margin-block: 10px;
+}
+.airbox p {
+  white-space: pre-line;
+  color: inherit;
+  line-height: 1.55;
+  margin-block: 12px;
+}
+.airbox button,
+.airbox input,
+.airbox select {
+  font: inherit;
+  border: 1px solid #b8a171;
+  padding: 10px 14px;
+  border-radius: 24px;
+  color: #102035;
+  background: #fffaf1;
+  margin: 4px 4px 4px 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+.airbox button {
+  background: #f8cc74;
+  cursor: pointer;
+  font-weight: bold;
+}
+.airbox form {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block: 18px;
+  gap: 4px;
+}
+.airgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+.airgrid article {
+  min-width: 0;
+  background: #fffaf1;
+  color: #122746;
+  padding: 18px;
+  border-radius: 18px;
+}
+.airgrid article :is(strong, a, output) {
+  color: #805410;
+}
+.airbox img,
+.airbox iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 12px;
+  border: none;
+  max-height: 390px;
+}
+.airbox audio {
+  width: 100%;
+  display: block;
+  margin: 12px 0;
+}
+.airbox input[type="range"] {
+  vertical-align: middle;
+  accent-color: #ebb952;
+}
+body[data-page="podcasts"] .cover5 {
+  grid-template-columns: 1fr 30%;
+  min-height: 0;
+  gap: 12px;
+  padding: 20px 6%;
+}
+body[data-page="podcasts"] .cover5 h1 {
+  font-size: clamp(32px, 6vw, 60px);
+  margin: 6px 0;
+}
+body[data-page="podcasts"] .cover5 .feature5 {
+  height: clamp(86px, 14vw, 170px);
+  border-radius: 45px 8px;
+  outline-offset: 3px;
+}
+body[data-page="podcasts"] .airbox {
+  max-width: 760px;
+  margin: 18px auto;
+}
+body[data-page="podcasts"] .airbox:has(.airgrid) {
+  background: none;
+  box-shadow: none;
+  color: #102644;
+  padding-block: 8px;
+}
+body[data-page="podcasts"] .airgrid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+body[data-page="podcasts"] .airgrid article {
+  background: white;
+  box-shadow: 0 4px 20px #0923440d;
+  border: 1px solid #ebdfc9;
+}
+body[data-page="podcasts"] .airgrid h3 {
+  font-size: 23px;
+  margin-top: 0;
+}
+body[data-page="podcasts"] .airgrid img {
+  float: right;
+  width: 52px;
+  height: 52px;
+  margin-left: 10px;
+}
+body[data-page="podcasts"] .airbox summary {
+  cursor: pointer;
+  color: #83570d;
+  padding: 8px 0 14px;
+}
+body[data-page="podcasts"] .airbox audio {
+  margin-bottom: 0;
+}
+body[data-page="podcasts"] .airbox output {
+  font-size: 13px;
+}

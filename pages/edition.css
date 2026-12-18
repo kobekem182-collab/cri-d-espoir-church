@@ -1,0 +1,641 @@
+/* Les règles de composition sont limitées aux pages secondaires. */
+body[data-page] {
+  margin: 0;
+  background: #fffaf0;
+  color: #081c36;
+  --paper: #fffaf0;
+  --ink: #081c36;
+  --sun: #f2c56b;
+  line-height: 1.56;
+}
+body[data-page] *,
+#programs * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body[data-page]
+  :is(
+    .about-header,
+    .pastor-header,
+    .boutique-header,
+    .youth-header,
+    .contact-header,
+    .registration-header,
+    .library-header,
+    .media-navbar,
+    .newhead,
+    .donation-main-header
+  ) {
+  background: #071b35;
+  color: white;
+  border-bottom: 2px solid #c89c48;
+  box-shadow: 0 5px 24px #11263816;
+  z-index: 55;
+}
+.newhead,
+.newhead a,
+.footer5 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: white;
+  text-decoration: none;
+}
+.newhead {
+  justify-content: space-between;
+  padding: 16px 6%;
+}
+.newhead select,
+#edition-lang {
+  background: #102b4b;
+  border: 1px solid #ffffff60;
+  color: white;
+  border-radius: 10px;
+  padding: 10px;
+}
+body[data-page] .cover5 {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 6%;
+  align-items: center;
+  justify-items: stretch;
+  text-align: left;
+  min-height: 0;
+  height: auto;
+  isolation: isolate;
+  background: linear-gradient(115deg, #fffdf8 28%, #faebc9);
+  padding: clamp(30px, 5vw, 82px) 7%;
+  color: var(--ink);
+  overflow: hidden;
+}
+body[data-page] .cover5:before,
+body[data-page] .cover5:after,
+.cover5
+  :is(
+    .about-hero-overlay,
+    .pastor-hero-background,
+    .pastor-hero-overlay,
+    .pastor-scroll-indicator,
+    .about-scroll-indicator,
+    .library-hero-overlay,
+    .youth-hero-overlay,
+    .media-hero-art
+  ) {
+  display: none;
+}
+body[data-page]
+  .cover5
+  > :not(
+    .feature5,
+    :is(
+      .about-hero-overlay,
+      .pastor-hero-background,
+      .pastor-hero-overlay,
+      .pastor-scroll-indicator,
+      .about-scroll-indicator,
+      .library-hero-overlay,
+      .youth-hero-overlay,
+      .media-hero-art
+    )
+  ),
+body[data-page] .registration-hero-content {
+  width: 100%;
+  max-width: 660px;
+  height: auto;
+  min-height: 0;
+  background: none;
+  text-align: left;
+  position: relative;
+  inset: auto;
+  padding: 0;
+  margin: 0;
+  transform: none;
+  opacity: 1;
+  color: inherit;
+  animation: enter5 0.6s ease both;
+}
+body[data-page] .cover5 h1,
+body[data-page] .cover5 h1 span {
+  font:
+    500 clamp(43px, 5.3vw, 88px)/1.04 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  margin: 16px 0;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+body[data-page] .cover5 p {
+  color: inherit;
+  text-align: left;
+  font: 400 clamp(15px, 1.2vw, 20px)/1.6 system-ui;
+  margin: 15px 0;
+  text-shadow: none;
+  max-width: 52ch;
+}
+body[data-page]
+  .cover5
+  :is([class*="eyebrow"], .section-label, small, .hero-small, .library-label) {
+  font: 700 11px/1.5 system-ui;
+  letter-spacing: 2px;
+  color: #835b13;
+  text-transform: uppercase;
+  background: none;
+  padding: 0;
+}
+body[data-page] .cover5 :is(a, button),
+.more5,
+.footer5 a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 9px;
+  background: #edc477;
+  border: 0;
+  border-radius: 30px;
+  color: #081c36;
+  padding: 13px 21px;
+  min-height: 44px;
+  font: 650 14px/1.35 system-ui;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+body[data-page] .cover5 :is(a, button):hover,
+.more5:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #72420f26;
+}
+body[data-page] .feature5 {
+  display: block;
+  position: relative;
+  object-fit: cover;
+  width: 100%;
+  height: clamp(340px, 33vw, 490px);
+  border-radius: 120px 12px 120px 12px;
+  outline: 1px solid #c19647;
+  outline-offset: 8px;
+  box-shadow: 0 28px 50px #1b1b2822;
+}
+body[data-page="notre-pasteur"] .cover5,
+body[data-page="medias"] .cover5,
+body[data-page="radio"] .cover5,
+body[data-page="television"] .cover5 {
+  color: #fff;
+  background: radial-gradient(ellipse at 75% 0, #284972, #071932 68%);
+}
+body[data-page] .pastor-hero .feature5 {
+  border-radius: 50% 50% 6px 6px;
+  object-position: center 37%;
+}
+body[data-page] .pastor-hero h1 span,
+body[data-page] .cover5 .pastor-hero-caption,
+body[data-page] .cover5 .pastor-eyebrow,
+body[data-page] .cover5 .media-eyebrow,
+body[data-page="radio"] .cover5 small,
+body[data-page="television"] .cover5 small {
+  color: #f6cf84;
+}
+body[data-page] .pastor-profile-photo {
+  object-position: center;
+}
+.values5 {
+  background: #f1c676;
+  padding: 35px 5%;
+  text-align: center;
+  color: #081c36;
+  font: 600 clamp(21px, 3vw, 42px) Georgia;
+  letter-spacing: 0.05em;
+}
+body[data-page] .library-hero .feature5,
+body[data-page] .boutique-hero .feature5 {
+  object-fit: contain;
+  background: #f5e5be;
+  border-radius: 18px;
+  transform: rotate(3deg);
+  height: 340px;
+}
+body[data-page] .youth-hero .feature5 {
+  border-radius: 45% 6px 45% 6px;
+  transform: rotate(-3deg);
+}
+body[data-page] .registration-hero .feature5 {
+  border-radius: 200px;
+  height: 270px;
+}
+body[data-page] .contact-hero .feature5 {
+  border-radius: 14px 90px 14px 14px;
+  height: 305px;
+}
+body[data-page] .media-intro,
+body[data-page] .donation-intro {
+  background:
+    linear-gradient(90deg, #061c37f7, #081d37b0),
+    url("../images/eglise-6.jpeg") center/cover;
+}
+body[data-page] .donation-intro-content,
+body[data-page] .media-intro-content {
+  border-left: 3px solid #edc477;
+  text-align: left;
+  padding-left: 5%;
+  max-width: 860px;
+}
+body[data-page]
+  :is(
+    .library-book-grid,
+    .products-grid,
+    .about-mandate-grid,
+    .about-activities-grid,
+    .pastor-services-grid,
+    .pastor-vision-grid,
+    .generation-grid,
+    .registration-categories-grid,
+    .donation-category-grid
+  ),
+.grid5,
+.section5 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+body[data-page] :is(.pastor-services-grid, .registration-categories-grid) {
+  counter-reset: entry;
+}
+body[data-page] :is(.pastor-service-card, .registration-category-card):before {
+  counter-increment: entry;
+  content: counter(entry, decimal-leading-zero);
+  font: italic 32px Georgia;
+  color: #a67629;
+}
+body[data-page]
+  :is(
+    .pastor-service-card,
+    .registration-category-card,
+    .pastor-vision-card,
+    .about-mandate-card,
+    .generation-card,
+    .donation-category-card,
+    .product-card,
+    .library-book-card,
+    .media-quick-card
+  ),
+.program5,
+.section5 article {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 24px;
+  border-radius: 22px;
+  background: white;
+  color: #0c2342;
+  text-align: left;
+  box-shadow: 0 12px 36px #071a3210;
+  border: 1px solid #e7dbc6;
+  transition: translate 0.25s;
+}
+body[data-page]
+  :is(
+    .pastor-service-card,
+    .registration-category-card,
+    .generation-card,
+    .product-card,
+    .library-book-card,
+    .media-quick-card
+  ):hover,
+.program5:hover {
+  translate: 0 -4px;
+}
+body[data-page]
+  :is(
+    .pastor-service-card,
+    .registration-category-card,
+    .pastor-vision-card,
+    .about-mandate-card,
+    .generation-card,
+    .donation-category-card,
+    .product-card,
+    .library-book-card,
+    .media-quick-card
+  )
+  :is(h3, p, small, strong, .quick-card-icon) {
+  color: #10294b;
+  text-align: left;
+}
+body[data-page] :is(.registration-category-icon, .pastor-card-symbol) {
+  display: none;
+}
+body[data-page] :is(.registration-category-content, .pastor-service-card) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+body[data-page]
+  :is(
+    .registration-category-button,
+    .pastor-service-button,
+    .pastor-service-card button,
+    .view-product,
+    .registration-submit-button,
+    .pastor-primary-button
+  ) {
+  border-radius: 30px;
+  background: #edc477;
+  color: #081c36;
+  border: 0;
+  padding: 13px 18px;
+  font-weight: 650;
+  margin-top: auto;
+}
+body[data-page]
+  :is(
+    .registration-form,
+    .pastor-request-panel,
+    .donation-form,
+    #library-order-form
+  ) {
+  border-radius: 26px;
+  border: 1px solid #d9ba7e;
+  box-shadow: 0 16px 55px #0d1b3212;
+  padding: clamp(18px, 4vw, 48px);
+}
+body[data-page]
+  form
+  :is(
+    input:not([type="radio"], [type="checkbox"], [type="hidden"]),
+    textarea,
+    select
+  ) {
+  display: block;
+  width: 100%;
+  background: #fff;
+  color: #0b2240;
+  border: 1px solid #bcc6ce;
+  border-radius: 12px;
+  font: 16px system-ui;
+  padding: 13px;
+  margin: 5px 0 15px;
+}
+body[data-page] form :is(input, textarea, select):focus {
+  outline: 3px solid #dbac47;
+  outline-offset: 1px;
+}
+body[data-page] form label {
+  font: 600 14px/1.5 system-ui;
+}
+.newbody,
+.hours5,
+.world5,
+.duo5,
+.reach5,
+.media5 {
+  width: min(1160px, 88%);
+  margin: 48px auto;
+}
+.reach5,
+.media5 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 14px;
+}
+.reach5 a,
+.media5 section {
+  padding: 24px;
+  background: #0b203b;
+  color: #ffda95;
+  border-radius: 18px;
+  text-decoration: none;
+}
+.reach5 strong {
+  display: block;
+  color: white;
+  font-size: 15px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.media5 section {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.duo5,
+.world5 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.duo5 section,
+.hours5 {
+  background: white;
+  border: 1px solid #ecdebf;
+  border-radius: 24px;
+  padding: clamp(18px, 4vw, 42px);
+}
+.duo5 iframe {
+  width: 100%;
+  height: 255px;
+  border: 0;
+  border-radius: 15px;
+  margin: 16px 0;
+}
+.duo5 a {
+  margin-right: 12px;
+}
+.duo5 h2,
+.world5 h2,
+.hours5 h2,
+.newbody h2 {
+  font: clamp(30px, 3.6vw, 50px)/1.1 Georgia;
+  margin: 0 0 22px;
+  color: inherit;
+}
+.hours5 p {
+  border-bottom: 1px solid #e5d9c6;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  margin: 0;
+}
+.hours5 strong {
+  flex: none;
+}
+.hours5 b {
+  display: block;
+  color: #755319;
+  margin-top: 20px;
+}
+.world5 {
+  background: #071b35;
+  border-radius: 26px;
+  color: #fff;
+  align-items: center;
+  padding: 4%;
+}
+.world5 canvas {
+  width: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.world5 button {
+  padding: 11px 16px;
+  min-height: 44px;
+  border: 1px solid #617185;
+  border-radius: 30px;
+  background: none;
+  color: white;
+  margin: 5px;
+  cursor: pointer;
+}
+.world5 button[aria-pressed="true"] {
+  background: #edc477;
+  color: #081c36;
+}
+#country-note {
+  margin: 14px 0;
+  color: #edc477;
+}
+.grid5,
+.section5 {
+  margin: 20px 0 34px;
+}
+#programs details {
+  width: 100%;
+  margin: 18px 0;
+}
+#programs summary {
+  color: #754f0e;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.program5 h3,
+.section5 h3 {
+  font: 30px/1.07 Georgia;
+  margin: 0;
+  color: #092143;
+}
+.program5 p,
+.section5 p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.program5 small,
+.program5 time {
+  font: 650 14px system-ui;
+  color: #825613;
+}
+.program5 img {
+  width: 100%;
+  border-radius: 12px;
+  max-height: 390px;
+  object-fit: contain;
+}
+.footer5 {
+  padding: 36px 6%;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: #081c36;
+  border-top: 2px solid #edc477;
+}
+.footer5 a {
+  padding: 9px;
+  background: none;
+  color: white;
+}
+.footer5 small {
+  width: 100%;
+  text-align: center;
+  color: #efc571;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+body[data-page] [hidden] {
+  display: none !important;
+}
+@keyframes enter5 {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 800px) {
+  body[data-page] .cover5 {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 34px 7%;
+  }
+  body[data-page] .cover5 .feature5 {
+    height: 215px;
+    outline-offset: 4px;
+  }
+  body[data-page] .cover5 h1,
+  body[data-page] .cover5 h1 span {
+    font-size: clamp(38px, 11vw, 58px);
+  }
+  body[data-page]
+    .cover5
+    :is(.library-hero-note, .media-hero-tags, .pastor-welcome) {
+    display: none;
+  }
+  .duo5,
+  .world5 {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .hours5 {
+    font-size: 14px;
+  }
+  .world5 {
+    padding: 18px;
+  }
+  .footer5 {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+body[data-page] .library-nav a {
+  color: #fff;
+}
+body[data-page] .library-nav a.active {
+  color: #ffda8d;
+}
+body[data-page] .library-hero a {
+  color: #071b35;
+}
+body[data-page] .cover5 .library-hero-note {
+  background: #132d48;
+  color: #fff;
+}
+body[data-page] .newhero small {
+  color: #76510c;
+}
+body[data-page] .more5 {
+  color: #091d36;
+}
+body[data-page] .footer5 a {
+  color: #fff;
+}
+body[data-page] .world5 button[aria-pressed="true"] {
+  color: #081c36;
+}
+body[data-page] .cover5 :is(.pastor-hero-content, .media-hero-content) h1 {
+  color: white;
+}

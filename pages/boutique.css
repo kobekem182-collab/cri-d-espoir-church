@@ -142,7 +142,7 @@ button {
             rgba(7, 21, 47, 0.88),
             rgba(7, 21, 47, 0.88)
         ),
-        url("../images/Boutique-1.jpeg") center/cover no-repeat;
+        url("../images/boutique-1.jpeg") center/cover no-repeat;
 
     border-bottom: 5px solid var(--gold);
 }

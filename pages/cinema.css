@@ -1,0 +1,227 @@
+body.edition:has(#cinema) .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(#04152de8, #04152d65);
+  border: 0;
+  border-bottom: 1px solid #fff3;
+  box-shadow: none;
+}
+body.edition:has(#cinema) .site-header:has(.open) {
+  background: #061931;
+  max-height: 100svh;
+  overflow: auto;
+}
+.cinema {
+  container-type: inline-size;
+  height: 100svh;
+  min-height: 490px;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: #071b35;
+  color: #fffaf1;
+  touch-action: pan-y pinch-zoom;
+}
+.cinema img.film-bg,
+.cinema .film-strip img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  max-height: none;
+  border-radius: 0;
+}
+.cinema:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, #02152c99, transparent 71%),
+    linear-gradient(0deg, #03152ef5, transparent 66%);
+  pointer-events: none;
+}
+.cinema .signature {
+  position: absolute;
+  left: 5%;
+  bottom: 14%;
+  z-index: 2;
+  text-transform: uppercase;
+  text-shadow: 0 2px 14px #04183166;
+  pointer-events: none;
+}
+.cinema .signature p,
+.cinema .mission {
+  font:
+    600 1.08cqw/1.45 Arial,
+    sans-serif;
+  letter-spacing: 0.23em;
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  margin: 0;
+  color: #ffda8a;
+}
+.cinema .signature p:before {
+  content: "";
+  width: 4em;
+  height: 1px;
+  background: currentColor;
+}
+.cinema .signature h1 {
+  font:
+    normal 6.65cqw/0.96 Georgia,
+    serif;
+  letter-spacing: -0.048em;
+  color: #fffaf1;
+  margin: 0.25em 0 0.32em;
+  padding: 0;
+  max-width: none;
+}
+.cinema h1 span {
+  display: block;
+}
+.cinema .mission {
+  color: white;
+  letter-spacing: 0.17em;
+  gap: 0.75em;
+}
+.cinema .mission i {
+  font: normal 1.25em Arial;
+  color: #ffd57b;
+}
+.film-rail {
+  position: absolute;
+  bottom: 6%;
+  right: 4%;
+  z-index: 3;
+}
+.film-strip,
+.film-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1cqw;
+}
+.cinema button {
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #071b353b;
+  color: #ffdd91;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  font: 22px Arial;
+  width: 44px;
+  height: 44px;
+  transition:
+    transform 0.28s,
+    border-color 0.28s;
+}
+.cinema button:focus-visible {
+  outline: 3px solid #ffd57b;
+  outline-offset: 3px;
+}
+.cinema .film-strip button {
+  border-radius: 14px;
+  width: 8.2cqw;
+  height: auto;
+  aspect-ratio: 0.68;
+  overflow: hidden;
+  box-shadow: 0 8px 20px #00152b60;
+}
+.cinema button:hover {
+  border-color: #ffdb86;
+  transform: translateY(-4px);
+}
+.film-controls {
+  margin-top: 2cqw;
+  gap: 9px;
+}
+.film-controls:before {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #ffda8a);
+  margin-right: 1em;
+}
+.cinema #slide-pause {
+  font-size: 14px;
+}
+#home-intro:not([hidden]) {
+  padding: 2rem 6%;
+}
+@container (max-width:960px) {
+  .cinema .signature {
+    bottom: calc(3% + min(24cqw, 19.2svh) + 105px);
+    left: 6%;
+  }
+  .cinema .signature h1 {
+    font-size: min(12.8cqw, 10svh);
+  }
+  .cinema .signature p,
+  .cinema .mission {
+    font-size: clamp(9px, 2.65cqw, 16px);
+    gap: 0.65em;
+    letter-spacing: 0.14em;
+  }
+  .film-rail {
+    bottom: 3%;
+    right: 6%;
+    width: 88%;
+  }
+  .film-strip {
+    gap: 2cqw;
+    justify-content: center;
+  }
+  .cinema .film-strip button {
+    width: min(16cqw, 13svh);
+  }
+  .film-controls {
+    margin-top: 14px;
+    justify-content: center;
+  }
+  .film-controls:after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, #ffda8a, transparent);
+    margin-left: 1em;
+  }
+}
+@media (max-height: 600px) {
+  .cinema .signature {
+    bottom: 39%;
+  }
+  .cinema .film-strip button {
+    max-width: 57px;
+  }
+  .film-controls {
+    margin-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema button {
+    transition: none;
+  }
+  .cinema button:hover {
+    transform: none;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  .cinema img.film-bg[src$="/eglise-3.jpeg"] {
+    object-position: 76% center;
+  }
+}
+@media (max-width: 600px) {
+  body.edition:has(#cinema) .site-header .app-install:not([hidden]) {
+    position: absolute;
+    top: 100%;
+    right: 4%;
+    margin-top: 8px;
+  }
+}

@@ -11,16 +11,23 @@
 
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="bibliotheque.css">
-</head>
+  <link rel="stylesheet" href="../design.css">
+  <link rel="icon" href="../images/logo.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/180.png">
+  <link rel="stylesheet" href="../pwa.css">
+  <script defer src="../pwa.js"></script>
+  <script defer src="content.js"></script>
+<link rel="stylesheet" href="edition.css"><script defer src="community.js"></script></head>
 
-<body class="library-page">
+<body data-page="bibliotheque" class="library-page">
 
   <!-- EN-TÊTE -->
   <header class="library-header">
     <div class="library-container library-header-inner">
 
       <a href="../index.html" class="library-brand">
-        <span class="library-brand-symbol">CE</span>
+        <img class="church-logo" src="../images/logo.png" alt="">
         <span class="library-brand-text">
           <strong>Cri d’Espoir Church</strong>
           <small data-i18n="subtitle">Bibliothèque en ligne</small>
@@ -127,7 +134,7 @@
           <article class="library-book-card" data-book-id="book-1">
             <button type="button" class="library-cover-button"
                     data-book-id="book-1" aria-label="Découvrir le livre 1">
-              <img src="../images/bibliothèque.1.JPG"
+              <img src="../images/bibliotheque-1.jpeg"
                    alt="Couverture du livre 1" loading="eager">
               <span class="library-cover-action" data-i18n="viewBook">
                 Découvrir le livre
@@ -152,7 +159,7 @@
           <article class="library-book-card" data-book-id="book-2">
             <button type="button" class="library-cover-button"
                     data-book-id="book-2" aria-label="Découvrir le livre 2">
-              <img src="../images/bibliothèque.2.JPG"
+              <img src="../images/bibliotheque-2.jpeg"
                    alt="Couverture du livre 2" loading="lazy">
               <span class="library-cover-action" data-i18n="viewBook">
                 Découvrir le livre
@@ -177,7 +184,7 @@
           <article class="library-book-card" data-book-id="book-3">
             <button type="button" class="library-cover-button"
                     data-book-id="book-3" aria-label="Découvrir le livre 3">
-              <img src="../images/bibliothèque.3.JPG"
+              <img src="../images/bibliotheque-3.jpeg"
                    alt="Couverture du livre 3" loading="lazy">
               <span class="library-cover-action" data-i18n="viewBook">
                 Découvrir le livre
@@ -202,7 +209,7 @@
           <article class="library-book-card" data-book-id="book-4">
             <button type="button" class="library-cover-button"
                     data-book-id="book-4" aria-label="Découvrir le livre 4">
-              <img src="../images/bibliothèque.4.JPG"
+              <img src="../images/bibliotheque-4.jpeg"
                    alt="Couverture du livre 4" loading="lazy">
               <span class="library-cover-action" data-i18n="viewBook">
                 Découvrir le livre
@@ -221,13 +228,10 @@
                 Découvrir
               </button>
             </div>
-          </article>
-
-          <!-- LIVRE 5 -->
-          <article class="library-book-card" data-book-id="book-5">
+          </article><article class="library-book-card" data-book-id="book-5">
             <button type="button" class="library-cover-button"
                     data-book-id="book-5" aria-label="Découvrir le livre 5">
-              <img src="../images/bibliothèque.5.JPG"
+              <img src="../icons/192.png"
                    alt="Couverture du livre 5" loading="lazy">
               <span class="library-cover-action" data-i18n="viewBook">
                 Découvrir le livre
@@ -246,13 +250,10 @@
                 Découvrir
               </button>
             </div>
-          </article>
-
-          <!-- LIVRE 6 -->
-          <article class="library-book-card" data-book-id="book-6">
+          </article><article class="library-book-card" data-book-id="book-6">
             <button type="button" class="library-cover-button"
                     data-book-id="book-6" aria-label="Découvrir le livre 6">
-              <img src="../images/bibliothèque.6.JPG"
+              <img src="../icons/192.png"
                    alt="Couverture du livre 6" loading="lazy">
               <span class="library-cover-action" data-i18n="viewBook">
                 Découvrir le livre
@@ -273,6 +274,10 @@
             </div>
           </article>
 
+
+
+
+
         </div>
       </div>
     </section>
@@ -288,8 +293,8 @@
           </button>
 
           <div class="library-detail-content">
-            <img id="detail-cover"
-                 src="../images/bibliothèque.1.JPG"
+            <img loading="lazy" decoding="async" id="detail-cover"
+                 src="../images/bibliotheque-1.jpeg"
                  alt="Couverture du livre sélectionné">
 
             <div class="library-detail-info">
